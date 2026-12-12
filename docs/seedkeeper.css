@@ -1,0 +1,81 @@
+/* Real DOM controls in a portable carved-wood instrument. */
+#seed-pouch{position:fixed;right:28px;top:103px;z-index:25;display:flex;align-items:center;gap:5px;padding:0 10px 0 0;background:#33291edb;border:1px solid #a78450;font-size:12px;pointer-events:auto}
+#seed-pouch svg{width:54px;height:54px;filter:drop-shadow(0 3px 3px #0008)}
+.arriving #seed-pouch{visibility:hidden}
+.seed-in-flight{position:fixed;z-index:90;pointer-events:none;filter:drop-shadow(0 0 15px #d8ffc9);transform-origin:center}
+#keeper-seed[role=button]{pointer-events:auto;cursor:pointer;border-radius:24px;outline-offset:2px}
+#keeper-seed[role=button]:focus-visible{outline:3px solid #e5ffc0}
+.seed-ready .seed-chamber{box-shadow:inset 0 0 24px #a2d97b33,0 0 16px #b5e78744}
+.seed-ready .seed-chamber:before{transform:translateY(-10px) rotate(-8deg);transition:transform .6s ease}
+@media(prefers-reduced-motion:no-preference){
+ #seedkeeper{animation:instrument-rise .45s ease-out!important}
+ @keyframes instrument-rise{from{translate:0 65px;opacity:0}to{translate:0 0;opacity:1}}
+ #seed-pouch.received{animation:pouch-receive .6s ease-out}
+ @keyframes pouch-receive{40%{transform:scale(1.14);box-shadow:0 0 22px #d2f7a5}to{transform:scale(1)}}
+}
+@media(max-width:800px){#seed-pouch{right:12px;top:158px;padding-right:6px;font-size:10px}#seed-pouch svg{width:38px;height:42px}}
+#seedkeeper{position:absolute;right:2vw;top:205px;width:330px;z-index:12;padding:16px;border:5px ridge #aa8048;border-radius:35px 24px 38px 22px;background:repeating-linear-gradient(96deg,#50332388 0 2px,#2f201b33 3px 8px),linear-gradient(120deg,#65432b,#39251d 50%,#795037);box-shadow:inset 0 0 0 3px #33251b,0 16px 35px #08051099;color:#f2dba5;transform:rotate(2deg)}
+.keeper-title{font-family:Georgia,serif;letter-spacing:3px;text-align:center;border-bottom:1px solid #b89452;padding-bottom:9px}.keeper-title span{display:block;font:10px system-ui;letter-spacing:2px;margin-top:5px;color:#d5bc8e}.keeper-body{display:grid;grid-template-columns:1fr 64px;gap:14px;margin-top:14px}.seed-chamber{border:2px solid #b58b4b;border-radius:45% 45% 18px 18px;background:linear-gradient(110deg,#fcf2d025,transparent 35%,#edfce315 65%,transparent),radial-gradient(ellipse,#775e4244,#111d25e8);box-shadow:inset 0 0 20px #0008;padding:20px 9px 10px;text-align:center;min-width:0}#keeper-seed{font-size:95px;color:#f4d995;text-shadow:0 0 16px #ffc65e;line-height:1.5;transition:opacity .5s}#keeper-seed.earned{font-size:55px;color:#a0dca2}#keeper-status{font-size:12px;min-height:35px;color:#f2e7c6}#seedkeeper button{font-size:12px;min-height:44px;background:linear-gradient(#765738,#30291d);border:1px solid #b29054;border-radius:10px;color:#eeddae;padding:7px;box-shadow:inset 0 1px #ead29a33}#seedkeeper #petals{position:static;display:flex;flex-direction:column;gap:8px;pointer-events:auto}#seedkeeper .petal{position:static!important;transform:none!important;width:60px;height:52px;opacity:1;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:radial-gradient(#284b29,#17231b);color:#b5ff75;filter:drop-shadow(0 0 3px #90dc6399);border:2px solid #b1934e}#seedkeeper .petal svg{display:block;width:32px;height:32px;margin:auto;visibility:visible;color:inherit}#seedkeeper .petal.done{color:#537c4b;filter:none;background:#1e3024}#seedkeeper .petal.active{color:#e2ffba;background:#456739}#seedkeeper .petal:disabled{opacity:.35;filter:none}#seedkeeper .petal-label{display:none}#seedkeeper .petal:focus-visible{clip-path:none;outline:3px solid #fff1b9;outline-offset:3px}#seedkeeper .petal:hover .petal-label{display:block;position:absolute;right:65px;background:#14241f;padding:5px;white-space:nowrap;border-radius:6px;color:#fff1c2}
+.studying .encounter-scene{margin-right:320px}.studying #hear,.studying #test-petal{visibility:hidden}.studying .caption-wrap{max-width:660px;margin-right:370px}.studying #buzzdeck{position:relative;z-index:20}.studying .flower-view-controls{right:calc(50% - 25px)}
+.hud>div:first-child,.hud button,.explore-tools button{border-color:#a78751!important;background:linear-gradient(125deg,#433729ec,#242b29ef)!important}.hud>div:first-child{border-radius:12px!important}.hud .eyebrow{color:#d6bd87}.webgl h1{color:#f5e7c4}
+@media(prefers-reduced-motion:no-preference){#seedkeeper{animation:keeper-open .4s ease-out}@keyframes keeper-open{from{transform:translateY(80px) rotate(8deg);opacity:0}to{transform:translateY(0) rotate(2deg);opacity:1}}}
+@media(max-width:800px){#seedkeeper{position:relative;top:auto;right:auto;width:min(330px,90vw);margin:5px auto 15px;transform:none;box-sizing:border-box}.studying .encounter-scene{margin-right:0}.studying .caption-wrap{margin-right:auto}.studying .flower-view-controls{right:calc(50% - 150px)}.keeper-body{grid-template-columns:1fr 64px}.seed-chamber{padding-top:8px}#keeper-seed{font-size:65px}.studying .hero-place{display:none}}
+
+#keeper-seed canvas{display:block;width:160px;height:170px;max-width:100%;margin:auto}.petal-labels #seedkeeper .petal-label{display:block;position:absolute;right:65px;background:#17251fe8;padding:4px;color:#fff1c2;white-space:nowrap}.seed-chamber{position:relative}.seed-chamber:before,.seed-chamber:after{content:"";position:absolute;left:10%;right:10%;height:8px;border:2px solid #b69259;border-radius:50%;top:18px;background:linear-gradient(90deg,#635036,#e2c080,#735534);pointer-events:none}.seed-chamber:after{top:185px}
+.studying .botanical-rune{display:none!important}
+
+/* Nearby studies use the live garden and its existing flower, with a handheld HUD. */
+.world-study{overflow:hidden}
+.world-study #grove-world{z-index:0;pointer-events:none}
+.world-study #game{height:100dvh;min-height:0;pointer-events:none}
+.world-study #game button,.world-study #game a,.world-study dialog{pointer-events:auto}
+.world-study .encounter-scene{display:none}
+.world-study .hud>div:first-child{padding:10px 15px}
+.world-study h1{font-size:25px}
+.world-study .encounter-top{position:fixed;top:105px;left:28px;right:28px;max-width:none;margin:0;justify-content:flex-start;font-size:13px}
+.world-study #seedkeeper{position:fixed;top:166px;right:24px;width:300px;max-height:calc(100dvh - 195px);overflow:auto;transform:none;margin:0;overscroll-behavior:contain}
+.world-study .caption-wrap{position:fixed;left:24px;right:370px;bottom:28px;max-width:750px;max-height:32dvh;overflow:auto;margin:0;pointer-events:auto}
+.world-study #caption{font-size:16px;max-height:20dvh;overflow:auto}
+.world-study #caption.reveal{font-size:34px}
+.world-study #message{font-size:14px;min-height:0}
+.world-study #buzzdeck{position:fixed;left:20px;bottom:20px;width:calc(100vw - 390px);max-width:760px;margin:0;max-height:65dvh;overflow:auto;pointer-events:auto}
+.world-study:has(#buzzdeck:not([hidden])) .caption-wrap{bottom:calc(var(--deck-height, 390px) + 32px);max-height:18dvh}
+.world-study footer{display:none}
+#seedkeeper #collect-seed,#seedkeeper #continue-garden,#seedkeeper #review-word{margin:8px 0 0;width:100%;font-size:12px}
+@media(max-width:800px){
+ .world-study #game{padding:12px}
+ .world-study h1{font-size:18px}
+ .world-study .hud>div:first-child{padding:8px;max-width:150px}
+ .world-study .hud-right{max-width:185px;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+ .world-study #companions{font-size:11px;padding:5px 8px}
+ .world-study .encounter-top{top:108px;left:12px;right:12px;gap:6px;font-size:12px;flex-wrap:wrap}
+ .world-study #prize{display:none}
+ .world-study #seedkeeper{top:auto;bottom:12px;left:12px;right:12px;width:auto;max-height:36dvh;padding:10px;border-width:3px;border-radius:22px;overflow:auto}
+ .world-study .keeper-title{font-size:12px;padding-bottom:5px}
+ .world-study .keeper-title span{display:none}
+ .world-study .keeper-body{grid-template-columns:1fr 155px;gap:8px;margin-top:8px}
+ .world-study #seedkeeper #petals{display:grid;grid-template-columns:repeat(3,1fr);align-content:center;gap:7px}
+ .world-study #seedkeeper .petal{width:44px;height:48px}
+ .world-study #keeper-seed canvas{width:75px;height:80px}
+ .world-study .seed-chamber{padding:3px 6px}
+ .world-study .seed-chamber:before,.world-study .seed-chamber:after{display:none}
+ .world-study #keeper-status{font-size:11px;min-height:0;margin:4px 0}
+ .world-study .caption-wrap{left:12px;right:12px;bottom:calc(var(--keeper-height, 300px) + 20px);max-height:17dvh;max-width:none}
+ .world-study #caption{font-size:14px;padding:8px;max-height:12dvh}
+ .world-study #message{font-size:12px;padding:6px 10px}
+ .world-study #buzzdeck{left:8px;bottom:12px;width:calc(100vw - 16px);max-height:52dvh}
+ .world-study:has(#buzzdeck:not([hidden])) #seedkeeper{display:none}
+ .world-study:has(#buzzdeck:not([hidden])) .caption-wrap{bottom:calc(var(--deck-height, 330px) + 22px);max-height:12dvh}
+}
+/* Field guide statuses remain readable without relying on colour. */
+.field-row[data-stage=collected]{border-left:3px solid #a8d98d;background:#72a66d10}.field-row[data-stage=ready]{border-left:3px solid #e9c778}.field-row button{font-size:12px;padding:6px 10px;margin:4px 0;min-height:44px}.field-row[data-stage=hidden]{opacity:.8}
+#flight-pad{bottom:max(35px,env(safe-area-inset-bottom))}dialog{max-height:85dvh;overflow:auto}h1,h2{text-wrap:balance}
+@media(max-width:800px){.world-study #seedkeeper{bottom:max(12px,env(safe-area-inset-bottom))}.world-study #buzzdeck{bottom:max(12px,env(safe-area-inset-bottom))}.world-study .hud{padding-top:env(safe-area-inset-top,0px)}}
+/* Labels stay inside the instrument instead of overflowing to the edge of a phone. */
+.petal-labels #seedkeeper .petal-label{position:static;display:block;background:none;padding:0;font-size:9px;white-space:normal;line-height:1.1}
+.petal-labels #seedkeeper .petal{clip-path:none;height:auto;min-height:60px}
+.petal-labels #seedkeeper .petal svg{width:25px;height:25px}
+.petal-labels #seedkeeper .petal-label{transform:none!important;border:0;border-radius:0;box-shadow:none;left:auto;right:auto;top:auto;bottom:auto;color:inherit}
+.guide-close{position:sticky;top:0;float:right;z-index:2;margin:0}.guide-close button{width:44px;height:44px;padding:0;font-size:24px;background:#263c36}
+/* Keep Elder's navigation hint clear of the seed pouch on narrow screens. */
+@media(max-width:700px){.webgl:not(.studying) #explore-notice{max-width:calc(100vw - 112px);overflow-wrap:break-word}}

@@ -1,0 +1,12 @@
+/* Semantic equivalents for assistive technology and hardware text entry only.
+   All visible controls are meshes on the station, with raycast hit testing. */
+#hall-question{position:fixed;width:1px;height:1px;padding:0;margin:-1px;border:0;clip-path:inset(50%);overflow:hidden;white-space:nowrap;pointer-events:none}
+body.world-testing #ceremony{display:none}
+#station-help{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);max-width:90vw;padding:7px 12px;border-radius:8px;background:#172b26dd;color:#fff0c5;font-size:12px;pointer-events:none;text-align:center}
+@media(max-width:700px){#station-help{bottom:220px;max-width:80vw}}
+body.world-testing nav button:not(#scanner),body.world-testing nav a:not(:last-child){display:none}
+body.world-testing #station-help{top:16px;bottom:auto;left:50%;max-width:40vw}
+body.world-testing #move{bottom:18px}
+@media(max-width:700px){body.world-testing header{display:none}body.world-testing #station-help{max-width:94vw;width:max-content;top:8px;font-size:11px}body.world-testing #move{bottom:70px}body.world-testing #diagnostics{top:55px}}
+
+body.celebrating #move,body.celebrating #station-help,body.celebrating #hint,body.celebrating nav{visibility:hidden}

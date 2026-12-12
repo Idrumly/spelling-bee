@@ -1,0 +1,30 @@
+{
+  "name": "Puddlehopper",
+  "version": 10,
+  "units": "metres",
+  "up": "Y",
+  "forward": "+Z",
+  "triangles": 304420,
+  "materials": 10,
+  "meshes": 85,
+  "bytes": 11514092,
+  "anchors": [
+    "anchor_sentence",
+    "anchor_definition",
+    "anchor_show",
+    "anchor_human",
+    "anchor_history",
+    "anchor_part_of_speech",
+    "anchor_hear",
+    "anchor_test"
+  ],
+  "authoring": "Blender 4.5.9, original script-authored subdivision and voxel-remeshed model",
+  "textures": "Original 1024px colour, normal and roughness maps; WebP packaging",
+  "optimization": "glTF Transform 4.5.1: dedup, prune --keep-leaves true, tangents, webp --quality 90",
+  "validation": "No glTF errors or warnings. Intentional empty nodes retain clue anchors.",
+  "status": "Character study. Not rigged or connected to spelling interactions.",
+  "face": "Continuous projected copper, coral, plum, pollen and jade pigments across the face, eyelids, lip, brow leaves and forehead sepals.",
+  "form": "Recessed elfin face within a forward-curving orchid cowl with rolled rim, lower lip petals, branching nectar guides, pigment spots and cream edges. Cowl radial fullness and tissue thickness halved. Cowl depth shortened so rim sits close to forehead.",
+  "body": "Slender torso, arms, fingers, legs and feet; shared face pigment texture; eight curved, ribbed living skirt leaves with warm edge variegation.",
+  "footwear": "Short chestnut suede peasant boots, rolled cuffs, tan crossed laces and low leather soles."
+}

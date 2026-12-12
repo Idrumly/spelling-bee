@@ -1,0 +1,9 @@
+#move{position:fixed;right:20px;bottom:70px;display:flex;gap:5px}#move button{touch-action:none;min-width:44px}#hint{bottom:25px}header{max-width:55vw}details[open]{max-height:65vh;overflow:auto}@media(max-width:700px){#move{right:12px;bottom:120px}#hint{bottom:175px}nav{max-width:96vw}header{max-width:95vw}}
+
+#ceremony{position:fixed;right:20px;bottom:145px;width:220px;text-align:right}#dais-status{font-size:11px;text-shadow:0 1px 5px #000;min-height:2.6em}#ceremony button{background:#59472b} @media(max-width:700px){#ceremony{right:12px;bottom:205px;width:180px}#move{bottom:140px}#hint{display:none}nav{max-width:97vw}nav button,nav a{padding:6px 8px}}
+
+#scan-status{font-size:11px;text-shadow:0 1px 5px #000;min-height:2.6em}#ceremony button{margin-top:5px}
+
+#admission{color:#fff1d3;background:#233631;border:1px solid #d7b96a;border-radius:16px;max-width:min(520px,92vw);max-height:85dvh;overflow:auto;padding:24px}#admission::backdrop{background:#161322b3}#admission p{line-height:1.6}.admission-actions{display:flex;gap:10px;flex-wrap:wrap}#admission h2{font-family:Georgia}.admission-actions button,.admission-actions a{min-height:48px}
+
+.hall-finish-choice{display:inline-flex;align-items:center;gap:.6rem;pointer-events:auto;background:#172c2ae8;padding:.5rem .7rem;border-radius:.5rem;color:#fff0ce}.hall-finish-choice select{font:inherit;color:#fff0ce;background:#283d39;padding:.35rem;border:1px solid #bfa36b;border-radius:.3rem}

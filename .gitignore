@@ -1,0 +1,9 @@
+private*/
+.env*
+*.log
+*assignments.json
+*inputs.json
+*package.json
+word-bank-rows.json
+beta-bee-*.json
+node_modules/

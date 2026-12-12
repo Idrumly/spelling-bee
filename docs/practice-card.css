@@ -1,0 +1,25 @@
+/* Small parchment surface; no downloaded texture or font is required. */
+.practice-card-host{position:relative;width:min(420px,100%);margin:5px auto 8px;isolation:isolate}
+.card-well{height:116px;overflow:hidden;position:relative;padding:4px 14px 0}
+.word-card{position:relative;height:108px;padding:10px 18px;color:#362b1b;border:1px solid #b89b5f;border-radius:5px 8px 3px 6px;background:repeating-linear-gradient(8deg,#78542508 0 1px,transparent 1px 4px),repeating-linear-gradient(93deg,#fff8dc15 0 2px,transparent 2px 7px),radial-gradient(ellipse at 35% 25%,#faf0cc,#dcc18a 85%,#ac854b);box-shadow:inset 0 0 20px #86612c55,0 4px 12px #0005;text-align:center;transform:translateY(0);transition:transform .45s ease-in-out}
+.word-card>span{display:block;font:9px system-ui;letter-spacing:.22em;color:#755b33}.word-card strong{display:block!important;font:500 var(--card-word-size,42px)/1.25 Georgia,'Times New Roman',serif!important;letter-spacing:.025em;margin:5px 0!important;overflow-wrap:anywhere}.word-card i{position:absolute;inset:7px;border:1px solid #97784455;border-radius:3px;pointer-events:none}
+.card-slot{position:relative;height:12px;margin-top:-2px;background:linear-gradient(#100e0c,#292017 45%,#a18048 55%,#483623);border:2px solid #967344;border-radius:50%;box-shadow:0 4px 6px #0007;z-index:2}
+.lowered .word-card{transform:translateY(120%)}.card-ember{position:absolute;opacity:0;border:2px solid #d8a34c;box-shadow:0 0 7px #e6a646,inset 0 0 8px #43271d;pointer-events:none}.spent .word-card{visibility:hidden}
+.memory-ash{position:fixed;width:4px;height:4px;border-radius:40%;background:#bdab82;box-shadow:0 0 4px #edca77;z-index:200;pointer-events:none}
+#practice #reveal{height:44px}#practice #reveal>span,#practice #reveal>strong{display:none}#practice #streak{margin:4px 0}#practice #answer{margin:5px auto;padding:5px;min-height:40px}#practice #answer-area{display:block}
+body.practice-session #interaction{max-height:72dvh;overflow:auto}body.practice-session #movement{display:none!important}
+#buzzdeck:has(.practice-card-host:not([hidden])){max-height:80dvh;overflow:auto}#buzzdeck .practice-card-host{margin-top:0}#buzzdeck #hide-word{display:block;margin:4px auto;min-height:36px}
+@media(max-width:800px){body.practice-session #seedkeeper{display:none}body.practice-session #game{padding-bottom:15px!important}body.practice-session #interaction{margin-top:30vh!important;max-height:68dvh}.card-well{height:101px}.word-card{height:94px}.word-card strong{font-size:min(32px,var(--card-word-size,42px))!important}body.practice-finishing #seedkeeper{display:block;top:130px;bottom:auto;left:auto;right:12px;width:140px;max-height:180px}body.practice-finishing #seedkeeper .keeper-body{display:block}body.practice-finishing #seedkeeper .keeper-title{font-size:10px}body.practice-finishing #seedkeeper #clue-buttons{display:none}}
+@media(prefers-reduced-motion:reduce){.word-card{transition:none}}
+
+.practice-card-controls{height:44px;display:flex;align-items:center;justify-content:center}
+.world-study #buzzdeck:has(.practice-card-host:not([hidden])){max-width:620px;padding:8px 14px 10px}
+#buzzdeck:has(.practice-card-host:not([hidden])) #answer{min-height:40px;padding:4px;margin:5px 0;font-size:24px}
+#buzzdeck:has(.practice-card-host:not([hidden])) .key-row{margin:2px 0;gap:4px}
+#buzzdeck:has(.practice-card-host:not([hidden])) .key-row button{min-height:44px;height:44px;padding:4px}
+#buzzdeck:has(.practice-card-host:not([hidden])) .deck-actions{margin-top:5px}
+.world-study:has(.practice-card-host:not([hidden])) .caption-wrap{max-width:620px;padding:8px 12px;gap:4px;grid-template-rows:18px auto}
+.world-study:has(.practice-card-host:not([hidden])) .communication-controls{display:none}
+.world-study:has(.practice-card-host:not([hidden])) .communication-text{--communication-line:1.25rem}
+.world-study:has(.practice-card-host:not([hidden])) .caption-wrap #message{font-size:14px}
+@media(max-width:800px){.world-study #buzzdeck:has(.practice-card-host:not([hidden])){max-height:65dvh}.world-study.practice-finishing #seedkeeper{display:block!important;z-index:22}.world-study.practice-finishing #seedkeeper .keeper-body{grid-template-columns:1fr}.world-study.practice-finishing #seedkeeper #petals,.world-study.practice-finishing #seedkeeper button{display:none}}

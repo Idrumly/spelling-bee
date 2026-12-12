@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "geometry": "meshy-t2.5",
+  "texture": "meshy-n1",
+  "animation": "Custom insect morph targets: two wing flutters, arm gesture, antenna sway. Not a humanoid skeleton; no facial lip sync.",
+  "characters": {
+    "splling": {
+      "task": "01a24cea-5691-7189-8a1c-2219905bd4fe",
+      "reference": "01a24a12-3f3e-76b6-bbb9-1e526c2913a1",
+      "triangles": 20419
+    },
+    "clover": {
+      "task": "01a24cea-60cb-71c4-be5a-acf45ac043a8",
+      "reference": "01a24cb6-6077-74d4-88c5-5fec48733d64",
+      "triangles": 20978
+    }
+  },
+  "notes": "Approved bee references; original downloaded masters retained in .planet-ten-game/good-bees-working. Store cosmetics have not been implemented."
+}

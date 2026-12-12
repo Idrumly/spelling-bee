@@ -1,0 +1,16 @@
+{
+  "name": "Moonbloom entrance arch",
+  "generator": "fal-ai/hyper3d/rodin/v2.5",
+  "request_id": "01a2159e-944d-7bd1-8eff-85fdcd483ad4",
+  "source": "https://v3b.fal.media/files/b/0ab3f54e/zu8XCry1p9rskkvHJ3MP6_moonbloom-arch-reference.jpg",
+  "original_model": "https://v3b.fal.media/files/b/0ab3f553/e1vio85YBP735VLIMUkR__base_basic_pbr.glb",
+  "settings": {
+    "tier": "Gen-2.5-Low",
+    "material": "PBR",
+    "quality_mesh_option": "20K Triangle"
+  },
+  "triangles": 19944,
+  "optimization": "glTF Transform dedup/prune; 1024px WebP material maps",
+  "runtime_ornaments": "Surface-projected botanical light and instanced blossom garlands",
+  "bytes": 1676992
+}

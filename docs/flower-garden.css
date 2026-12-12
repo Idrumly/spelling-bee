@@ -1,0 +1,162 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&display=swap');
+:root{color-scheme:dark;--ink:#f8f0d9;--gold:#edc779;--panel:#16383fea;--muted:#cae2dc;--line:#b3c6ad55}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;color:var(--ink);font:16px/1.5 'DM Sans',system-ui,sans-serif;background:#172e37 url('assets/garden/moonbloom.png') center/cover fixed}body:before{content:'';position:fixed;inset:0;z-index:-1;background:linear-gradient(#142a4166,#172b3811 45%,#101d31c9)}button,a,select{touch-action:manipulation}button,select{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:14px;background:linear-gradient(#2c555b,#18353c);padding:.65rem 1rem;min-height:44px;cursor:pointer;box-shadow:0 4px 0 #102b34,0 6px 12px #10212b33}button:hover{filter:brightness(1.16)}button:disabled{opacity:.55;cursor:default}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #fff5a8;outline-offset:4px}a{color:var(--gold)}h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.15}h1{margin:0;font-size:clamp(23px,3vw,38px)}h2{font-size:30px}.eyebrow{font-size:11px;font-weight:700;letter-spacing:.2em;color:var(--gold)}#game{min-height:100dvh;padding:20px 28px 12px;max-width:1800px;margin:auto}.hud{display:flex;justify-content:space-between;align-items:center;gap:12px}.hud>div:first-child{padding:12px 20px;border-radius:20px;background:var(--panel);border:1px solid var(--line)}.hud-right{display:flex;align-items:center;gap:10px}#companions{background:var(--panel);border-radius:20px;padding:10px 16px}#bank-open{color:var(--gold)}#garden{position:relative;min-height:calc(100dvh - 160px)}.garden-intro{text-align:center;padding:30px 0 0;text-shadow:0 2px 8px #142c34}.garden-intro h2{margin:0}.garden-intro p{display:inline-block;background:var(--panel);padding:8px 20px;border-radius:16px;margin:12px 0}#plant-path{display:flex;flex-wrap:wrap;justify-content:center;align-items:end;gap:10px;max-width:1100px;margin:10px auto 0;padding-bottom:80px}.plant-choice{border:none;background:none;box-shadow:none;position:relative;width:165px;padding:0;color:#fff;transition:transform .25s}.plant-choice:nth-child(even){transform:translateY(38px)}.plant-choice>svg{width:100%;filter:drop-shadow(0 12px 8px #11263766)}.plant-choice span{display:block;margin-top:-25px;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:4px 10px;position:relative;font-size:14px}.plant-choice.collected:after{content:'✓';position:absolute;top:15px;right:8px;background:#275b4b;border:2px solid var(--gold);border-radius:50%;width:30px;height:30px}.walking-bee{width:190px;position:absolute;bottom:0;left:3%;filter:drop-shadow(0 12px 6px #10273677)}.walking-bee svg{width:100%}.garden-actions{display:flex;justify-content:center;gap:15px;position:relative}.encounter-top{max-width:1100px;display:flex;align-items:center;justify-content:space-between;margin:12px auto 0;gap:8px}.encounter-top>span{background:var(--panel);padding:8px 14px;border-radius:15px}#prize{color:var(--gold)}.encounter-scene{position:relative;max-width:1000px;height:430px;margin:0 auto}.hero-place{position:absolute;bottom:15px;left:4%;width:280px;text-align:center}.hero-place #hero{filter:drop-shadow(0 20px 10px #10253788)}.hero-place svg{width:100%}.hero-place>span{background:var(--panel);padding:4px 20px;border-radius:20px}.bee-bubble{position:relative;background:#fff3d9;color:#28383e;border-radius:24px 24px 24px 4px;max-width:280px;min-height:50px;padding:10px 15px;font-weight:600;overflow-wrap:anywhere;box-shadow:0 5px 20px #10273655}.flower{position:absolute;right:9%;top:-5px;width:360px;height:429px;transform-origin:50% 94%;filter:drop-shadow(0 12px 7px #17383255)}#flower-picture{position:absolute;inset:0}#flower-picture>svg{width:100%;height:100%}.petal{position:absolute;width:67px;height:67px;border:1px solid transparent;box-shadow:none;background:transparent;color:#fff5d8;border-radius:45%;padding:12px;transform:translate(-50%,-50%);transition:background .2s,box-shadow .2s}.petal svg,.flower-centre svg,.test-petal svg{width:100%;height:100%;filter:drop-shadow(0 1px 2px #30223a)}.petal:nth-child(1){left:50%;top:16%}.petal:nth-child(2){left:77%;top:29%}.petal:nth-child(3){left:77%;top:50%}.petal:nth-child(4){left:50%;top:62%}.petal:nth-child(5){left:23%;top:50%}.petal:nth-child(6){left:23%;top:29%}.petal.active{background:#fff1a744;box-shadow:0 0 25px 7px #fff6af;border:2px solid #fff5ce}.petal.done:after{content:'✓';position:absolute;right:0;top:0;border-radius:50%;width:21px;height:21px;color:#153e38;background:#fff4b1;font-size:14px}.petal .petal-label{display:none;position:absolute;top:95%;left:50%;transform:translateX(-50%);z-index:5;background:#132f38;border:1px solid var(--gold);border-radius:8px;padding:3px 8px;white-space:nowrap;font-size:12px;pointer-events:none}.petal:hover .petal-label,.petal:focus-visible .petal-label,.labels .petal-label{display:block}.flower-centre{position:absolute;top:31%;left:40%;width:20%;height:15%;padding:15px;background:transparent;border:0;box-shadow:none;color:#6a4326}.test-petal{position:absolute;left:70%;top:71%;width:80px;height:85px;border-radius:55% 55% 55% 5%;transform:rotate(-12deg);padding:20px;background:linear-gradient(145deg,#fff1b0,#ba741e);color:#674116;border:2px solid #ffe5a2;box-shadow:0 8px 12px #372d4166;animation:bud-grow .5s ease-out}.test-petal:after{content:'Test me';position:absolute;left:0;right:0;top:100%;white-space:nowrap;font-size:13px;font-weight:700;color:#fff;text-shadow:0 2px 3px #102634}.caption-wrap{text-align:center;max-width:900px;margin:-2px auto 10px;position:relative}#caption{background:#102d38ed;padding:14px 20px;border-radius:18px;border:1px solid var(--line);margin:0 auto 8px;max-width:800px;font-size:18px}#caption.reveal{font-family:Fraunces,serif;font-size:40px;letter-spacing:.1em;color:var(--gold)}#message{background:var(--panel);border-radius:12px;display:inline-block;padding:8px 15px;margin:0;min-height:40px}.listening{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:6px}.listening:has([hidden]):not(:has(button:not([hidden]))){margin:0}progress{accent-color:var(--gold);height:8px;width:150px}#stop-audio{padding:3px 12px;font-size:13px;min-height:32px}#hide-word{margin:8px auto}.buzzdeck{max-width:790px;margin:12px auto 5px;padding:12px 22px 18px;border:5px solid #c69247;border-radius:35px;background:linear-gradient(130deg,#e6ba70 0%,#bd8236 3%,#3d5d5b 4%,#243e40 90%,#d7aa5c 96%);box-shadow:inset 0 0 0 3px #f2cf8966,0 14px 0 #644a31,0 18px 28px #102031aa;animation:deck-up .3s ease-out}.deck-top{display:flex;align-items:center;justify-content:space-between;font-size:12px;letter-spacing:.15em;color:var(--gold)}.deck-top small{margin-left:8px;color:var(--muted);font-size:10px}.deck-top button{font-size:12px;min-height:30px;padding:2px 12px}#answer{display:block;min-height:60px;padding:10px;text-align:center;font-size:25px;letter-spacing:.15em;background:radial-gradient(ellipse at top,#24656c,#143a40);border:2px solid #93b6a2;border-radius:15px;margin:8px 0 12px;overflow-wrap:anywhere;color:#dcffed}.key-row{display:flex;justify-content:center;gap:6px;margin:6px 0}.key-row button{padding:4px;width:52px;min-height:44px;border-radius:11px;color:#2c372f;background:linear-gradient(#ffedbd,#e1b05c);border:1px solid #fff0be;box-shadow:0 4px 0 #90662d;font-weight:700;font-size:18px}.key-row:last-child button{font-size:14px;width:65px}.deck-actions{display:flex;gap:8px;margin-top:12px}.deck-actions button{flex:1}#submit-answer{background:linear-gradient(#67b1a0,#246458);border-color:#b3ead1}.flower.speaking .mouth{animation:speak .25s infinite alternate}.flower.collecting{animation:collect 1.1s ease-in forwards}#continue-garden{display:block;margin:20px auto;background:linear-gradient(#d3a451,#956629)}footer{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;font-size:12px;margin-top:25px;color:#e3e8da;text-shadow:0 2px 4px #142936}dialog{max-width:570px;width:calc(100% - 32px);max-height:90dvh;color:var(--ink);background:#163a40;border:1px solid var(--gold);border-radius:24px;padding:25px;box-shadow:0 20px 80px #0007}dialog:modal{overscroll-behavior:contain}dialog::backdrop{background:#10212fbb;overscroll-behavior:contain;overflow:hidden}dialog h2{margin-top:0}dialog label{display:block;margin:15px 0 5px}dialog select{width:100%}dialog input{accent-color:var(--gold);width:20px;height:20px;vertical-align:middle;margin-right:8px}dialog form{margin-top:20px}dialog form button{width:100%}.small{font-size:13px;color:var(--muted)}#journal-words{display:flex;gap:8px;flex-wrap:wrap}.bank-total{font:42px Fraunces,serif;color:var(--gold)}.memory #flower-picture{opacity:.62;filter:drop-shadow(0 0 16px #cdeafa)}.memory #flower-picture .mouth{animation:none}.memory .petal{color:#e7feff}.memory #caption{display:none!important}@keyframes speak{to{transform:translateY(2px);stroke-width:7px}}@keyframes bud-grow{from{scale:.1;opacity:0}to{scale:1;opacity:1}}@keyframes deck-up{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}@keyframes collect{50%{transform:translate(-80px,-35px) scale(.7)}100%{transform:translate(-300px,80px) scale(.18);opacity:.7}}
+@media(min-width:1100px) and (max-height:850px){.encounter-scene{height:350px}.flower{width:300px;height:357px;right:13%}.hero-place{width:240px;left:10%}.buzzdeck{padding:8px 18px 12px;margin-top:8px}.key-row button{min-height:37px}.key-row{margin:4px 0}#answer{min-height:45px;font-size:21px;padding:5px}}
+@media(max-width:700px){#game{padding:12px 10px}.hud{align-items:start}.hud>div:first-child{padding:8px 12px}.eyebrow{font-size:8px;letter-spacing:.1em}h1{font-size:22px}.hud-right{gap:6px;flex-wrap:wrap;justify-content:end;max-width:170px}.hud-right button{padding:5px 9px;font-size:13px}#companions{padding:4px 9px;font-size:12px}.garden-intro h2{font-size:25px}.garden-intro{padding-top:25px}.plant-choice{width:125px}.walking-bee{width:125px;left:0;bottom:40px}#plant-path{gap:0;padding-bottom:130px}.garden-actions{padding-left:0}.encounter-top{font-size:12px}.encounter-top button{font-size:12px;padding:5px 10px}.encounter-scene{height:365px}.flower{width:300px;height:357px;right:calc(50% - 185px);top:5px}.hero-place{width:135px;left:-5px;bottom:0;z-index:2;pointer-events:none}.bee-bubble{font-size:12px;padding:7px;min-height:30px;max-width:135px}.hero-place>span{font-size:12px}.petal{width:54px;height:54px;padding:10px}.flower-centre{padding:13px}.test-petal{width:64px;height:66px;padding:16px;left:74%}.caption-wrap{margin-top:8px}#caption{font-size:15px;padding:10px}#message{font-size:14px}.buzzdeck{padding:9px 8px 14px;border-width:3px;border-radius:22px}.key-row{gap:4px}.key-row button{width:calc((100vw - 80px)/10);min-width:24px;min-height:44px;font-size:15px;padding:0;border-radius:7px}.key-row:last-child button{width:54px}.deck-actions{gap:5px}.deck-actions button{font-size:13px;padding:5px}.deck-top{font-size:10px}#answer{font-size:21px;min-height:48px}.plant-choice span{font-size:12px}.garden-intro p{font-size:14px}#prize{padding:5px 8px}.encounter-top #plant-name{max-width:120px}footer{font-size:11px}.labels .petal-label{font-size:10px;padding:2px 4px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.flower.collecting{transform:scale(.25);opacity:.6}}
+/* Clue seals sit on each species' bracts; their hit areas stay consistent. */
+.petal{background:radial-gradient(ellipse,#18333fc9,#18333f65 65%,#18333f00 72%);color:#fff9dd}
+.petal:hover,.petal:focus-visible{background:#193d4bdd;box-shadow:inset 0 0 0 1px #eaf5cd99}
+.flower-centre{top:46%;left:43%;width:14%;height:10%;min-width:44px;min-height:44px;padding:9px;border:1px solid #e5f6d577;border-radius:50%;background:#23424bd9;color:#fff4cf}
+.alien-bloom{overflow:visible;pointer-events:none}
+@media(max-width:700px){.flower-centre{padding:9px}}
+
+@media(max-width:700px){.hero-place .bee-bubble{max-width:110px}}
+
+/* Naturalistic plant anatomy remains visible between peripheral clue seals. */
+.flower-centre{top:84%;left:43%}
+.petal:nth-child(1){top:9%}.petal:nth-child(2),.petal:nth-child(3){left:88%}.petal:nth-child(5),.petal:nth-child(6){left:12%}
+.petal:nth-child(4){top:72%}
+.flower.speaking .flower-centre{box-shadow:0 0 14px #cee6c777;border-color:#e2edc6}
+
+@media(max-width:700px){.petal:nth-child(5){left:23%}}
+/* Living botanical ink: transparent controls leave the plant tissue visible. */
+.flower .petal,.flower .flower-centre,.flower .test-petal{background:none;border:0;box-shadow:none;color:#91ff65;filter:none}
+.flower .petal{width:60px;height:60px;padding:12px;border-radius:45%;transform:translate(-50%,-50%) rotate(var(--mark-tilt,0deg));transition:color .4s}
+.flower .petal svg,.flower .flower-centre svg,.flower .test-petal svg{filter:drop-shadow(0 0 2px #143918) drop-shadow(0 0 5px #70ff43a6);stroke-width:1.7}
+.flower .petal.done,.flower .flower-centre.done{color:#2d713e}
+.flower .petal.done svg,.flower .flower-centre.done svg{filter:drop-shadow(0 1px 1px #b1d28a55);stroke-width:1.4}
+.flower .petal.done:after{content:none}
+.flower .petal.active,.flower .petal:hover,.flower .flower-centre:hover,.flower .test-petal:hover{background:none;border:0;box-shadow:none;color:#c5ff9d}
+.flower .petal.active svg{filter:drop-shadow(0 0 3px #60ff3b) drop-shadow(0 0 8px #83ff66)}
+.flower .petal:disabled{color:#5f7063;opacity:.4}
+.flower .petal:disabled svg{filter:none}
+.petal:hover .petal-label{display:none}
+.petal:focus-visible .petal-label,.labels .petal .petal-label{display:block;transform:translateX(-50%) rotate(calc(-1 * var(--mark-tilt,0deg)))}
+.flower .petal:focus-visible,.flower .flower-centre:focus-visible,.flower .test-petal:focus-visible{outline:2px dashed #e5ffd0;outline-offset:2px}
+.flower .test-petal{padding:15px;width:66px;height:70px;transform:rotate(-12deg)}
+.test-petal:after{content:none}
+.labels .test-petal:after{content:'Test me'}
+.flower.speaking .flower-centre{box-shadow:none;color:#c5ff9d}
+.memory .petal{color:#91ff65}
+#symbol-guide{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+#symbol-guide>div{display:flex;gap:10px;align-items:center;font-size:14px}
+#symbol-guide svg{width:36px;height:36px;flex-shrink:0;color:#91ff65}
+#menu details{margin:18px 0;padding:12px;border:1px solid #80a87a66;border-radius:12px}
+#menu summary{cursor:pointer;color:#c9e8af}
+@media(max-width:700px){.flower .petal{width:48px;height:48px;padding:8px}.flower .test-petal{width:56px;height:60px;padding:12px}}
+
+.flower-centre{top:54%;left:43%}
+.flower .petal.done:not(.active):hover,.flower .flower-centre.done:hover{color:#3f8f50}
+/* The viewer stands inside a ring: the nearest specimen has its own foreground bed. */
+body{background-image:url('assets/garden/inner-grove.webp');background-position:calc(50% + var(--grove-pan,0px)) center;transition:background-position .55s ease}
+body:before{background:linear-gradient(#10251b66,transparent 35%,#11261d22 70%,#102219b8)}
+#game{overflow:hidden}.hud>div:first-child{padding:9px 16px}h1{font-size:clamp(22px,2.4vw,32px)}
+#garden{min-height:calc(100dvh - 150px)}.garden-intro{padding-top:16px}.garden-intro h2{font-size:23px}.garden-intro p{font-size:14px;margin:8px 0;padding:5px 14px}
+.grove-stage{position:relative;max-width:1150px;margin:0 auto;height:540px;perspective:900px}
+.grove-floor{position:absolute;left:10%;right:10%;bottom:64px;height:160px;border:2px solid #d6dfaa33;border-radius:50%;background:radial-gradient(ellipse,#101e1633,transparent 65%);transform:rotateX(45deg);pointer-events:none}
+#plant-path{display:block;position:absolute;inset:0;max-width:none;margin:0;padding:0;touch-action:pan-y;outline-offset:-6px}
+#plant-path .plant-choice{position:absolute;left:50%;top:12px;width:340px;height:410px;margin:0;padding:0;transform:translateX(-50%);transform-origin:center bottom;transition:transform .55s ease,opacity .55s ease,filter .55s ease;opacity:0;visibility:hidden;pointer-events:none;filter:brightness(.68)}
+#plant-path .plant-choice>svg{height:100%;width:100%;filter:drop-shadow(14px 21px 9px #101b1977)}
+#plant-path .plant-choice[data-slot="-1"],#plant-path .plant-choice[data-slot="1"]{visibility:visible;opacity:.8;pointer-events:auto;transform:translateX(calc(-50% + var(--side)*310px)) translateY(-48px) scale(.63)}
+#plant-path .plant-choice.nearest{visibility:visible;opacity:1;pointer-events:auto;filter:none;transform:translateX(-50%) translateY(25px) scale(1.12)}
+#plant-path .plant-choice span{display:none}#plant-path .plant-choice.nearest span{display:block;position:absolute;left:10%;right:10%;bottom:-16px;font-size:16px;padding:5px 12px}
+#plant-path .plant-choice.collected:after{top:20%;right:20%}
+.grove-controls{position:absolute;left:10%;right:10%;bottom:15px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:5}
+.grove-controls button{min-height:48px;background:#18392de8;border-color:#abc39280}
+#grove-position{background:#142f23dd;border-radius:14px;padding:7px 14px;text-align:center;font-size:14px;margin:0}
+.grove-instruction{position:absolute;bottom:-24px;left:0;right:0;text-align:center;font-size:14px;text-shadow:0 2px 4px #07180b;pointer-events:none}
+.garden-actions{margin:35px auto 0}.walking-bee{width:130px;bottom:8px;left:1%;pointer-events:none}
+.encounter-scene{height:510px;max-width:1100px}.flower{width:420px;height:500px;right:14%;top:0}.hero-place{width:205px;left:7%;bottom:12px}
+.flower .petal svg,.flower .flower-centre svg,.flower .test-petal svg{visibility:hidden}
+.flower .test-petal:after{display:none}.botanical-rune{color:#a2ed6e;filter:drop-shadow(0 0 1.4px #75d84c);transition:color .4s,opacity .4s;pointer-events:none}
+.botanical-rune .rune-vein{fill:none;stroke:currentColor;stroke-width:.8;opacity:.55}
+.botanical-rune.done{color:#346139;filter:none;opacity:.8}.botanical-rune.active{color:#c9ff99;filter:drop-shadow(0 0 3px #93f879)}.botanical-rune.unavailable{opacity:0}
+.flower .petal{background:none!important;box-shadow:none!important}.flower .petal:focus-visible{outline:2px dashed #defac4}
+.flower .test-petal{left:71%;top:71%;width:14%;height:14%;min-width:44px;min-height:44px;transform:none}
+#message{font-size:15px;max-width:660px;background:#183428dc}.caption-wrap{margin-top:0}.encounter-top{max-width:900px}.encounter-top>span{font-size:14px}
+@media(min-width:1100px) and (max-height:850px){.grove-stage{height:450px}#plant-path .plant-choice{width:285px;height:340px}.encounter-scene{height:390px}.flower{width:330px;height:393px}.hero-place{width:180px}}
+@media(max-width:700px){
+ #game{padding:10px 8px}.hud>div:first-child{padding:7px 10px}.hud h1{font-size:20px}.hud .eyebrow{font-size:8px}.hud-right{max-width:150px}#companions{font-size:11px}
+ .garden-intro{padding-top:16px}.garden-intro h2{font-size:21px}.garden-intro p{max-width:300px;font-size:13px}
+ .grove-stage{height:470px;margin:0 -8px}#plant-path .plant-choice{width:260px;height:310px;top:32px}
+ #plant-path .plant-choice.nearest{transform:translateX(-50%) translateY(26px) scale(1.08)}
+ #plant-path .plant-choice[data-slot="-1"],#plant-path .plant-choice[data-slot="1"]{transform:translateX(calc(-50% + var(--side)*205px)) translateY(-10px) scale(.52);opacity:.65}
+ #plant-path .plant-choice.nearest span{font-size:14px;bottom:-28px}
+ .grove-controls{left:12px;right:12px;bottom:22px;gap:5px}.grove-controls button{padding:6px 9px;font-size:14px}#grove-position{font-size:12px;padding:6px 8px;max-width:130px}.grove-instruction{font-size:12px;bottom:-15px}
+ .walking-bee{display:none}.garden-actions{margin-top:23px}#garden{min-height:calc(100dvh - 140px)}
+ .encounter-scene{height:410px}.flower{width:330px;height:393px;right:calc(50% - 170px);top:0}.hero-place{width:100px;left:-4px;bottom:-6px}.hero-place .bee-bubble{max-width:95px;font-size:11px}.hero-place>span{font-size:11px;padding:3px 10px}
+ #message{font-size:13px;padding:7px 10px}.encounter-top{margin-top:9px}.encounter-top>span{font-size:12px}.caption-wrap{margin-top:12px}
+}
+@media(prefers-reduced-motion:reduce){body,#plant-path .plant-choice,.botanical-rune{transition:none}}
+/* Violet basalt, copper soil and blue mineral growth replace the Earth-green grove. */
+body{background-color:#655174;background-blend-mode:luminosity;color:#f2e8e3}
+body:before{background:linear-gradient(#25243e77,#55446033 45%,#25223899)}
+#grove-world{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+body.webgl{background-image:none;background-color:#302d50}
+body.webgl:before{background:linear-gradient(#211d3544,transparent 40%,#1b193022);z-index:0;pointer-events:none}
+#game{position:relative;z-index:1}
+:root{--panel:#302d48e8;--line:#c3aed15c;--muted:#d5c8e0;--gold:#edc3a6}
+button,select{background:linear-gradient(#51465e,#332d49);box-shadow:0 4px 0 #211e35,0 6px 12px #14112533}
+.grove-controls button,#grove-position,#message{background:#302c46e8;border-color:#b4a0c480}
+#caption{background:#27223bed}.garden-intro p{background:#302c46e8}
+#plant-path .plant-choice span{background:#302c46e8}
+dialog{background:#302b45}.bank-total{color:#edc3a6}
+#flower-picture{filter:sepia(.08) hue-rotate(8deg) saturate(.85)}
+.webgl .grove-floor{display:none}
+.webgl #plant-path .plant-choice{transform:none!important;transition:none;filter:none;opacity:1!important;min-height:0}
+.webgl #plant-path .plant-choice>svg{visibility:hidden}
+.webgl #plant-path .plant-choice.nearest span{bottom:-18px;left:15%;right:15%}
+.webgl #plant-path .plant-choice.collected:after{top:5%;right:15%}
+.webgl #plant-path .plant-choice:focus-visible{outline-offset:-3px;border-radius:40%}
+.webgl .garden-intro{pointer-events:none}.webgl .grove-controls{z-index:10}
+@media(max-width:700px){.webgl #plant-path .plant-choice.nearest span{font-size:13px;padding:4px 8px}}
+
+.webgl #plant-path .plant-choice.nearest span{display:none}
+.flower.sculpted #flower-picture{filter:none}
+.flower.sculpted #flower-picture>svg{display:none}
+.flower.sculpted canvas{width:100%;height:100%;display:block;pointer-events:none}
+.flower.sculpted .petal,.flower.sculpted .flower-centre,.flower.sculpted .test-petal{width:48px;height:48px;min-width:44px;min-height:44px;transform:translate(-50%,-50%);padding:0;animation:none}
+.flower-view-controls{position:absolute;right:9%;bottom:-38px;width:360px;display:flex;justify-content:center;gap:6px}
+.flower-view-controls button{font-size:12px;padding:5px 10px}
+.encounter-scene:has(.sculpted){margin-bottom:48px}
+@media(max-width:700px){.flower-view-controls{right:calc(50% - 185px);width:300px}}
+@media(prefers-reduced-motion:reduce){.flower.collecting{animation:none;opacity:.7;transform:scale(.5)}}
+
+#keyboard .key-row button{background:linear-gradient(145deg,#f2d58c,#c9953d);color:#302617;clip-path:polygon(15% 0,85% 0,100% 50%,85% 100%,15% 100%,0 50%);border-radius:0;min-height:44px}#keyboard .key-row button:hover{background:#ffe6a5}#keyboard .key-row button:active{background:#b9822b;transform:translateY(2px)}#keyboard .key-row button:focus-visible{clip-path:none;outline:3px solid #fff3b8;outline-offset:2px}#keyboard .key-row button.word-key{width:125px;max-width:125px;flex:0 1 125px;font-size:13px;padding:8px 15px}
+.flower.lantern-flower.sculpted .petal svg,.flower.lantern-flower.sculpted .flower-centre svg,.flower.lantern-flower.sculpted .test-petal svg{visibility:visible}
+
+#collect-seed{display:block;margin:14px auto;border:2px solid #c5f8b3;background:radial-gradient(#4e7959,#234b40);box-shadow:0 0 25px #b6e89555;max-width:95%}.flower.sculpted .petal>svg{display:block;width:100%;height:100%;color:#b7ff8d;filter:drop-shadow(0 0 4px #91eb64)}.flower.sculpted .petal.done>svg{color:#527d4c;filter:none}.flower.sculpted .petal:disabled>svg{opacity:.25}
+#seed-touch{position:absolute;left:50%;top:82%;transform:translate(-50%,-50%);width:60px;height:60px;min-height:44px;border:2px solid #e9e6a1;border-radius:50%;background:#c6f3a21c;color:#f0e3b3;box-shadow:0 0 18px #c1f89d88;z-index:6}.flower.sculpted #seed-touch{color:transparent;background:transparent}
+/* Free-flight garden: UI at the edges, an unobstructed pointer surface in between. */
+#exploration-ui{display:none}.webgl #exploration-ui{display:block}.webgl:not(.studying) #grove-world{z-index:0;pointer-events:auto;touch-action:none}.webgl:not(.studying) #game{pointer-events:none;min-height:100dvh}.webgl:not(.studying) #game button,.webgl:not(.studying) #game a{pointer-events:auto}.webgl:not(.studying) .grove-stage,.webgl:not(.studying) .garden-intro,.webgl:not(.studying) #walking-bee{display:none}.webgl:not(.studying) #garden{min-height:0}.webgl:not(.studying) .hud>div:first-child{padding:10px 15px}.webgl:not(.studying) h1{font-size:25px}.webgl:not(.studying) .garden-actions{position:fixed;right:24px;bottom:25px;gap:10px}.webgl:not(.studying) footer{position:fixed;bottom:4px;left:20px;margin:0;font-size:10px}.explore-tools{position:fixed;top:108px;left:26px;display:flex;gap:8px;flex-wrap:wrap;max-width:calc(100vw - 52px)}.explore-tools button{font-size:13px;background:#243d3ce8;padding:8px 12px}.explore-tools span{margin-left:6px;color:#d9e8ac}#explore-notice{position:fixed;top:160px;left:26px;max-width:min(520px,calc(100vw - 52px));font-size:13px;line-height:1.5;background:#263746d9;border:1px solid #bad4c033;border-radius:12px;padding:10px 14px;margin:0;color:#f2efdc}#explore-interact{position:fixed;bottom:95px;left:50%;transform:translateX(-50%);background:#38594bf0;border:1px solid #c5e2a1;max-width:90vw}#flight-pad{position:fixed;bottom:35px;left:24px;display:grid;grid-template-columns:repeat(3,44px);gap:7px}#flight-pad button{padding:0;width:44px;height:44px;touch-action:none;background:#253d3bce;font-size:23px;user-select:none}#flower-checklist{display:grid;gap:8px}.field-row{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;padding:8px;border-bottom:1px solid #bfd6b733}.field-row svg{width:64px;height:70px}.field-row p{font-size:13px;margin:4px 0;color:#d1d7cd}#discovery-reward{color:#d6e5a6}.studying #exploration-ui{display:none}@media(max-width:700px){.webgl:not(.studying) #game{padding:12px}.webgl:not(.studying) h1{font-size:19px}.webgl:not(.studying) .hud{gap:5px;align-items:flex-start}.webgl:not(.studying) .hud>div:first-child{padding:8px;width:145px}.webgl:not(.studying) .hud-right{gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:190px}.webgl:not(.studying) #companions{font-size:11px;padding:6px 10px}.explore-tools{top:111px;left:12px;max-width:calc(100vw - 24px);gap:6px}.explore-tools button{font-size:12px;padding:6px 9px}#mouse-look{display:none}#explore-notice{top:164px;left:12px;max-width:calc(100vw - 24px);font-size:12px;padding:8px}#flight-pad{left:12px;bottom:55px}.webgl:not(.studying) .garden-actions{bottom:35px;right:12px;max-width:190px;flex-wrap:wrap}.webgl:not(.studying) .garden-actions button{font-size:12px;padding:8px}#explore-interact{bottom:170px;font-size:13px}.webgl:not(.studying) footer{font-size:9px;bottom:4px;left:12px;right:12px;gap:5px}}
+.garden-arrival{position:fixed;inset:0;z-index:70;pointer-events:none;background:linear-gradient(#080d162b,transparent 25%,transparent 65%,#080d1677);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:35px;color:#f9ebc8;text-shadow:0 2px 6px #000}.garden-arrival[hidden]{display:none}.garden-arrival span{letter-spacing:5px;font-size:12px}.garden-arrival h2{font:28px Georgia,serif;text-align:center}.garden-arrival button{pointer-events:auto;border:1px solid #b6a276;background:#26322deb;font-size:13px}.arriving .hud,.arriving #exploration-ui,.arriving .garden-actions,.arriving footer{visibility:hidden}@media(max-width:700px){.garden-arrival h2{font-size:22px}}
+#trail-name{display:inline-block;margin:8px 0 0;padding:6px 12px;border-radius:12px;background:#203735d9;color:#d8e8d5;font-size:12px;letter-spacing:.03em;pointer-events:none}
+#trail-name{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);max-width:220px;text-align:center;margin:0}
+@media(max-width:700px){#trail-name{bottom:125px;left:auto;right:12px;transform:none;max-width:170px;font-size:11px}}
+
+#garden-volume{display:block;width:100%;height:44px;margin:0;cursor:pointer}#garden-volume:focus-visible{outline:3px solid var(--gold);outline-offset:3px}#menu fieldset{min-width:0;border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+
+#clover-journey:modal{overscroll-behavior:contain}#clover-journey::backdrop{overflow:hidden;overscroll-behavior:contain}
+
+#flower-log{--ink:#263b32;--paper:#eee3c4;inline-size:min(960px,calc(100% - 24px));max-inline-size:960px;max-block-size:90dvh;box-sizing:border-box;padding:clamp(18px,3vw,36px);color:var(--ink);background:linear-gradient(100deg,#d9cba4 0,#f4ecd4 4%,#eee3c4 49%,#e0d1ad 50%,#f3ead0 52%,#eee3c4 100%);border:8px solid #40594a;border-radius:14px;box-shadow:0 12px 60px #0009;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+#flower-log::backdrop{background:#10221dcc;overflow:hidden;overscroll-behavior:contain}
+#flower-log h1{font:clamp(1.8rem,4vw,2.7rem) Georgia,serif;margin:8px 0;color:var(--ink)}
+#flower-log p{color:var(--ink);line-height:1.5}
+.flower-log-close{float:right;margin:0 0 12px 12px}.flower-log-kicker{font-size:.8rem;letter-spacing:.12em;clear:none}
+#flower-log button,#flower-log select{background:#294d40;color:#fff7dd;border:1px solid #63785b;min-block-size:44px;font-size:1rem}
+.flower-log-tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;border-block:1px solid #b6a77f;padding-block:16px;margin-block:22px 12px}
+.flower-log-tools progress{display:block;inline-size:220px;max-inline-size:100%;block-size:10px;margin-top:8px;accent-color:#37624c}
+#flower-log-status{font-size:.9rem;min-block-size:1.5em}
+#flower-log-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:16px}
+.flower-entry{min-inline-size:0;text-align:center;border:1px solid #b9ab86;border-radius:5px;padding:12px;background:#fff8df66}
+.flower-entry img{display:block;inline-size:100%;block-size:auto;aspect-ratio:210/235;object-fit:contain}
+.flower-entry.unknown img{filter:brightness(0);opacity:.25}
+#flower-log .flower-entry h2{font:1.15rem Georgia,serif;margin:10px 0 6px;color:var(--ink)}
+#flower-log .flower-entry p{font-size:.875rem;margin:5px 0;overflow-wrap:anywhere}
+.flower-entry.earned{border-color:#70835a;background:#fff8dfaa}.flower-words{border-top:1px solid #b9ab86;padding-top:8px}
+.flower-log-footnote{font-style:italic;border-top:1px solid #b6a77f;padding-top:18px}
+.flower-colour-swatches{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:10px}
+#flower-log .flower-colour-swatches button{min-block-size:44px;padding:5px 8px;font-size:.8rem;border:2px solid var(--swatch);border-top-width:7px}
+#flower-log .flower-colour-swatches button[aria-pressed=true]{outline:2px solid #263b32;outline-offset:2px}
+#flower-log .flower-colour-swatches button:disabled{opacity:.45;background:#657367;color:#fff}
+@media(max-width:480px){#flower-log-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.flower-entry{padding:8px}.flower-log-close{float:none;margin:0}.flower-log-kicker{margin-top:18px}}

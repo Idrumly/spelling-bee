@@ -1,0 +1,14 @@
+html,body{background-color:#17152a}
+.module-loading{overflow:hidden}
+.module-loading #game,.module-loading footer,.module-loading .garden-arrival,.module-loading .skip-garden-arrival{visibility:hidden!important}
+#module-screen{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:radial-gradient(ellipse at 50% 45%,#30474a 0%,#24223d 45%,#121322 100%);color:#f4eedb;text-align:center;font-family:system-ui,sans-serif}
+#module-screen[hidden]{display:none}
+.module-card{max-width:430px}
+.module-sigil{font-size:76px;color:#b4ead2;text-shadow:0 0 35px #7cd3bb70;margin-bottom:20px}
+#module-screen .module-eyebrow{font-size:12px;letter-spacing:.22em;color:#cbb88c}
+#module-screen h1{font-family:Georgia,serif;font-size:clamp(30px,6vw,44px);line-height:1.15;margin:16px 0}
+#module-status{line-height:1.65;min-height:3.3em;color:#cdd7cf}
+#module-screen progress{width:180px;height:5px;accent-color:#a9e8c8;margin:20px auto}
+#module-screen button{border:1px solid #829e91;border-radius:14px;background:#314b46;color:#fff;padding:13px 20px;min-height:48px;margin:8px;font:inherit;cursor:pointer}
+#module-screen button:focus-visible{outline:3px solid #e9cf83;outline-offset:4px}
+@media(prefers-reduced-motion:reduce){#module-screen progress{appearance:none;background:#a9e8c8}#module-screen progress::-webkit-progress-bar{background:#a9e8c8}#module-screen progress::-webkit-progress-value{background:#a9e8c8}}

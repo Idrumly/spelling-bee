@@ -1,0 +1,45 @@
+# Word publishing
+
+Create, record and approve words in the private teacher workspace. Open **Words → Publish words** to see missing recordings, personal-word counts and workspace next-garden previews. Download the publishing package when ready. The package is private; do not commit it.
+
+Daily-writing words are intentional teacher choices. Ready personal words take priority regardless of grade or level approval. Missing clues/audio stay queued. Shared-bank filler still uses approved levels. Existing seeds are not collected twice. Lumen's introductory hive remains first.
+
+## Prepare a release
+
+Run from this repository:
+
+```text
+node release/prepare-words.mjs PACKAGE_JSON docs/student-content.json PRIVATE_OUTPUT LIVE_INPUTS_JSON
+```
+
+Provide the temporary Sites export token on stdin, never in a command argument or saved file. The tool downloads from the existing private teacher site. Output must be outside this repository.
+
+The optional private live-inputs file has `mapping` (workspace bee ID to Google bee ID) and `saves` (current GameSaves JSON snapshots). No guessed matching: unmapped bees are reported. Snapshots must be refreshed before applying assignments. Prepared settings retain unrelated current settings; names never enter the public catalog.
+
+The tool validates audio response type and byte size, deduplicates recordings by content hash and prepares:
+
+- `student-content.json` and new `media/` files for GitHub Pages.
+- `word-bank-rows.json` for Google WordBank.
+- `private-assignments.json` with next-garden previews, expected save revisions and proposed settings.
+- `report.json` with added and retained words and unmapped bees.
+
+This first release path is append-only: already published words, audio, scenes and movies stay unchanged. Edits to existing published words are retained on the creation site, not applied by this tool. This protects in-progress gardens until versioned word updates are available.
+
+## Apply in order
+
+1. Review the report and live previews. Resolve unready gardens and unmapped bees. A workspace preview is not evidence of current Google progress.
+2. Copy only `student-content.json` and the new `media/` files into `docs/`. Do not copy any private JSON files.
+3. Commit/push the student assets, await successful Pages deployment and verify the new media URLs.
+4. Back up the existing Google WordBank, then apply the prepared word rows. Do not delete earlier words. Allow the server word cache up to 60 seconds to refresh.
+5. Re-read each mapped bee's current settings and save revision. If either changed since preparation, rebuild the private assignment plan. Apply settings only to column E of that bee's Bees row. Never change its ID, access hash, enabled flag, or GameSaves row.
+6. The Google backend adopts current server settings only after a perfect test when creating the next garden. Existing rounds, attempts, balances and rewards are preserved. Duplicate requests do not apply assignments twice.
+
+The backend wrapper must be deployed with the `latestSettings` support in this release before step 5. No automatic public publishing endpoint is exposed. Publishing remains an assisted release, not a browser button that pushes directly to GitHub or Google.
+
+## Checks
+
+```text
+node --test release/*.test.mjs google-backend/*.test.mjs
+```
+
+The private creation workspace also tests personal-word priority, missing-audio queues, privacy allowlists and a 400-word package.

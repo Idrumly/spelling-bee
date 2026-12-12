@@ -1,0 +1,41 @@
+/* Keep the flower's communication surface steady as clues and words change. */
+.caption-wrap,.world-study .caption-wrap{
+ --communication-line:1.5rem;
+ box-sizing:border-box;max-height:none;overflow:visible;
+ padding:12px 16px;border:1px solid #b7cda970;border-radius:18px;
+ background:#172f2ef2;color:#f7f1dd;box-shadow:0 8px 28px #101b2438;
+ display:grid;grid-template-rows:20px auto 44px;gap:8px;
+}
+.communication-title{font-size:11px;line-height:20px;text-transform:uppercase;letter-spacing:.13em;color:#d7dfb4;font-weight:700}
+.communication-text{
+ height:calc(4 * var(--communication-line));min-height:0;overflow-y:auto;
+ overflow-x:hidden;scrollbar-gutter:stable;overscroll-behavior:contain;
+ overflow-wrap:anywhere;touch-action:pan-y;pointer-events:auto;
+}
+.caption-wrap #caption,.world-study .caption-wrap #caption,
+.caption-wrap #message,.world-study .caption-wrap #message{
+ font-size:16px;line-height:var(--communication-line);margin:0;padding:0;
+ background:none;border:0;box-shadow:none;max-height:none;min-height:0;
+ max-width:none;overflow:visible;text-align:left;border-radius:0;
+}
+.caption-wrap #caption:not([hidden])+#message{margin-top:var(--communication-line)}
+.caption-wrap #caption.reveal,.world-study .caption-wrap #caption.reveal{
+ font-size:30px;line-height:calc(2 * var(--communication-line));text-align:center;
+}
+.communication-controls{height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.communication-controls .listening{display:flex;align-items:center;gap:10px;margin:0;min-width:0;flex:1}
+.communication-controls progress{width:100%;max-width:180px;min-width:30px}
+.communication-controls button{min-height:44px;margin:0;font-size:13px;flex-shrink:0}
+.communication-text:focus-visible{outline:2px solid #e5ed9e;outline-offset:3px;border-radius:4px}
+.world-study .caption-wrap{max-width:none;bottom:24px}
+.world-study:has(#buzzdeck:not([hidden])) .caption-wrap{max-height:none}
+@media(max-width:800px){
+ .caption-wrap,.world-study .caption-wrap{--communication-line:1.25rem;padding:8px 12px;gap:5px;grid-template-rows:18px auto 44px}
+ .caption-wrap #caption,.world-study .caption-wrap #caption,.caption-wrap #message,.world-study .caption-wrap #message{font-size:14px}
+ .communication-controls{gap:6px}.communication-controls button{padding:7px 10px;font-size:12px}
+ .world-study .caption-wrap{bottom:calc(var(--keeper-height,300px) + 20px)}
+ .world-study:has(#buzzdeck:not([hidden])) .caption-wrap{max-height:none}
+}
+/* Tutorial dialogue gets the same four-line reading space. Other ritual controls
+   remain outside it so keyboard and practice actions are never clipped. */
+#interaction #caption{box-sizing:border-box;height:6em;min-height:6em;max-height:6em;line-height:1.5;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;overflow-wrap:anywhere}

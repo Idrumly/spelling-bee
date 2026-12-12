@@ -1,0 +1,122 @@
+[
+  {
+    "name": "cloud-egret",
+    "endpoint": "fal-ai/hyper3d/rodin/v2.5",
+    "requestId": "01a214ec-05e4-7ba3-9179-fbada23faa59",
+    "seed": 31847,
+    "source": "https://v3b.fal.media/files/b/0ab3f0c7/obPTLv3zZ2HLhbrvqy6N__base_basic_pbr.glb",
+    "sourceBytes": 12012284,
+    "recipe": {
+      "tier": "Gen-2.5-High",
+      "quality_mesh_option": "50K Triangle",
+      "material": "PBR",
+      "geometry_file_format": "glb"
+    },
+    "optimized": "public/assets/plants/cloud-egret.glb"
+  },
+  {
+    "name": "ember-chalice",
+    "endpoint": "fal-ai/hyper3d/rodin/v2.5",
+    "requestId": "01a214ec-05df-7180-a80c-36bb48fb0d32",
+    "seed": 38310,
+    "source": "https://v3b.fal.media/files/b/0ab3f0c9/p9h_2sNvekv1ZAn0tiiqC_base_basic_pbr.glb",
+    "sourceBytes": 13098952,
+    "recipe": {
+      "tier": "Gen-2.5-High",
+      "quality_mesh_option": "50K Triangle",
+      "material": "PBR",
+      "geometry_file_format": "glb"
+    },
+    "optimized": "public/assets/plants/ember-chalice.glb"
+  },
+  {
+    "name": "cradle-moon",
+    "endpoint": "fal-ai/hyper3d/rodin/v2.5",
+    "requestId": "01a214ec-062c-7ac2-861d-369ef5764326",
+    "seed": 54597,
+    "source": "https://v3b.fal.media/files/b/0ab3f0cc/Cg8IehrUd22sduom2rFJ8_base_basic_pbr.glb",
+    "sourceBytes": 12753644,
+    "recipe": {
+      "tier": "Gen-2.5-High",
+      "quality_mesh_option": "50K Triangle",
+      "material": "PBR",
+      "geometry_file_format": "glb"
+    },
+    "optimized": "public/assets/plants/cradle-moon.glb"
+  },
+  {
+    "name": "jade-chimes",
+    "endpoint": "fal-ai/hyper3d/rodin/v2.5",
+    "requestId": "01a214ec-063d-7c12-8935-179237f88210",
+    "seed": 21999,
+    "source": "https://v3b.fal.media/files/b/0ab3f0d0/IaVqDvSakFiXfzRtPe3ZT_base_basic_pbr.glb",
+    "sourceBytes": 11764688,
+    "recipe": {
+      "tier": "Gen-2.5-High",
+      "quality_mesh_option": "50K Triangle",
+      "material": "PBR",
+      "geometry_file_format": "glb"
+    },
+    "optimized": "public/assets/plants/jade-chimes.glb"
+  },
+  {
+    "name": "orbit-weaver",
+    "endpoint": "fal-ai/hyper3d/rodin/v2.5",
+    "requestId": "01a214ec-05e7-7552-98e1-ad7e487946d9",
+    "seed": 42199,
+    "source": "https://v3b.fal.media/files/b/0ab3f0c9/NRXnzVMDa1sL43MdTsmTE_base_basic_pbr.glb",
+    "sourceBytes": 14428948,
+    "recipe": {
+      "tier": "Gen-2.5-High",
+      "quality_mesh_option": "50K Triangle",
+      "material": "PBR",
+      "geometry_file_format": "glb"
+    },
+    "optimized": "public/assets/plants/orbit-weaver.glb"
+  },
+  {
+    "name": "star-sail",
+    "endpoint": "fal-ai/hyper3d/rodin/v2.5",
+    "requestId": "01a214ec-05d9-7cc1-88b0-1fba134498b9",
+    "seed": 49743,
+    "source": "https://v3b.fal.media/files/b/0ab3f0c9/8eYHpc9piM8LkGjnVoV12_base_basic_pbr.glb",
+    "sourceBytes": 14188496,
+    "recipe": {
+      "tier": "Gen-2.5-High",
+      "quality_mesh_option": "50K Triangle",
+      "material": "PBR",
+      "geometry_file_format": "glb"
+    },
+    "optimized": "public/assets/plants/star-sail.glb"
+  },
+  {
+    "name": "ghost-lantern",
+    "endpoint": "fal-ai/hyper3d/rodin/v2.5",
+    "requestId": "01a214ec-0628-70e3-9e37-ac4c82904a79",
+    "seed": 24079,
+    "source": "https://v3b.fal.media/files/b/0ab3f0cb/O2ZeewyZ2GmzVZYdXB4kw_base_basic_pbr.glb",
+    "sourceBytes": 11380472,
+    "recipe": {
+      "tier": "Gen-2.5-High",
+      "quality_mesh_option": "50K Triangle",
+      "material": "PBR",
+      "geometry_file_format": "glb"
+    },
+    "optimized": "public/assets/plants/ghost-lantern.glb"
+  },
+  {
+    "name": "spiral-sprite",
+    "endpoint": "fal-ai/hyper3d/rodin/v2.5",
+    "requestId": "01a214ec-0640-75d1-ab95-cc36e1ce0578",
+    "seed": 59389,
+    "source": "https://v3b.fal.media/files/b/0ab3f0cb/DnE0WlumoYi1pQn0fQ95M_base_basic_pbr.glb",
+    "sourceBytes": 13705416,
+    "recipe": {
+      "tier": "Gen-2.5-High",
+      "quality_mesh_option": "50K Triangle",
+      "material": "PBR",
+      "geometry_file_format": "glb"
+    },
+    "optimized": "public/assets/plants/spiral-sprite.glb"
+  }
+]
