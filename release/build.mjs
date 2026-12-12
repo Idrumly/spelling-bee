@@ -4,6 +4,7 @@ const base='/spelling-bee/',seen=new Set(),queue=['play.html','adventure.html','
 await fs.mkdir(out,{recursive:true});
 while(queue.length){const file=queue.shift();if(seen.has(file)||file.includes('..')||/^(https?:)/.test(file))continue;seen.add(file);let text;try{text=await fs.readFile(file==='garden-preload.mjs'?'release/garden-preload.mjs':path.join(source,file),'utf8');}catch{throw Error('Missing runtime dependency '+file);}
  if(file==='tutorial-rune-art.mjs')text=text.replace('/spelling-bee/g)', '/g)');
+ if(file==='adventure.html')text=text.replace('assets/prologue/opening-credits.mp4','movies/opening-titles.mp4');
  if(file==='adventure.mjs')text=await fs.readFile('release/adventure.mjs','utf8');
  if(file==='play.html')text=text.replace('maxlength="60"','maxlength="200"').replace('<a href="/spelling-bee/teacher">Teacher dashboard</a>','');
  if(file==='flower-garden.html')text=text.replace(/<p><a href="(?:fresh-test|garden-studio)\.html">.*?<\/a><\/p>/g,'').replace('<a href="/spelling-bee/alphabet">Alphabet recordings</a>.','');
@@ -27,7 +28,28 @@ while(queue.length){const file=queue.shift();if(seen.has(file)||file.includes('.
  if(file.endsWith('.html')){text=text.replace(/<script type="module" src="([^"]+)"><\/script>/g,(_,src)=>`<script type="module">try{await import('${base}bridge.mjs');await import('${src.startsWith('/')||src.startsWith('.')?src:'./'+src}');}catch(e){const p=document.createElement('p');p.style.cssText='position:fixed;z-index:999999;inset:20px;background:#142e28;color:white;padding:30px';p.textContent=e.message+' Reload to retry.';document.body.append(p);}</script>`);text=text.replace('<head>','<head><meta name="referrer" content="no-referrer">');}
  await fs.mkdir(path.dirname(path.join(out,file)),{recursive:true});await fs.writeFile(path.join(out,file),text);
 }
-for(const dir of ['assets','bee-audio','vendor'])await fs.cp(path.join(source,dir),path.join(out,dir),{recursive:true});
+// The rendered films replace these production files in student builds.
+const productionOnly=new Set([
+  "assets/chapter-one/bob.glb",
+  "assets/chapter-one/boldwing.glb",
+  "assets/chapter-one/co-announcer.glb",
+  "assets/chapter-one/dandylion.glb",
+  "assets/chapter-one/lexicon.glb",
+  "assets/chapter-one/tansy.glb",
+  "assets/prologue/bridge-console-background-v1.glb",
+  "assets/prologue/bridge-console-v1.glb",
+  "assets/prologue/bridge-enamel-v1.webp",
+  "assets/prologue/bridge-ornament-v1.webp",
+  "assets/prologue/captains-chair-v1.glb",
+  "assets/prologue/opening-credits.mp4",
+  "assets/prologue/storyboard.png",
+  "assets/worker-bee/technician-face-v2.glb",
+  "assets/worker-bee/technician-v1.glb"
+]);
+for(const dir of ['assets','bee-audio','vendor'])await fs.cp(path.join(source,dir),path.join(out,dir),{
+ recursive:true,
+ filter:file=>!productionOnly.has(path.relative(source,file).split(path.sep).join('/'))
+});
 for(const f of ['bridge.mjs','sw.js'])await fs.copyFile('release/'+f,path.join(out,f));
 for(const dir of ['media','movies'])await fs.cp(path.join(media,dir),path.join(out,dir),{recursive:true});
 await fs.copyFile('google-backend/client.mjs',path.join(out,'client.mjs'));
