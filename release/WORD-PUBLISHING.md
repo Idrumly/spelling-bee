@@ -4,6 +4,16 @@ Create, record and approve words in the private teacher workspace. Open **Words 
 
 Daily-writing words are intentional teacher choices. Ready personal words take priority regardless of grade or level approval. Missing clues/audio stay queued. Shared-bank filler still uses approved levels. Existing seeds are not collected twice. Lumen's introductory hive remains first.
 
+## Word recording format
+
+Keep the original files in the private workspace. Both the full build and incremental publisher use FFmpeg with libmp3lame to create 64 kbps mono MP3s. Install ffmpeg on PATH or set FFMPEG_PATH to its executable before publishing. For the current Windows workspace, run this from the spelling-bee repository in PowerShell.
+
+```powershell
+$env:FFMPEG_PATH = (Resolve-Path '../teaching-story/outputs/pages-media-tools/node_modules/ffmpeg-static/ffmpeg.exe').Path
+```
+
+Public word filenames use the SHA-256 of the original recording so existing Google rows and saved rounds retain their URLs. Already compressed 64 kbps mono MP3s pass through unchanged. Only the five word recording fields go through this step. Tutorial scenes sharing a word clip reuse the same MP3.
+
 ## Prepare a release
 
 Run from this repository:

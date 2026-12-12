@@ -1,3 +1,4 @@
+import {encodeWord} from './word-audio.mjs';
 import fs from 'node:fs/promises';import path from 'node:path';
 const [source,media,out]=process.argv.slice(2);if(!out)throw Error('source, media and output required');
 const base='/spelling-bee/',seen=new Set(),queue=['play.html','adventure.html','tutorial-opening.html','flower-garden.html','spelling-hall.html','hall-shell.html'];
@@ -55,5 +56,14 @@ for(const dir of ['media','movies'])await fs.cp(path.join(media,dir),path.join(o
 await fs.copyFile('google-backend/client.mjs',path.join(out,'client.mjs'));
 const content=JSON.parse(await fs.readFile(path.join(media,'student-content.json'),'utf8'));
 function urls(o){if(!o||typeof o!=='object')return;for(const [k,v]of Object.entries(o)){if(k==='url'&&typeof v==='string'&&v.startsWith('media/'))o[k]=base+v;else urls(v);}}urls(content);
+// Full exports include the original recordings. Convert only word-bank tracks.
+const tracks=new Set(content.words.flatMap(w=>Object.values(w.audio||{}).map(a=>a.url)));
+for (const url of tracks) {
+ if (!/^\/spelling-bee\/media\/[a-f0-9]{64}\.mp3$/.test(url)) throw Error('Unexpected word recording path '+url);
+ const target=path.join(out,url.slice(base.length));
+ const original=await fs.readFile(target);
+ const encoded=encodeWord(original);
+ if (encoded!==original) await fs.writeFile(target,encoded);
+}
 await fs.writeFile(path.join(out,'student-content.json'),JSON.stringify(content));await fs.writeFile(path.join(out,'index.html'),await fs.readFile('release/index.html','utf8'));
 console.log(JSON.stringify({runtimeFiles:seen.size,entry:base+'play.html'}));

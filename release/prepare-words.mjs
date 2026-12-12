@@ -1,3 +1,4 @@
+import {encodeWord} from './word-audio.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
@@ -25,7 +26,7 @@ export function backendWords(words,levels,incoming){
  for(const w of incoming)if(w.profile)profiles.set(key(w.word),{profile:w.profile,levelApproved:w.levelApproved});
  return words.map(w=>({...w,...profiles.get(key(w.word))}));
 }
-export async function prepareWords({packet,existing,download}){
+export async function prepareWords({packet,existing,download,encode=encodeWord}){
  if(packet.format!=='planet-ten-word-publication'||packet.version!==1||!Array.isArray(packet.words))throw Error('Unsupported publishing package.');
  const words=structuredClone(existing.words),known=new Set(words.map(w=>w.word.toLowerCase())),media=new Map(),urls=new Map(),added=[],retained=[];
  for(const w of packet.words){
@@ -34,7 +35,10 @@ export async function prepareWords({packet,existing,download}){
   for(const kind of fields){const clip=w.audio?.[kind];if(!clip?.url)throw Error('Missing '+kind+' for '+w.word);
    if(!/^\/api\/(elevenlabs|speechify)\?id=[a-zA-Z0-9_-]+$/.test(clip.url))throw Error('Unexpected audio source.');
    let local=urls.get(clip.url);if(!local){const {bytes,type}=await download(clip.url);if(!bytes?.length||!/^audio\//.test(type)||clip.bytes&&bytes.length!==clip.bytes)throw Error('Invalid or incomplete audio for '+w.word+' '+kind);
-    const ext=/ogg/.test(type)?'ogg':/wav/.test(type)?'wav':'mp3';local='media/'+createHash('sha256').update(bytes).digest('hex')+'.'+ext;media.set(local,bytes);urls.set(clip.url,local);}
+    // Keep source-based IDs stable for Google WordBank rows and saved games.
+    local='media/'+createHash('sha256').update(bytes).digest('hex')+'.mp3';
+    if(!media.has(local))media.set(local,encode(bytes));
+    urls.set(clip.url,local);}
    audio[kind]={url:base+local,voice:clip.voice};
   }
   words.push({word:w.word.toLowerCase(),...Object.fromEntries(fields.map(k=>[k,w[k]])),needsFreeContext:!!w.needsFreeContext,profile:w.profile,levelApproved:!!w.levelApproved,audio});known.add(w.word.toLowerCase());added.push(w.word);
