@@ -5,7 +5,7 @@ import {runeDefinitions} from './tutorial-runes.mjs';
 import {runeTexture} from './tutorial-rune-art.mjs';
 import {heightAt} from './garden-exploration.mjs';
 import {shedPlace,hasCollector,collectorPowered,collectorAction,shedWalkable} from './tutorial-collector.mjs';
-export function collectorProps(getState,onAction){
+export function collectorProps(getState,onAction,shedOnly=false){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const root=new T.Group(),shed=new T.Group(),device=new T.Group(),cameraPoint=new T.Vector3();root.add(shed,device);const floorY=Math.max(...[-3,3].flatMap(x=>[-2.2,2.2].map(z=>heightAt(shedPlace.x+x,shedPlace.z+z))))+.08;shed.position.set(shedPlace.x,floorY,shedPlace.z);let player,camera,lastStage=null,pickup=1,flight=null;
  const material=(color,extra={})=>new T.MeshStandardMaterial({color,roughness:.86,...extra});
@@ -29,6 +29,7 @@ export function collectorProps(getState,onAction){
  const leaf=material('#5b7651');for(let i=0;i<12;i++){mesh(ball,leaf,[-3.08+Math.sin(i)*.12,.3+i*.27,-1.4],[.16,.25,.06]).rotation.z=Math.sin(i)*.7;}
  function label(text,width,height,parent,pos){const c=document.createElement('canvas');c.width=512;c.height=128;const cx=c.getContext('2d');cx.fillStyle='#352b22';cx.fillRect(0,0,512,128);cx.strokeStyle='#caa766';cx.lineWidth=6;cx.strokeRect(7,7,498,114);cx.fillStyle='#efdaae';cx.textAlign='center';cx.textBaseline='middle';cx.font='bold 36px Georgia';cx.fillText(text,256,64);const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;const sign=mesh(new T.PlaneGeometry(width,height),new T.MeshBasicMaterial({map}),pos,[1,1,1],parent);sign.rotation.y=Math.PI;return sign;}
  label('CLOVER’S SHED',2.8,.7,shed,[0,3.3,-2.15]);
+ if(shedOnly)return shed;
  const shape=new T.Shape();shape.moveTo(-.6,-.625);shape.lineTo(.6,-.625);shape.quadraticCurveTo(.75,-.625,.75,-.47);shape.lineTo(.75,.45);shape.quadraticCurveTo(.75,.68,.48,.68);shape.lineTo(-.48,.68);shape.quadraticCurveTo(-.75,.68,-.75,.45);shape.lineTo(-.75,-.47);shape.quadraticCurveTo(-.75,-.625,-.6,-.625);mesh(new T.ExtrudeGeometry(shape,{depth:.18,bevelEnabled:true,bevelThickness:.04,bevelSize:.04,bevelSegments:2,steps:1,curveSegments:6}),brass,[0,0,-.12],[1,1,1],device);
  for(const x of [-.65,.65])for(const y of [-.52,.53])mesh(ball,brass,[x,y,-.24],[.035,.035,.025],device);mesh(box,wood,[0,0,-.15],[1.4,1.15,.12],device);mesh(box,screen,[.18,.05,-.22],[.9,.72,.05],device);
  const runeButtons=runeDefinitions.map((r,i)=>{const b=mesh(new T.CylinderGeometry(.11,.11,.08,6),socket,[-.55,.45-i*.18,-.24],[1,1,1],device);b.rotation.x=Math.PI/2;b.userData.rune=r.id;return b;});

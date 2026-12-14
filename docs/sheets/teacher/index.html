@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<title>Planet Ten · Teacher dashboard</title><link rel="stylesheet" href="../../teacher/teacher.css"></head>
+<body><strong>Sheets backup · separate saves</strong><header><b>⬡ &nbsp; PLANET TEN</b><span>Teacher dashboard</span><button id="close" hidden>Close class</button></header>
+<main>
+<section id="gate"><small>SP’LLING BEE &nbsp; / &nbsp; TEACHER ACCESS</small>
+<h1>Open your class</h1><p>Choose your private teacher file to load your bees, spelling plans and progress from Google Sheets.</p>
+<label class="action">Choose teacher file<input type="file" id="key" accept=".json,application/json"></label>
+<p class="note">Use a trusted device. Anyone with this file can manage your class. Keep it out of Classroom and close the class when you finish.</p></section>
+<div id="status" role="status"></div>
+<div id="desk" hidden>
+<div class="bar"><h1 id="title"></h1><button id="refresh">Reload roster</button><button id="download">Save private class file</button></div>
+<div id="stats"></div>
+<details id="pulse">
+<summary>Class playtest <span>View recent saves and check-ins</span></summary>
+<div class="bar"><label>Show <select id="pulse-filter"><option value="all">All bees</option><option value="check">Check in</option><option value="recent">Recent saves</option><option value="quiet">Quiet</option><option value="waiting">Not started</option></select></label>
+<button id="pulse-now">Check now</button><span id="pulse-state" role="status"></span></div>
+<div class="bar"><button id="activity-mode" aria-pressed="true">Progress</button><button id="performance-mode" aria-pressed="false">Performance</button><button id="export-samples" hidden>Download beta CSV</button></div>
+<p id="metrics-note" class="note" hidden>Last 5 minutes · Median frame rate and save time, latest scene and load time. Amber flags under 20 FPS, saves of 5 seconds or more, or any failed request or game error. A dash means no measurement. The CSV includes up to 48 checkpoints per bee.</p>
+<div id="numbers"></div>
+<p id="activity-note" class="note">Recent means saved in the last 5 minutes. Check in means recent saves with no visible milestone change for 8 minutes while monitored. Quiet bees may be offline or taking a break. Mastered words are summed across bees.</p>
+<div class="sheet" role="region" aria-label="Playtest results" tabindex="0">
+<table aria-label="Class playtest"><thead><tr><th scope="col">Bee</th><th scope="col">Activity</th><th scope="col">Last milestone</th><th scope="col">Seeds</th><th scope="col">Mastered</th><th scope="col">Last save</th></tr></thead><tbody id="pulse-rows"></tbody></table>
+<p id="pulse-empty" hidden>No bees in this group.</p></div>
+</details>
+<div class="grid"><aside>
+<input type="search" id="search" placeholder="Search two letters or bee" aria-label="Search class">
+<select id="view" aria-label="Filter roster"><option value="all">All bees</option><option value="assigned">Assigned</option><option value="spare">Unlabelled bees</option><option value="started">Started</option></select>
+<div id="rows"></div></aside>
+<article>
+<div class="bar"><h2 id="name"></h2><button id="copy" class="primary">Copy invitation</button></div>
+<div class="bar"><label>Private label <input id="label" maxlength="2" placeholder="AB" autocomplete="off"></label><button id="set">Set label</button><button id="show">Show bee code</button><code id="code" hidden></code></div>
+<p class="note" id="local">Labels stay on your device. Save a new class file after editing them.</p>
+<textarea id="manual" readonly hidden aria-label="Invitation to copy" rows="7"></textarea>
+<nav><button id="editTab" aria-pressed="true">Spelling plan</button><button id="progressTab" aria-pressed="false">Progress</button></nav>
+<form id="plan">
+<label>Starting level<select id="level"><option value="very-low">Very Low</option><option value="low">Low</option><option value="grade-level">Grade Level</option><option value="challenge">Challenge Needed</option></select></label>
+<label><input type="checkbox" id="auto"> Adjust difficulty automatically</label>
+<h3>Personal spelling words</h3><div id="chips"></div>
+<label class="note">Choose a published word<input list="bank" id="word" autocomplete="off" placeholder="Search the word bank"></label><datalist id="bank"></datalist>
+<textarea id="paste" aria-label="Paste personal words" placeholder="Or paste words separated by commas or new lines" rows="3"></textarea>
+<button id="add" type="button">Add words</button><p id="warning" role="alert"></p>
+<footer><p id="timing"></p><button class="primary" id="publish">Publish changes</button></footer>
+</form><section id="progress" hidden></section>
+</article></div></div></main>
+<script type="module" src="teacher.mjs"></script></body></html>

@@ -39,3 +39,29 @@
 /* Tutorial dialogue gets the same four-line reading space. Other ritual controls
    remain outside it so keyboard and practice actions are never clipped. */
 #interaction #caption{box-sizing:border-box;height:6em;min-height:6em;max-height:6em;line-height:1.5;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;overflow-wrap:anywhere}
+
+/* Keep the flower visible. Only long spoken clues need a scrolling area. */
+.world-study .caption-wrap{
+ display:flex;align-items:center;justify-content:center;
+ gap:6px 14px;padding:8px 14px;border-radius:13px;
+ --communication-line:1.375rem;
+}
+.world-study .communication-title{display:none}
+.world-study .communication-text{
+ height:auto;max-height:calc(3 * var(--communication-line));
+ min-width:0;flex:1;scrollbar-gutter:auto;
+}
+.world-study .caption-wrap #message{display:block;text-align:center}
+.world-study .caption-wrap #caption:not([hidden])+#message{
+ margin:0;text-align:left;color:#e3eac2;font-size:14px;
+}
+.world-study .communication-controls:not(:has(button:not([hidden]),progress:not([hidden]))){display:none}
+.world-study .communication-controls{flex:0 0 auto}
+.world-study .communication-controls #stop-audio{min-height:44px}
+.world-study .communication-controls progress{width:clamp(48px,7vw,110px)}
+@media(max-width:800px){
+ .world-study .caption-wrap{padding:6px 10px;flex-direction:column;--communication-line:1.25rem}
+ .world-study .communication-text{flex:none;width:100%}
+ .world-study .communication-controls{width:100%}
+ .world-study .communication-controls progress{width:100%;max-width:none}
+}

@@ -1,6 +1,6 @@
 import {spelling} from '../spelling-case.mjs';
 import {installPlaytest} from './playtest.mjs';
-const endpoint='https://script.google.com/macros/s/AKfycbxw9RVA9J20uEEZs5VnrGE1A3PLczsWW3XjgEyygDgPfDgW8Y7r1FQmtqLlTXZ4uExSdw/exec';
+const endpoint='https://planet-ten-pilot-794673031121.northamerica-northeast2.run.app/teacher';
 const $=id=>document.getElementById(id);
 const report=t=>$('status').textContent=t;
 const node=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text});
@@ -10,7 +10,7 @@ const record=b=>file.bees.find(r=>r.id===b.id);
 const discard=()=>!dirty||confirm('Discard unpublished spelling changes?');
 async function api(action,data={}){
  const r=await fetch(endpoint,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',
-  signal:AbortSignal.timeout(30000),body:JSON.stringify({token:file.token,route:'teacher-'+action,data})});
+  signal:AbortSignal.timeout(30000),body:JSON.stringify({token:file.token,route:action,data})});
  const response=await r.json();
  if(!response.ok)throw Error(response.error);
  return response.data;

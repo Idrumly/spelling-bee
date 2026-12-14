@@ -32,17 +32,42 @@ const unlockSound=e=>{if(e.isTrusted)soundscape.unlock();};document.addEventList
 document.addEventListener('visibilitychange',()=>soundscape.setHidden(document.hidden));window.addEventListener('pagehide',()=>{soundscape.dispose();document.removeEventListener('pointerdown',unlockSound);document.removeEventListener('keydown',unlockSound);});
 let words=[],profile,current=null,mode='study',answer='',active='',epoch=0,peekTimer=null,hideDeadline=0,memory=false,profileKey='',scope='sample',storageOK=true,wordSources={};
 let central=null;let world=null,worldLoading=false;
-let journalEntries=[],journalRequest=0;
+let journalEntries=[],journalRequest=0,page=0;
+const narrowBook=matchMedia('(max-width:760px)');
+const book=$('flower-log'),grid=$('flower-log-grid');
+function turn(delta){
+ page+=delta;paintFlowerLog();book.scrollTop=0;
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+  grid.animate([{transform:'perspective(1100px) rotateY('+(-delta*16)+'deg)',opacity:.35},{transform:'none',opacity:1}],{duration:330,easing:'ease-out'});
+}
+$('next-page').onclick=()=>turn(1);
+$('prev-page').onclick=()=>turn(-1);
+narrowBook.addEventListener('change',()=>{if(book.open){page=0;paintFlowerLog()}});
+function closeBook(e){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ e.preventDefault();if(book.classList.contains('closing'))return;
+ book.classList.add('closing');
+ const finish=()=>{book.classList.remove('closing');if(book.open)book.close()};
+ Promise.allSettled(book.getAnimations().map(a=>a.finished)).then(finish);
+}
+book.querySelector('form').onsubmit=closeBook;
+book.addEventListener('cancel',closeBook);
 function paintFlowerLog(){
- renderFlowerJournal($('flower-log-grid'),journalEntries,{filter:$('flower-log-filter').value,current:profile?.round||[]});
+ const filter=$('flower-log-filter').value;
+ const entries=journalEntries.filter(e=>filter==='all'||(filter==='collected')===!!e.words.length);
+ const size=narrowBook.matches?2:4,pages=Math.max(1,Math.ceil(entries.length/size));
+ page=Math.max(0,Math.min(page,pages-1));
+ $('prev-page').disabled=page===0;$('next-page').disabled=page===pages-1;
+ $('page-number').textContent='Page '+(page+1)+' of '+pages;
+ renderFlowerJournal(grid,entries.slice(page*size,page*size+size),{filter,current:profile?.round||[]});
  const count=journalEntries.filter(e=>e.words.length).length;
  $('flower-log-count').textContent=count+' / '+journalEntries.length+' flowers collected';
  $('flower-log-progress').value=count;$('flower-log-progress').max=journalEntries.length||30;
 }
 async function openFlowerLog(){
- if(!$('flower-log').open)openDialog('flower-log');const ticket=++journalRequest;
+ page=0;book.scrollTop=0;if(!book.open)openDialog('flower-log');const ticket=++journalRequest;
  $('flower-log-status').textContent='Opening your saved journal…';$('flower-log-retry').hidden=true;
- journalEntries=[];paintFlowerLog();
+ journalEntries=profile.roundNumber===1?flowerCollection([profile.round],Object.keys(profile.collection)):[];paintFlowerLog();
  try{
   if(central){
    await central.whenSaved();
@@ -55,7 +80,7 @@ async function openFlowerLog(){
 }
 $('flower-log-open').onclick=()=>void openFlowerLog();
 $('flower-log-retry').onclick=()=>void openFlowerLog();
-$('flower-log-filter').onchange=paintFlowerLog;
+$('flower-log-filter').onchange=()=>{page=0;paintFlowerLog()};
 $('flower-log').addEventListener('close',()=>{journalRequest++;});
 let portrait=null,portraitTicket=0,keeperView=null;
 function closePortrait(){keeperView?.dispose();keeperView=null;portraitTicket++;portrait?.dispose();portrait=null;}
@@ -89,7 +114,31 @@ function reviewWord(){
 }
 
 function save(){window.planetTenCloud.capturePosition=null;central?.save('garden',profile);try{localStorage.setItem(profileKey,JSON.stringify(profile));}catch{storageOK=false;$('save-note').textContent='Storage unavailable: this visit will not be saved. Keep this tab open.';}updateHud();}
-function updateHud(){const seedCount=Object.keys(profile.collection).length;$('pouch-count').textContent=seedCount+' seed'+(seedCount===1?'':'s');if($('found-count'))$('found-count').textContent=(profile.exploration?.found||[]).filter(i=>i<profile.round.length).length+' / '+profile.round.length;const n=profile.round.filter(w=>profile.collection[w]).length;$('companions').textContent=n+' / '+profile.round.length+' memory seeds';$('balance').textContent=hex(profile.balance);$('round-next').hidden=!!central||n!==profile.round.length;$('elder-hint').textContent=n===10?'Visit Elder Clover · ready for a test':'Ask Elder Clover';$('round-ready').textContent=n===profile.round.length?'All ten seeds are ready. Find Elder Clover when you are ready for your spelling test.':(profile.round.length-n)+' more memory seeds to complete this garden.';}
+let progressMark='',searchSeconds=0,offered=false;
+const tip=$('clover-tip');
+function gardenGoal(){
+ const found=new Set(profile.exploration?.found||[]);
+ profile.round.forEach((w,i)=>{if(profile.collection[w])found.add(i)});
+ const total=profile.round.length,owned=profile.round.filter(w=>profile.collection[w]).length;
+ const mark=[profile.roundNumber,found.size,owned].join('-');
+ if(mark===progressMark)return {found:found.size,total,owned};
+ progressMark=mark;offered=false;searchSeconds=0;tip.hidden=true;
+ $('found-count').textContent='You found '+found.size+' of '+total+' flowers';
+ $('elder-hint').textContent=owned===total?'Visit Clover by the shed for your test':'Ask Elder Clover';
+ return {found:found.size,total,owned};
+}
+setInterval(()=>{
+ if(!profile||!world||!$('world-3d').checked||current||document.hidden||world.arriving||document.querySelector('dialog[open]')||offered)return;
+ const {found,total,owned}=gardenGoal();
+ if(owned===total||++searchSeconds<90)return;
+ offered=true;
+ tip.querySelector('p').textContent=(found<total?'Still looking for a flower?':'Still missing a seed?')+' Find Elder Clover outside his shed by the entrance arch. Click him or press E for a hint.';
+ if(document.pointerLockElement=== $('grove-world'))document.exitPointerLock();
+ tip.hidden=false;
+},1000);
+$('face-clover').onclick=()=>{tip.hidden=true;world?.faceClover()};
+$('later-clover').onclick=()=>{tip.hidden=true};
+function updateHud(){const seedCount=Object.keys(profile.collection).length;$('pouch-count').textContent=seedCount+' seed'+(seedCount===1?'':'s');const n=profile.round.filter(w=>profile.collection[w]).length;$('companions').textContent=n+' / '+profile.round.length+' memory seeds';$('balance').textContent=hex(profile.balance);$('round-next').hidden=!!central||n!==profile.round.length;gardenGoal();$('round-ready').textContent=n===profile.round.length?'All ten seeds are ready. Find Elder Clover when you are ready for your spelling test.':(profile.round.length-n)+' more memory seeds to complete this garden.';}
 function tell(text){$('message').textContent=text;document.querySelector('.communication-text').scrollTop=0;}
 function stop(){practiceCard.clear();document.body.classList.remove('practice-finishing');soundscape.setFocus('speech',false);epoch++;audio.stop();letters.stop();clearTimeout(peekTimer);peekTimer=null;if(mode==='peek'){mode='study';$('caption').hidden=true;$('hide-word').hidden=true;hideDeadline=0;}active='';world?.setSpeaking(false);$('flower').classList.remove('speaking');$('stop-audio').hidden=true;$('audio-progress').hidden=true;}
 function updatePetals(){const s=study();const needs=requiredClues(word()),n=needs.filter(k=>s.listened.includes(k)).length;$('keeper-seed').style.opacity=String(memory?1:.12+.88*n/Math.max(1,needs.length));$('keeper-seed').classList.toggle('earned',memory||!!s.settled);keeperView?.sync(n/Math.max(1,needs.length),memory||!!s.settled,!memory&&ready(s));$('seedkeeper').classList.toggle('seed-ready',ready(s)&&!s.settled);$('keeper-seed').setAttribute('aria-hidden',ready(s)&&!s.settled?'false':'true');$('keeper-seed').tabIndex=ready(s)&&!s.settled?0:-1;$('keeper-seed').setAttribute('role',ready(s)&&!s.settled?'button':'img');$('keeper-seed').setAttribute('aria-label','Collect the memory seed');$('keeper-status').textContent=review||memory||s.settled?'Seed safe in your pouch':ready(s)?'Memory seed ready!':n+' / '+needs.length+' clues remembered';$('keeper-practice').hidden=memory||s.settled||ready(s)||!studied(s,needs);for(const btn of $('petals').children){btn.classList.toggle('done',s.listened.includes(btn.dataset.kind)||rememberedMarks.has(btn.dataset.kind)||(btn.dataset.kind==='show'&&s.shown));btn.classList.toggle('active',active===btn.dataset.kind);btn.setAttribute('aria-description',btn.classList.contains('done')?'Already explored. You can use this marking again.':'Ready to explore.');btn.disabled=btn.dataset.available==='false'||(btn.dataset.kind==='show'&&(memory||!studied(s,requiredClues(word()))));}
@@ -131,8 +180,8 @@ async function speak(kind,{fallback=false}={}){if(!current)return;stop();const t
 function openFlower(w,asMemory){if((!world||!$('world-3d').checked)&&!asMemory){profile.exploration=restoreExploration(profile.exploration);const i=profile.round.indexOf(w);if(i>=0&&!profile.exploration.found.includes(i)){profile.exploration.found.push(i);save();}}closePortrait();if(!words.some(q=>q.word===w))return;stop();rememberedMarks.clear();review=null;current=w;memory=asMemory||!!profile.collection[w];mode=memory?'memory':'study';answer='';deck(false);const i=Math.max(0,profile.round.indexOf(w))%10;groveIndex=i;document.body.classList.add('studying');world?.show(i,profile.round.length,true);$('garden').hidden=true;$('encounter').hidden=false;$('encounter').classList.toggle('memory',memory);$('flower').dataset.word=w;$('collect-seed').hidden=true;$('flower-picture').innerHTML=flowerArt(speciesAt(i),'encounter');colourIllustration($('flower-picture'),colourAt(i));$('plant-name').textContent=flowerName(i);for(const [j,id] of [[6,'hear'],[7,'test-petal']]){const site=tattooSites[speciesAt(i)][j];$(id).style.left=(site[0]-7)+'%';$(id).style.top=(site[1]-(j===6?5:7))+'%';}$('petals').replaceChildren();
  for(const [kind,label]of Object.entries(labels)){const b=document.createElement('button');b.className='petal';b.dataset.kind=kind;const site=tattooSites[speciesAt(i)][Object.keys(labels).indexOf(kind)];b.style.left=site[0]+'%';b.style.top=site[1]+'%';b.style.setProperty('--mark-tilt',(Object.keys(labels).indexOf(kind)%2?12:-12)+'deg');b.setAttribute('aria-label',label);b.innerHTML=icon(kind)+'<span class="petal-label">'+label+'</span>';const available=kind==='show'||kind==='human'||!!word()[kind]||!!word().audio?.[kind]?.url;b.dataset.available=String(available);b.disabled=!available;if(!available)b.title='Clue not yet available';b.onclick=()=>kind==='show'?showWord():speak(kind);$('petals').append(b);}
  $('continue-garden').hidden=true;$('hide-word').hidden=true;showCaption('');updateAnswer();updatePetals();$('mode-label').textContent='PRACTICE';$('submit-answer').textContent='Try spelling';void startPortrait();if(memory){tell('Touch a petal to remember. Your memory seed keeps every clue available.');$('keeper-hear').focus();}else{tell('Your flower is ready. Listen, look, hide, then try.');$('keeper-hear').focus();void speak('hear');}}
-function showWord(){if(memory||study().settled||!studied(study(),requiredClues(word())))return;stop();mode='peek';$('mode-label').textContent='LOOK AT THE WORD';deck(true);practiceCard.show(target());answer='';updateAnswer();recordStudy({...study(),shown:true});showCaption('');$('hide-word').hidden=false;tell('Look closely. Say the word. Notice one tricky part.');const seconds=Number($('peek-time').value);hideDeadline=seconds?Date.now()+seconds*1000:0;if(seconds)peekTimer=setTimeout(hideWord,seconds*1000);updatePetals();}
-function hideWord(){if(mode!=='peek')return;setShift(false);clearTimeout(peekTimer);peekTimer=null;mode='recall';practiceCard.hide();updateAnswer();showCaption('');$('hide-word').hidden=true;deck(true);$('mode-label').textContent='TRY FROM MEMORY';$('submit-answer').textContent='Try spelling';tell('The word is hidden. Try spelling it from memory.');$('keyboard').querySelector('button').focus();}
+function showWord(correct){if(memory||study().settled||!studied(study(),requiredClues(word())))return;stop();mode='peek';$('mode-label').textContent='LOOK AT THE WORD';deck(true);practiceCard.show(target(),study().streak,correct);answer='';updateAnswer();recordStudy({...study(),shown:true});showCaption('');$('hide-word').hidden=false;tell('Look closely. Say the word. Notice one tricky part.');const seconds=Number($('peek-time').value);hideDeadline=seconds?Date.now()+seconds*1000:0;if(seconds)peekTimer=setTimeout(hideWord,seconds*1000);updatePetals();}
+function hideWord(){if(mode!=='peek')return;setShift(false);clearTimeout(peekTimer);peekTimer=null;mode='recall';practiceCard.hide(study().streak);updateAnswer();showCaption('');$('hide-word').hidden=true;deck(true);$('mode-label').textContent='TRY FROM MEMORY';$('submit-answer').textContent='Try spelling';tell('The word is hidden. Try spelling it from memory.');$('keyboard').querySelector('button').focus();}
 function beginTest(){showWord();}
 async function submit(){if(mode!=='recall'||!answer.trim())return;stop();const correct=correctSpelling(answer,target()),attempt=answer;
  soundscape.setFocus('typing',false);flowerReaction(correct?'correct':'encourage');recordStudy(recallAttempt(study(),correct));mode='study';deck(false);answer='';updateAnswer();
@@ -144,8 +193,8 @@ async function submit(){if(mode!=='recall'||!answer.trim())return;stop();const c
    $('continue-garden').hidden=false;$('continue-garden').focus();return;
   }
   tell('Practice complete! Touch the memory seed to tuck it into your pouch.');}
- else if(correct){showWord();tell(study().streak+' remembered. Look again, then hide and spell. Your practice continues automatically.');}
- else {const tip=caseOnly(attempt,target())?{comparison:'You remembered the letters!',tip:'Check the capital letter. Use Shift before you type it.'}:feedbackFor(spelling(current),attempt);showWord();clearTimeout(peekTimer);peekTimer=null;hideDeadline=0;tell(tip.comparison+' '+tip.tip+' Take your time. Hide the word when you are ready to try again.');}
+ else if(correct){showWord(true);tell(study().streak+' remembered. Look again, then hide and spell. Your practice continues automatically.');}
+ else {const tip=caseOnly(attempt,target())?{comparison:'You remembered the letters!',tip:'Check the capital letter. Use Shift before you type it.'}:feedbackFor(spelling(current),attempt);showWord(false);clearTimeout(peekTimer);peekTimer=null;hideDeadline=0;tell(tip.comparison+' '+tip.tip+' Take your time. Hide the word when you are ready to try again.');}
  updatePetals();if(ready(study()))$('collect-seed').focus();
 }
 async function collectSeed(){
@@ -225,7 +274,7 @@ $('replay-arrival').onclick=()=>{$('menu').close();world?.replayArrival();};
 $('keeper-hear').onclick=()=>speak('hear');$('keeper-practice').onclick=()=>showWord();
 let checkingClover=false,travellingWithClover=false;
 async function visitClover(){
- if(!profile||checkingClover||travellingWithClover)return;
+ if(!profile||checkingClover||travellingWithClover)return;tip.hidden=true;
  const complete=profile.round.length===10&&profile.round.every(w=>profile.collection[w]);
  if(!complete){
   if(world&&$('world-3d').checked){world.hint();return;}

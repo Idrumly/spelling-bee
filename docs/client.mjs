@@ -1,5 +1,5 @@
 // Public transport only. Bee access codes are supplied at runtime, never bundled.
-export const GAME_ENDPOINT='https://script.google.com/macros/s/AKfycbzxAvLPX05ib3wyjmh-wDEHYeX-wfKsZZhuOs58WdJFeoJSBzoKLsU0EtdCPgbgp14ZGg/exec';
+export const GAME_ENDPOINT='https://planet-ten-pilot-794673031121.northamerica-northeast2.run.app/game';
 export function createGameClient({token,fetcher=globalThis.fetch,endpoint=GAME_ENDPOINT}){
  if(typeof token!=='string'||!token.trim())throw new Error('Enter your bee access code.');
  if(endpoint!==GAME_ENDPOINT)throw new Error('Unknown game save service.');

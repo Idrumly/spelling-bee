@@ -1,12 +1,22 @@
 // One reusable ritual surface. The learning rules remain in each host's state machine.
 export function createPracticeCard(host){
- host.classList.add('practice-card-host');host.innerHTML='<div class="card-well"><div class="word-card"><span aria-hidden="true">✧ MEMORY LEAF ✧</span><strong></strong><i aria-hidden="true"></i></div><div class="card-ember" aria-hidden="true"></div></div><div class="card-slot" aria-hidden="true"></div>';
+ host.classList.add('practice-card-host');host.innerHTML='<div class="card-well"><div class="word-card"><strong></strong><i aria-hidden="true"></i></div><div class="card-ember" aria-hidden="true"></div></div><div class="card-slot" aria-hidden="true"></div><div class="practice-feedback" role="status" aria-atomic="true"><span class="practice-result"></span><span class="practice-count"></span><span class="practice-cells" aria-hidden="true"><i></i><i></i><i></i></span></div>';
+ const feedback=host.querySelector('.practice-feedback');
+ function progress(streak,correct,hidden=false){
+  const state=hidden?'recall':streak===3?'complete':correct===false?'retry':correct===true?'correct':'study';
+  feedback.dataset.state=state;
+  feedback.querySelector('.practice-result').textContent={
+   study:'Study the word',recall:'Spell it!',retry:'✕ Incorrect. Try again.',correct:'✓ Correct!',complete:'✓ Correct!'
+  }[state];
+  feedback.querySelector('.practice-count').textContent=streak+' of 3 in a row';
+  [...feedback.querySelectorAll('i')].forEach((cell,i)=>{cell.textContent=i<streak?'✓':'';});
+ }
  const card=host.querySelector('.word-card'),word=card.querySelector('strong'),ember=host.querySelector('.card-ember');let serial=0,frame=0,resolveBurn,ashes=[];
  function cancel(){serial++;cancelAnimationFrame(frame);resolveBurn?.(false);resolveBurn=null;ashes.forEach(a=>a.remove());ashes=[];card.style.clipPath='';ember.style.cssText='';host.classList.remove('burning','spent');}
- function show(text){cancel();host.hidden=false;host.classList.remove('lowered');word.textContent=text;card.style.setProperty('--card-word-size',Math.max(20,Math.min(42,560/Math.max(1,text.length)))+'px');card.removeAttribute('aria-hidden');}
- function hide(){cancel();host.hidden=false;host.classList.add('lowered');card.setAttribute('aria-hidden','true');}
+ function show(text,streak=0,correct){cancel();host.hidden=false;progress(streak,correct);host.classList.remove('lowered');word.textContent=text;card.style.setProperty('--letters',Math.max(1,text.length));card.removeAttribute('aria-hidden');}
+ function hide(streak=0){cancel();host.hidden=false;progress(streak,undefined,true);host.classList.add('lowered');card.setAttribute('aria-hidden','true');}
  function clear(){cancel();host.hidden=true;}
- async function finish(text,target){show(text);const token=serial,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,start=performance.now();host.classList.add('burning');
+ async function finish(text,target){show(text,3,true);const token=serial,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,start=performance.now();host.classList.add('burning');
   const rect=card.getBoundingClientRect(),dest=target?.getBoundingClientRect();
   return new Promise(resolve=>{resolveBurn=resolve;
    function tick(now){if(token!==serial)return;const elapsed=now-start,p=Math.max(0,Math.min(1,(elapsed-1000)/(reduced?350:2500)));

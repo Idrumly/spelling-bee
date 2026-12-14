@@ -84,12 +84,12 @@ export function createHallQuestion({dais,focus,wake,paint,onComplete=()=>{},onCe
  $('question-form').onsubmit=async e=>{
   e.preventDefault();if(busy)return;
   if(mode==='result'){if(result?.status==='perfect'){busy=true;controls();try{await onReturn(result);}catch(e){status.textContent=e.message;}finally{busy=false;controls();paint();}return;}if(result?.missed?.length){practiceIndex=0;await practiceNext();}return;}
-  if(mode==='practice-show'){card.hide();mode='practice-hide';input.value='';setShift(false);status.textContent=practiceMessage();controls();input.focus({preventScroll:true});return;}
+  if(mode==='practice-show'){card.hide(practiceStreak);mode='practice-hide';input.value='';setShift(false);status.textContent=practiceMessage();controls();input.focus({preventScroll:true});return;}
   if(mode==='practice-done'){if(++practiceIndex<result.missed.length)await practiceNext();else{hideCollector();mode='result';question=result;dais.lower(reduced());wake();status.textContent='Practice complete. Use the coin slot when you are ready for another Spelling Bee.';controls();}return;}
   if(!canType()||!input.value.trim())return;
   if(mode==='practice-hide'){
    const capital=caseOnly(input.value,question.word),correct=correctSpelling(input.value,question.word);practiceStreak=correct?practiceStreak+1:0;mode=practiceStreak===3?'practice-done':'practice-show';input.value='';setShift(false);status.textContent=correct?practiceMessage():capital?'Check the capital letter. Use Shift before you type it.':'Look again at the card. Your three-in-a-row practice begins again.';
-   if(practiceStreak===3){busy=true;controls();await card.finish(spelling(question.word),collector.querySelector('#practice-seed'));busy=false;}else card.show(spelling(question.word));controls();submit.focus({preventScroll:true});paint();return;
+   if(practiceStreak===3){busy=true;controls();await card.finish(spelling(question.word),collector.querySelector('#practice-seed'));busy=false;}else card.show(spelling(question.word),practiceStreak,correct);controls();submit.focus({preventScroll:true});paint();return;
   }
   busy=true;stopAudio();controls();status.textContent='Saving your spelling…';let saved=false;
   try{await request('submit',{position:question.position,answer:input.value});saved=true;question.saved=true;dais.lower(reduced());await motion();await present(true);}

@@ -160,3 +160,55 @@ dialog{background:#302b45}.bank-total{color:#edc3a6}
 #flower-log .flower-colour-swatches button[aria-pressed=true]{outline:2px solid #263b32;outline-offset:2px}
 #flower-log .flower-colour-swatches button:disabled{opacity:.45;background:#657367;color:#fff}
 @media(max-width:480px){#flower-log-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.flower-entry{padding:8px}.flower-log-close{float:none;margin:0}.flower-log-kicker{margin-top:18px}}
+
+/* Moonbloom field book */
+#clover-tip{position:fixed;right:22px;top:24%;width:min(305px,85vw);background:#fff0cb;color:#382916;border:3px solid #ae8240;border-radius:14px;padding:16px;box-shadow:0 14px 34px #08061466;z-index:12}
+#clover-tip p{font:600 17px/1.45 Georgia,serif;margin:0 0 12px;color:inherit}
+#clover-tip button{font-size:13px;padding:10px}
+#flower-log{padding:18px 24px;background:linear-gradient(90deg,#dfc996,#fff6d9 4%,#f6ebce 42%,#decca2 49%,#8b6d49 50%,#e0c99b 51%,#fff5d8 59%,#f8edce 96%,#dec792);border:7px solid #234236;box-shadow:0 0 0 2px #d5af59,inset 0 0 0 2px #aa8444,inset 0 0 0 6px #f4e3b8,inset 0 0 0 7px #bb995d,0 6px #baa47a,0 12px #203c32,0 28px 70px #000b;scrollbar-gutter:auto;transform-origin:center;max-block-size:94dvh}
+#flower-log[open]{animation:openJournal .55s cubic-bezier(.18,.8,.26,1) both}
+#flower-log[open].closing{animation:closeJournal .32s ease-in both}
+@keyframes openJournal{0%{opacity:0;transform:perspective(1300px) translateX(18%) rotateY(-83deg) scale(.78)}65%{opacity:1}100%{transform:perspective(1300px) rotateY(0)}}
+@keyframes closeJournal{to{opacity:0;transform:perspective(1300px) translateX(18%) rotateY(-83deg) scale(.78)}}
+#flower-log .flower-log-kicker{margin:2px 0;color:#805922;font:bold 11px/1.3 system-ui}
+#flower-log h1{font-size:clamp(22px,3vw,34px);margin:4px 0}
+#flower-log .flower-log-tools{padding-block:6px;margin:7px 0}
+#flower-log-status{margin:0;width:46%;font-size:13px;min-height:0}
+#turn-pages{display:flex;justify-content:space-between;align-items:center;margin:6px 0 12px}
+#turn-pages span{font:italic 16px Georgia;background:#304f3f;color:#fff2cd;border:2px solid #c9a561;border-radius:25px;padding:6px 19px}
+#flower-log-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+#flower-log-grid .flower-entry{background:radial-gradient(ellipse at 50% 28%,#fffceb,#f3da9526 62%,transparent 65%);border:0;padding:6px;min-width:0}
+#flower-log-grid .flower-entry img{height:clamp(112px,23dvh,245px);filter:drop-shadow(2px 6px 4px #65462244)}
+#flower-log-grid .unknown img{filter:brightness(0) sepia(1);opacity:.26}
+#flower-log-grid .earned img{animation:pressedBloom .55s ease-out both}
+#flower-log-grid .flower-entry h2{border-bottom:1px solid #bc9b61;padding-bottom:6px}
+@keyframes pressedBloom{from{opacity:0;transform:translateY(9px) scale(.9)}}
+#flower-log .flower-colour-swatches button{min-width:34px;min-height:36px;min-block-size:36px;padding:3px 6px}
+#flower-log .flower-log-footnote{display:none}
+@media(max-width:760px){
+ #flower-log-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #flower-log{padding:14px;background:linear-gradient(90deg,#e6d4a7,#fff6de 9%,#faeac6)}
+ #flower-log-status{width:auto}
+ #flower-log .flower-log-close{float:right;margin:0 0 6px 6px}
+ #flower-log .flower-log-tools{gap:4px}
+ #flower-log button{font-size:13px;padding-inline:8px}
+ #turn-pages span{padding:5px;font-size:13px}
+ .webgl #explore-notice{top:190px}
+}
+@media(prefers-reduced-motion:reduce){#flower-log[open],#flower-log[open].closing,#flower-log-grid .earned img{animation:none}}
+
+#flower-log .flower-log-tools label{display:flex;align-items:center;gap:8px;margin:0}
+#flower-log .flower-log-tools select{width:auto;padding:4px 8px}
+#flower-log .flower-entry .flower-colour-swatches{gap:4px}
+#flower-log .flower-entry .flower-colour-swatches button{padding:3px 4px;min-width:30px}
+@media(min-width:761px){
+ #flower-log .flower-log-tools{margin-bottom:0}
+ #flower-log-status{position:absolute;left:15%;margin:10px 0;width:27%;line-height:1.3;text-align:center}
+ #flower-log .flower-entry img{height:clamp(120px,26dvh,255px)}
+ #flower-log-grid{column-gap:24px}
+}
+@media(prefers-reduced-motion:no-preference) and (min-width:761px){
+ #flower-log[open]::after{content:'✧';pointer-events:none;position:absolute;inset:0 0 0 50%;display:grid;place-items:center;font:84px Georgia;color:#fbe09d;background:radial-gradient(ellipse,#315844,#112d27);border:6px double #ceaa62;transform-origin:left;animation:coverLift .62s ease-out both}
+ #flower-log[open].closing::after{animation:coverLift .3s reverse both}
+ @keyframes coverLift{0%{transform:perspective(1600px) rotateY(0);opacity:1}80%{opacity:1}100%{transform:perspective(1600px) rotateY(-165deg);opacity:0}}
+}
