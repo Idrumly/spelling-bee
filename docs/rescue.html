@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recover memory seeds</title>
+<style>body{background:#101b31;color:#fff;font:18px/1.5 system-ui;margin:10vh auto;padding:1rem;max-width:32rem}h1{font: bold 2rem Georgia;color:#ffe295}input,button,a{font:inherit;padding:.6rem;border-radius:.5rem;border:none;margin:.4rem 0}button,a{background:#ffda78;color:#192238;cursor:pointer}a{display:inline-block}[hidden]{display:none}</style>
+<h1>Recover memory seeds</h1>
+<p>Leave your original garden open. Use this tab on the same Chromebook and Chrome profile.</p>
+<form><label>Bee code<br><input required type="password" autocomplete="off" autocapitalize="none"></label> <button>Check seeds</button></form>
+<p role="status"></p><button hidden id="save">Recover seeds</button>
+<a hidden>Return to the garden</a>
+<script type="module">
+import {createGameClient} from './client.mjs';
+import {recoverSeeds} from './rescue.mjs';
+const find=s=>document.querySelector(s),form=find('form'),status=find('[role=status]'),save=find('#save');
+form.onsubmit=async e=>{
+ e.preventDefault();
+ const token=find('input').value.trim(),client=createGameClient({token});
+ form.hidden=true;status.textContent='Checking your garden…';
+ try{
+  const id=await recoverSeeds(client,localStorage,async (bee,count,total)=>{
+   status.textContent=bee.toUpperCase()+' · '+count+' of '+total+' saved online. All '+total+' found on this device.';
+   return new Promise(resolve=>{save.hidden=false;save.onclick=()=>{save.hidden=true;status.textContent='Saving and checking your seeds…';resolve(true)}});
+  });
+  sessionStorage.setItem('planetTen.googleCode.v1',token);
+  status.textContent='All seeds confirmed online. Close the OLD garden tab, then return here and visit Elder Clover.';
+  find('a').href='./flower-garden.html?source=teacher&bee='+encodeURIComponent(id);
+  find('a').hidden=false;
+ }catch(err){form.hidden=false;status.textContent=err.message+' Keep your original tab open.'}
+};
+</script></html>
