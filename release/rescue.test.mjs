@@ -1,6 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {recoverSeeds} from '../docs/rescue.mjs';
+import {recallAttempt} from '../docs/flower-study.mjs';
+test('reconcile a reset review from an earlier packet and re-practise only the remaining word',async()=>{
+ const g={round:['cat','dog'],roundNumber:1,studies:{},collection:{}};
+ const s={shown:true,listened:['show','human'],streak:0};
+ const local={...g,studies:{cat:s,dog:s},collection:{cat:{at:1},dog:{at:2}}};
+ const packet={channel:'garden',value:{...g,studies:{cat:{...s,streak:3}}}};
+ const key='planetTen.centralOutbox.v1:google-v1:test';
+ const map=new Map([[key,JSON.stringify({packet,queued:{channel:'garden',value:local}})]]);
+ const disk={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};
+ const client={async request(route,data){
+  if(route==='session')return {bee:'test',garden:g,revision:18};
+  Object.assign(g,data.value);
+ }};
+ const asked=[];
+ await recoverSeeds(client,disk,()=>true,async(w,record)=>{
+  asked.push(w);
+  for(const ok of [true,false,true,true,true])Object.assign(record,recallAttempt(record,ok));
+ });
+ assert.deepEqual(asked,['dog']);
+ assert.ok(g.round.every(w=>g.studies[w].settled&&g.studies[w].streak===3));
+});
 for(const mode of ['success','changed','wrong round','rejected','incomplete','unverified']){
  test('recover full garden '+mode,async()=>{
  const round=Array.from({length:10},(_,i)=>'word'+i);

@@ -5,20 +5,44 @@
 <p>Leave your original garden open. Use this tab on the same Chromebook and Chrome profile.</p>
 <form><label>Bee code<br><input required type="password" autocomplete="off" autocapitalize="none"></label> <button>Check seeds</button></form>
 <p role="status"></p><button hidden id="save">Recover seeds</button>
+<button hidden id="hide">Hide the word</button>
+<form hidden id="practice"><label>Spell from memory<br><input required autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label> <button>Check spelling</button></form>
 <a hidden>Return to the garden</a>
 <script type="module">
 import {createGameClient} from './client.mjs';
-import {recoverSeeds} from './rescue.mjs';
+import {recoverSeeds} from './rescue.mjs?v=2';
+import {spelling,correctSpelling} from './spelling-case.mjs';
+import {recallAttempt} from './flower-study.mjs';
 const find=s=>document.querySelector(s),form=find('form'),status=find('[role=status]'),save=find('#save');
+async function practise(word,s){
+ const bank=await fetch('./student-content.json').then(r=>r.json());
+ const target=bank.words.find(w=>w.word===word)?.displayWord||spelling(word);
+ const hide=find('#hide'),practice=find('#practice'),input=find('#practice input');
+ s.settled=false;
+ let message='This seed needs a spelling check. ';
+ while(s.streak!==3){
+  status.textContent=message+(s.streak||0)+' of 3 in a row. Remember “'+target+'”.';
+  hide.hidden=false;hide.focus();
+  await new Promise(resolve=>{hide.onclick=resolve});
+  hide.hidden=true;status.textContent='Spell the word you just saw.';
+  practice.hidden=false;input.value='';input.focus();
+  await new Promise(resolve=>{practice.onsubmit=e=>{e.preventDefault();resolve()}});
+  practice.hidden=true;
+  const correct=correctSpelling(input.value,target);
+  Object.assign(s,recallAttempt(s,correct));
+  message=correct?'Correct! ':'Try again. ';
+ }
+ status.textContent='Correct! 3 of 3. Checking your seeds…';
+}
 form.onsubmit=async e=>{
  e.preventDefault();
  const token=find('input').value.trim(),client=createGameClient({token});
  form.hidden=true;status.textContent='Checking your garden…';
  try{
-  const id=await recoverSeeds(client,localStorage,async (bee,count,total)=>{
-   status.textContent=bee.toUpperCase()+' · '+count+' of '+total+' saved online. All '+total+' found on this device.';
+  const id=await recoverSeeds(client,localStorage,async (bee,count,total,reviews)=>{
+   status.textContent=bee.toUpperCase()+' · '+count+' of '+total+' saved online. All '+total+' found on this device.'+(reviews.length?' Practise again before saving — '+reviews.join(', ')+'.':'');
    return new Promise(resolve=>{save.hidden=false;save.onclick=()=>{save.hidden=true;status.textContent='Saving and checking your seeds…';resolve(true)}});
-  });
+  },practise);
   sessionStorage.setItem('planetTen.googleCode.v1',token);
   status.textContent='All seeds confirmed online. Close the OLD garden tab, then return here and visit Elder Clover.';
   find('a').href='./flower-garden.html?source=teacher&bee='+encodeURIComponent(id);
