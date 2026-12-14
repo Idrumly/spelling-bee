@@ -5,7 +5,9 @@ export function createGameClient({token,fetcher=globalThis.fetch,endpoint=GAME_E
  if(endpoint!==GAME_ENDPOINT)throw new Error('Unknown game save service.');
  async function request(route,data={},requestId){
   let response;
-  try{response=await fetcher(endpoint,{method:'POST',mode:'cors',credentials:'omit',redirect:'follow',referrerPolicy:'no-referrer',headers:{'Content-Type':'text/plain;charset=UTF-8'},signal:AbortSignal.timeout(30000),body:JSON.stringify({token,route,data,...(requestId?{requestId}:{})})});}
+  const body=JSON.stringify({token,route,data,...(requestId?{requestId}:{})});
+  const keepalive=(route==='aux'||route==='player-progress')&&data.action==='save'&&new Blob([body]).size<=60000;
+  try{response=await fetcher(endpoint,{method:'POST',mode:'cors',credentials:'omit',redirect:'follow',referrerPolicy:'no-referrer',headers:{'Content-Type':'text/plain;charset=UTF-8'},signal:AbortSignal.timeout(30000),body,keepalive});}
   catch{throw Object.assign(new Error('Google saves could not be reached. Your saved progress has not been replaced. Retry the same save when the connection returns.'),{status:503});}
   if(!response.ok)throw Object.assign(new Error('Google saves returned HTTP '+response.status+'.'),{status:response.status});
   let result;try{result=await response.json();}catch{throw Object.assign(new Error('Google returned a page instead of game data. Check the connection and web app deployment.'),{status:502});}

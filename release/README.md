@@ -6,7 +6,7 @@
 
 The assigned ten words and their clue metadata are cached locally. The service worker preloads their same-origin audio at low priority and reuses it. At most 160 recordings are retained. Browser storage is best effort; clearing site data removes the cache. This does not make the whole game offline: sign-in-by-code, test answers, rewards, and new rounds still require the service. Dictionary human pronunciation is currently a separate external URL and must be checked against the school filter.
 
-Garden saves batch for 20–30 seconds; tutorial/story checkpoints batch for 12–15 seconds; movement updates are limited to 60-second intervals. Story/movie transitions carry a verified local outbox to the next page, which retries in the background. The leave warning only appears if that local backup fails. Formal test transactions and garden travel still await their required central saves. Network errors retain local changes and retry with jitter and the same request ID. Do not open the same student save on two devices simultaneously.
+Garden saves batch for 15–55 seconds; tutorial/story checkpoints batch for 12–52 seconds; movement updates are limited to 60-second intervals. Story/movie transitions carry a verified local outbox to the next page, which retries in the background. The leave warning only appears if that local backup fails. Formal test transactions and garden travel still await their required central saves. Network errors retain local changes and retry with jitter and the same request ID. Do not open the same student save on two devices simultaneously.
 
 ## Verification
 
@@ -17,3 +17,5 @@ Live anonymous service: 25 simultaneous reads succeeded, 2.74–4.61 seconds, sa
 The duplicate-write burst also completed 25/25 requests with retries: 47 busy responses, maximum 40.9 seconds, and exactly one revision increase. This checks retry safety under contention; it does not simulate 25 independent students' whole sessions.
 
 During buffered movie playback, eight first-garden assets (about 18.7 MB) are fetched sequentially at low priority into `spelling-bee-garden-start-v1`. Data Saver skips this enhancement. No second WebGL scene is started. Bump that cache name in both the preload module and worker when these assets change; HTML, scripts and movies are not served from this cache.
+
+For dismissal, choose **Save & finish** in the garden menu, movie controls, competition details or Hall graphics controls. Wait for “Checkpoint saved” before changing devices. This covers saved game checkpoints and submitted answers. Unsubmitted typing is temporary. If the connection drops, keep the tab open and retry. After an unexpected close, reopen with the same bee code on the same device in the same browser profile to recover pending changes before switching devices. A newer central revision takes precedence over an outdated queue.
