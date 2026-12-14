@@ -24,3 +24,15 @@ test('server assignment changes wait for the next garden and duplicates keep tha
  assert.equal(transact(service,next.state,req).changed,false);
  assert.deepEqual(service.handle(next.state,'player-progress',req.data).garden.round,next.state.garden.round);
 });
+
+test('opening the test on a second device resumes after the last submitted answer with no second fee',()=>{
+ const f=fixture();collect(f);
+ const attemptId=f.call('hall-entrance',{action:'scan'}).attempt.id;
+ const balance=f.state.garden.balance;
+ for(let i=0;i<4;i++)f.call('hall-question',{action:'submit',attemptId,position:i,answer:f.state.attempts[0].words[i].word});
+ const restored=JSON.parse(JSON.stringify(f.state));
+ const service=createGameService({words,uuid:()=> 'fresh-device',random:()=>.3});
+ assert.equal(service.handle(restored,'hall-entrance',{action:'scan'}).attempt.id,attemptId);
+ assert.equal(service.handle(restored,'hall-question',{action:'current',attemptId}).position,4);
+ assert.equal(restored.attempts.length,1);assert.equal(restored.garden.balance,balance);
+});

@@ -11,11 +11,21 @@
 <p class="note">Use a trusted device. Anyone with this file can manage your class. Keep it out of Classroom and close the class when you finish.</p></section>
 <div id="status" role="status"></div>
 <div id="desk" hidden>
-<div class="bar"><h1 id="title"></h1><button id="refresh">Refresh progress</button><button id="download">Save private class file</button></div>
+<div class="bar"><h1 id="title"></h1><button id="refresh">Reload roster</button><button id="download">Save private class file</button></div>
 <div id="stats"></div>
+<details id="pulse">
+<summary>Class playtest <span>View recent saves and check-ins</span></summary>
+<div class="bar"><label>Show <select id="pulse-filter"><option value="all">All bees</option><option value="check">Check in</option><option value="recent">Recent saves</option><option value="quiet">Quiet</option><option value="waiting">Not started</option></select></label>
+<button id="pulse-now">Check now</button><span id="pulse-state" role="status"></span></div>
+<div id="numbers"></div>
+<p class="note">Recent means saved in the last 5 minutes. Check in means recent saves with no visible milestone change for 8 minutes while monitored. Quiet bees may be offline or taking a break. Mastered words are summed across bees.</p>
+<div class="sheet" role="region" aria-label="Playtest results" tabindex="0">
+<table aria-label="Class playtest"><thead><tr><th scope="col">Bee</th><th scope="col">Activity</th><th scope="col">Last milestone</th><th scope="col">Seeds</th><th scope="col">Mastered</th><th scope="col">Last save</th></tr></thead><tbody id="pulse-rows"></tbody></table>
+<p id="pulse-empty" hidden>No bees in this group.</p></div>
+</details>
 <div class="grid"><aside>
 <input type="search" id="search" placeholder="Search two letters or bee" aria-label="Search class">
-<select id="view" aria-label="Filter roster"><option value="all">All bees</option><option value="assigned">Assigned</option><option value="spare">Unlabelled bees</option><option value="started">Playing</option></select>
+<select id="view" aria-label="Filter roster"><option value="all">All bees</option><option value="assigned">Assigned</option><option value="spare">Unlabelled bees</option><option value="started">Started</option></select>
 <div id="rows"></div></aside>
 <article>
 <div class="bar"><h2 id="name"></h2><button id="copy" class="primary">Copy invitation</button></div>

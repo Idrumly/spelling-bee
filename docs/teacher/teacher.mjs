@@ -1,3 +1,4 @@
+import {installPlaytest} from './playtest.mjs';
 const endpoint='https://script.google.com/macros/s/AKfycbxw9RVA9J20uEEZs5VnrGE1A3PLczsWW3XjgEyygDgPfDgW8Y7r1FQmtqLlTXZ4uExSdw/exec';
 const $=id=>document.getElementById(id);
 const report=t=>$('status').textContent=t;
@@ -18,7 +19,7 @@ function rows(){
  const label=b=>record(b)?.label||'';
  const bees=roster.bees;
  $('stats').textContent=[bees.filter(label).length+' assigned',bees.filter(b=>!label(b)).length+' unlabelled',
-  bees.filter(b=>!b.first).length+' playing',bees.reduce((n,b)=>n+b.seeds,0)+' seeds',roster.bank.length+' published words'].join('   ·   ');
+  roster.bank.length+' published words'].join('   ·   ');
  const list=$('rows');list.replaceChildren();
  for(const b of [...bees].sort((a,b)=>(label(a)||'ZZZ').localeCompare(label(b)||'ZZZ')||a.name.localeCompare(b.name))){
   const title=(label(b)?'5F ('+label(b)+') · ':'')+b.name;
@@ -88,7 +89,7 @@ $('refresh').onclick=refresh;$('search').oninput=$('view').onchange=rows;
 $('set').onclick=()=>{
  const label=$('label').value.toUpperCase();
  if(!/^[A-Z]{2}$/.test(label)||file.bees.some(b=>b.id!==bee.id&&b.label===label))return report('Use two letters that are free.');
- record(bee).label=label;labelsChanged=true;
+ record(bee).label=label;labelsChanged=true;drawPlaytest();
  $('view').value='all';$('search').value='';rows();report('Label updated. Save the private class file and use that copy next time.');
 };
 $('download').onclick=()=>{
@@ -140,3 +141,8 @@ $('plan').onsubmit=async e=>{
  }catch(e){report('Publish unconfirmed. '+e.message)}
  finally{$('desk').inert=false}
 };
+
+const drawPlaytest=installPlaytest({api,label:b=>{
+ const initials=record(b)?.label;
+ return (initials?'('+initials+') · ':'')+(roster.bees.find(r=>r.id===b.id)?.name||b.id);
+}});

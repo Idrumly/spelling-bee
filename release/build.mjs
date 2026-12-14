@@ -6,6 +6,7 @@ await fs.mkdir(out,{recursive:true});
 while(queue.length){const file=queue.shift();if(seen.has(file)||file.includes('..')||/^(https?:)/.test(file))continue;seen.add(file);let text;try{text=await fs.readFile(file==='garden-preload.mjs'?'release/garden-preload.mjs':path.join(source,file),'utf8');}catch{throw Error('Missing runtime dependency '+file);}
  if(file==='tutorial-rune-art.mjs')text=text.replace('/spelling-bee/g)', '/g)');
  if(file==='adventure.html')text=text.replace('assets/prologue/opening-credits.mp4','movies/opening-titles.mp4');
+ if(file==='landing-state.mjs')text=await fs.readFile('release/landing-state.mjs','utf8');
  if(file==='adventure.mjs')text=await fs.readFile('release/adventure.mjs','utf8');
  if(file==='play.html')text=text.replace('maxlength="60"','maxlength="200"').replace('<a href="/spelling-bee/teacher">Teacher dashboard</a>','');
  if(file==='flower-garden.html')text=text.replace(/<p><a href="(?:fresh-test|garden-studio)\.html">.*?<\/a><\/p>/g,'').replace('<a href="/spelling-bee/alphabet">Alphabet recordings</a>.','');

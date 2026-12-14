@@ -19,3 +19,10 @@ The duplicate-write burst also completed 25/25 requests with retries: 47 busy re
 During buffered movie playback, eight first-garden assets (about 18.7 MB) are fetched sequentially at low priority into `spelling-bee-garden-start-v1`. Data Saver skips this enhancement. No second WebGL scene is started. Bump that cache name in both the preload module and worker when these assets change; HTML, scripts and movies are not served from this cache.
 
 For dismissal, choose **Save & finish** in the garden menu, movie controls, competition details or Hall graphics controls. Wait for “Checkpoint saved” before changing devices. This covers saved game checkpoints and submitted answers. Unsubmitted typing is temporary. If the connection drops, keep the tab open and retry. After an unexpected close, reopen with the same bee code on the same device in the same browser profile to recover pending changes before switching devices. A newer central revision takes precedence over an outdated queue.
+
+## Classroom rehearsal
+Open the teacher dashboard with the private class file and expand Class playtest. One authenticated snapshot every minute while visible reads enabled 5F rows. Check-ins use observed milestones and save activity, do not persist, and reset after an observation gap. A recent save is not proof of online presence. The roster editor is a separate snapshot.
+
+The teacher service uses the existing teacher deployment (version 8, previous 7). To prepare a future build run `node google-backend/install-monitor.mjs <private-clasp-checkout>` after generating Teacher.js. Keep the clasp checkout private. The game deployment stays on version 6.
+
+On school hardware, start with a spare bee, interrupt the movie, close the lid, reopen, and check that playback resumes on request. Disconnect Wi-Fi after collecting a seed, try Save & finish, reconnect and retry. After confirmation, open the same code on another Chromebook. Refresh after submitting a test answer and check the next question and HoneyHex balance. Browser visibility simulations cannot establish physical lid or school profile behaviour.
