@@ -50,9 +50,15 @@ async function main(){
  const [packageFile,existingFile,output,privateInputs]=process.argv.slice(2);if(!output)throw Error('Usage: node release/prepare-words.mjs package.json docs/student-content.json PRIVATE_OUTPUT [live-inputs.json]');
  const out=path.resolve(output),root=path.resolve('.');if(out===root||out.startsWith(root+path.sep))throw Error('Choose a private output directory outside this repository.');
  const packet=JSON.parse(await fs.readFile(packageFile,'utf8')),existing=JSON.parse(await fs.readFile(existingFile,'utf8'));
+ if(packet.recordings&&privateInputs)throw Error("Audio-only bundles do not contain assignments.");
  // Read an optional Sites bypass token from stdin, never arguments or a file.
- let token='';for await(const c of process.stdin)token+=c;token=token.trim();
- const result=await prepareWords({packet,existing,download:async url=>{const r=await fetch('https://planet-ten-spelling-teacher.idrumly.chatgpt.site'+url,{headers:token?{'OAI-Sites-Authorization':token}:{},signal:AbortSignal.timeout(60000),redirect:'error'});if(!r.ok)throw Error('Audio download failed: '+r.status);return {bytes:Buffer.from(await r.arrayBuffer()),type:r.headers.get('content-type')||''};}});
+ let token='';if(!packet.recordings)for await(const c of process.stdin)token+=c;token=token.trim();
+ const result=await prepareWords({packet,existing,download:async url=>{
+  if(packet.recordings){
+   if(typeof packet.recordings[url]!=='string')throw Error('Missing audio in the download. Export the batch again.');
+   return {bytes:Buffer.from(packet.recordings[url],'base64'),type:'audio/mpeg'};
+  }
+  const r=await fetch('https://planet-ten-spelling-teacher.idrumly.chatgpt.site'+url,{headers:token?{'OAI-Sites-Authorization':token}:{},signal:AbortSignal.timeout(60000),redirect:'error'});if(!r.ok)throw Error('Audio download failed: '+r.status);return {bytes:Buffer.from(await r.arrayBuffer()),type:r.headers.get('content-type')||''};}});
  await fs.mkdir(out,{recursive:true});
  for(const [file,bytes]of result.media){await fs.mkdir(path.dirname(path.join(out,file)),{recursive:true});await fs.writeFile(path.join(out,file),bytes);}
  await fs.writeFile(path.join(out,'student-content.json'),JSON.stringify(result.content));

@@ -14,6 +14,10 @@ $env:FFMPEG_PATH = (Resolve-Path '../teaching-story/outputs/pages-media-tools/no
 
 Public word filenames use the SHA-256 of the original recording so existing Google rows and saved rounds retain their URLs. Already compressed 64 kbps mono MP3s pass through unchanged. Only the five word recording fields go through this step. Tutorial scenes sharing a word clip reuse the same MP3.
 
+## Publish new words with audio
+
+In the signed-in teacher workspace, choose **Words → Publish words → Download new words with audio**. This compares the approved catalog with GitHub Pages and downloads the difference. Keep the bundle private. It includes original recordings and excludes assignments. Run the command below without LIVE_INPUTS_JSON. Bundled recordings require no token. Compare the output with the live WordBank and append only the new rows after verifying Pages. Skip the assignment steps for this workflow.
+
 ## Prepare a release
 
 Run from this repository:
@@ -22,7 +26,7 @@ Run from this repository:
 node release/prepare-words.mjs PACKAGE_JSON docs/student-content.json PRIVATE_OUTPUT LIVE_INPUTS_JSON
 ```
 
-Provide the temporary Sites export token on stdin, never in a command argument or saved file. The tool downloads from the existing private teacher site. Output must be outside this repository.
+For legacy packages without bundled recordings, the audio endpoints also require teacher identity. Prefer the signed-in download above. For service-compatible endpoints provide the temporary Sites export token on stdin, never in a command argument or saved file. The tool downloads from the existing private teacher site. Output must be outside this repository.
 
 The optional private live-inputs file has `mapping` (workspace bee ID to Google bee ID) and `saves` (current GameSaves JSON snapshots). No guessed matching: unmapped bees are reported. Snapshots must be refreshed before applying assignments. Prepared settings retain unrelated current settings; names never enter the public catalog.
 
