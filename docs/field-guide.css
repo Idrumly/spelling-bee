@@ -146,3 +146,13 @@ body:has(#grove-world[data-mouse-locked=true])::after{content:'';position:fixed;
 @media(max-width:760px){#game #clover-route{font-size:12px;gap:5px}#clover-route b{width:23px;height:23px;font-size:17px}}
 .webgl #game:has(#clover-route:not([hidden])) #explore-notice{top:222px;max-width:min(310px,85vw)}
 @media(max-width:1180px){.webgl #game:has(#clover-route:not([hidden])) #explore-notice{top:258px}}
+
+#journal-totals{font:600 14px/1.3 system-ui;color:#324636}
+#variant-count{font-weight:800;color:#203d32}
+#flower-log-count{margin-left:12px;white-space:nowrap}
+#flower-log #flower-log-progress{inline-size:100%;margin-top:4px;accent-color:#32654b}
+@media(max-width:640px){
+ #journal-totals{font-size:12px}
+ #flower-log-count{display:block;margin:0}
+ #flower-log .flower-log-tools select{max-width:126px}
+}

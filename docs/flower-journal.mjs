@@ -14,12 +14,32 @@ export function flowerCollection(gardens=[],owned=[]){
  return entries;
 }
 
+// Each species has one slot per palette, including its original bloom.
+export function journalScore(entries){
+ const species=new Set(),variants=new Set();
+ for(const entry of entries){
+  if(!entry.words.length||!speciesSlugs.includes(entry.slug))continue;
+  species.add(entry.slug);
+  for(const {id} of flowerColours){
+   if(entry.colours?.includes(id))variants.add(entry.slug+'/'+id);
+  }
+ }
+ return {species:species.size,totalSpecies:speciesSlugs.length,variants:variants.size,totalVariants:speciesSlugs.length*flowerColours.length};
+}
+
+export function matchesJournalFilter(entry,filter){
+ if(filter==='missing')return !entry.words.length;
+ if(filter==='collected')return entry.words.length>0;
+ if(filter==='colours')return entry.words.length>0&&flowerColours.some(p=>!entry.colours?.includes(p.id));
+ return true;
+}
+
 export function renderFlowerJournal(host,entries,{filter='all',current=[]}={}){
  const here=new Set(speciesForRound(current));
  host.replaceChildren();
  for(const entry of entries){
   const earned=entry.words.length>0;
-  if(filter==='collected'&&!earned||filter==='missing'&&earned)continue;
+  if(!matchesJournalFilter(entry,filter))continue;
   const card=document.createElement('article');card.className='flower-entry'+(earned?' earned':' unknown');
   const image=document.createElement('img');image.src='/spelling-bee/assets/plants/'+entry.slug+'.png';image.alt='';image.loading='lazy';image.width=210;image.height=235;
   const displayName=entry.name.replace(/^Lumenfrond$/i,'Lumen Frond');const name=document.createElement('h2');name.textContent=earned?displayName:'Unknown flower';
@@ -37,5 +57,5 @@ export function renderFlowerJournal(host,entries,{filter='all',current=[]}={}){
   }
   host.append(card);
  }
- if(!host.childElementCount){const empty=document.createElement('p');empty.textContent=filter==='missing'?'Every Moonbloom flower is in your journal!':'Earn a memory seed to reveal your first flower.';host.append(empty);}
+ if(!host.childElementCount){const empty=document.createElement('p');empty.textContent=filter==='colours'?'No missing colours for the flowers you’ve collected.':filter==='missing'?'Every Moonbloom flower is in your journal!':'Earn a memory seed to reveal your first flower.';host.append(empty);}
 }

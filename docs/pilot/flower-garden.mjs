@@ -2,7 +2,7 @@ import {spelling,correctSpelling,caseOnly} from '/spelling-bee/spelling-case.mjs
 import {colourForWord,colouredName} from '/spelling-bee/flower-colours.mjs';
 import {colourIllustration} from '/spelling-bee/flower-colour-image.mjs';
 import {speciesForRound} from '/spelling-bee/plant-catalog.mjs';
-import {flowerCollection,renderFlowerJournal} from '/spelling-bee/flower-journal.mjs';
+import {flowerCollection,renderFlowerJournal,journalScore,matchesJournalFilter} from '/spelling-bee/flower-journal.mjs?v=score-1';
 import {createPracticeCard} from '/spelling-bee/practice-card.mjs';
 import {hallJourney,honeyHexes,nextSeedIndex} from '/spelling-bee/hall-journey.mjs';
 import {openProgress} from '/spelling-bee/pilot/central-progress.mjs';
@@ -58,15 +58,20 @@ book.querySelector('form').onsubmit=closeBook;
 book.addEventListener('cancel',closeBook);
 function paintFlowerLog(){
  const filter=$('flower-log-filter').value;
- const entries=journalEntries.filter(e=>filter==='all'||(filter==='collected')===!!e.words.length);
+ const entries=journalEntries.filter(e=>matchesJournalFilter(e,filter));
  const size=narrowBook.matches?4:8,pages=Math.max(1,Math.ceil(entries.length/size));
  page=Math.max(0,Math.min(page,pages-1));
  $('prev-page').disabled=page===0;$('next-page').disabled=page===pages-1;
  $('page-number').textContent=narrowBook.matches?'Page '+(page+1)+' of '+pages:'Pages '+(page*2+1)+'–'+(page*2+2)+' of '+(pages*2);
  renderFlowerJournal(grid,entries.slice(page*size,page*size+size),{filter,current:profile?.round||[]});
- const count=journalEntries.filter(e=>e.words.length).length;
- $('flower-log-count').textContent=count+' / '+journalEntries.length+' flowers collected';
- $('flower-log-progress').value=count;$('flower-log-progress').max=journalEntries.length||30;
+ const {species,totalSpecies,variants,totalVariants}=journalScore(journalEntries);
+ const loaded=journalEntries.length>0;
+ $('flower-log-count').textContent=loaded?species+' / '+totalSpecies+' species':'';
+ $('variant-count').textContent=loaded?variants+' / '+totalVariants+' combinations':'';
+ $('flower-log-progress').max=totalVariants;
+ $('flower-log-progress').value=variants;
+ $('journal-totals').hidden=!loaded;
+ if(!loaded)grid.replaceChildren();
 }
 async function openFlowerLog(){
  page=0;book.scrollTop=0;if(!book.open)openDialog('flower-log');const ticket=++journalRequest;
@@ -83,7 +88,7 @@ async function openFlowerLog(){
    const data=await response.json();if(!response.ok)throw Error(data.error||'Could not open your journal.');
    if(ticket!==journalRequest)return;journalEntries=data.entries;
   }else journalEntries=flowerCollection([profile.round],Object.keys(profile.collection));
-  paintFlowerLog();$('flower-log-status').textContent=central?'Your flowers stay in this book as you learn new words.':'Sample garden: this page shows flowers from the current round.';
+  paintFlowerLog();$('flower-log-status').textContent=central?'Each new flower colour counts once, including the original.':'Sample garden: this page shows flowers from the current round.';
  }catch(error){if(ticket!==journalRequest)return;$('flower-log-status').textContent=error.message;$('flower-log-retry').hidden=false;}
 }
 $('flower-log-open').onclick=()=>void openFlowerLog();
