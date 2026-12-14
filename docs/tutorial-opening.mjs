@@ -14,7 +14,7 @@ import {collectorScript,collectorStages,collectorNext,collectorAction,shedPlace}
 import {cloverRest,reunionScript,reunionStages,reunionNext,cloverPhase,canMeetClover,backAtLumen,openingPosition} from './tutorial-reunion.mjs';
 import {createWeedChatter} from './weed-chatter.mjs';
 import {habitats,spawn} from './garden-exploration.mjs';
-import {createGroveWorld} from './exploration-world.mjs?v=flight-1';
+import {createGroveWorld} from './exploration-world.mjs?v=fast-1';
 import {openingProps} from './tutorial-opening-props.mjs';
 import {restoreOpening,pullWeed,dialogue} from './tutorial-opening-state.mjs';
 import {createGardenSoundscape} from './garden-soundscape.mjs';

@@ -94,6 +94,15 @@ async function settled(){
  }
 }
 
+// The Cloud handshake has already read this garden. Only reuse it for the
+// immediate first open in this document. Later reads and recovery stay live.
+let openingGarden=null;
+function openGardenSession(id){
+ const initial=openingGarden;
+ openingGarden=null;
+ if(initial&&initial.bee===id&&Date.now()<initial.expires)return initial.value;
+ return request('session');
+}
 let cachedRoundKey='';
 function cacheRound(){
  const round=session?.garden?.round||[],key=bee+':'+round.join('|');if(!round.length||key===cachedRoundKey)return;
@@ -107,6 +116,7 @@ async function connect(token){
  const start=await request('session',{},undefined,next);
  if(!start.bee)throw Error('The Google game service needs its latest version.');
  client=next;session=start;bee=session.bee;
+ openingGarden=location.pathname.endsWith('/flower-garden.html')?{bee,value:start,expires:Date.now()+5000}:null;
  sessionStorage.setItem(authKey,token);sessionStorage.setItem('planetTen.sheets.landingBee',bee);
  const u=new URL(location.href);u.searchParams.set('bee',bee);u.hash='';history.replaceState(null,'',u);
  auxRevision=session.auxRevision;
@@ -154,7 +164,7 @@ async function gameRequest(route,data,id){
  unconfirmed.delete(key);
  return result;
 }
-window.fetch=async(input,options={})=>{const u=new URL(typeof input==='string'?input:input.url,location.href);if(u.origin!==location.origin||!u.pathname.startsWith('/api/'))return nativeFetch(input,options);try{const route=u.pathname.slice(5),data=options.body?JSON.parse(options.body):Object.fromEntries(u.searchParams);if(route==='tutorial-audio')return reply(content.scenes[data.scene||'tutorial']||{rows:[]});if(route==='azure-speech')return reply(content.alphabet);if(route==='garden')return reply({scope:'google-v1',words:content.words,sources:{}});if(route==='landing'&&data.code)await connect(data.code.trim());if(!client)return reply({error:'Open your personal bee link to continue.'},401);if(route==='player-progress'&&data.action==='open')return reply(await request('session'));const id=data.writeId||crypto.randomUUID();const result=await gameRequest(route,data,id);if(result.garden){session={...session,...result};cacheRound();}return reply(result);}catch(e){return reply({error:e.message},e.status||503);}};
+window.fetch=async(input,options={})=>{const u=new URL(typeof input==='string'?input:input.url,location.href);if(u.origin!==location.origin||!u.pathname.startsWith('/api/'))return nativeFetch(input,options);try{const route=u.pathname.slice(5),data=options.body?JSON.parse(options.body):Object.fromEntries(u.searchParams);if(route==='tutorial-audio')return reply(content.scenes[data.scene||'tutorial']||{rows:[]});if(route==='azure-speech')return reply(content.alphabet);if(route==='garden')return reply({scope:'google-v1',words:content.words,sources:{}});if(route==='landing'&&data.code)await connect(data.code.trim());if(!client)return reply({error:'Open your personal bee link to continue.'},401);if(route==='player-progress'&&data.action==='open')return reply(await openGardenSession(data.bee));openingGarden=null;const id=data.writeId||crypto.randomUUID();const result=await gameRequest(route,data,id);if(result.garden){session={...session,...result};cacheRound();}return reply(result);}catch(e){return reply({error:e.message},e.status||503);}};
 if('serviceWorker'in navigator)navigator.serviceWorker.register(base+'sw.js',{scope:base}).catch(()=>{});
 let feedback,finishing=false;
 function changed(){if(feedback&&!finishing)feedback.textContent=''}

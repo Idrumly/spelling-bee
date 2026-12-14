@@ -1,12 +1,13 @@
 import test from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import fs from 'node:fs/promises';
 import {prepareGarden} from './garden-preload.mjs';
 const bridge=(await fs.readFile('release/bridge.mjs','utf8')).replace(/^import .*;\r?\n/,'');
-async function boot(storage,fail=false){
+async function boot(storage,fail=false,page='play.html'){
+ let sessions=0;
  const handlers={},writes=[];let timer=0;
- const context={URL,URLSearchParams,Response,structuredClone,crypto,console,Promise,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>{if(fail)throw Error('Full');storage.set(k,v);},removeItem:k=>storage.delete(k)},sessionStorage:{getItem:()=>null,setItem(){}},location:{href:'https://example.test/spelling-bee/play.html#code=test',origin:'https://example.test',pathname:'/spelling-bee/play.html',search:'',hash:'#code=test'},history:{replaceState(){}},navigator:{},document:{createElement:()=>({style:{},setAttribute(){}}),body:{append(){}},addEventListener(){}},setTimeout:(fn,ms)=>ms===100?setTimeout(fn,0):++timer,clearTimeout(){},createGameClient:()=>({request:async(route,data,id)=>{if(route==='session')return{bee:'beta',auxRevision:0,aux:{},garden:{round:[]}};writes.push({data,id});return{revision:1};}})};
+ const context={URL,URLSearchParams,Response,structuredClone,crypto,console,Promise,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>{if(fail)throw Error('Full');storage.set(k,v);},removeItem:k=>storage.delete(k)},sessionStorage:{getItem:()=>null,setItem(){}},location:{href:'https://example.test/spelling-bee/play.html#code=test',origin:'https://example.test',pathname:'/spelling-bee/'+page,search:'',hash:'#code=test'},history:{replaceState(){}},navigator:{},document:{createElement:()=>({style:{},setAttribute(){}}),body:{append(){}},addEventListener(){}},setTimeout:(fn,ms)=>ms===100?setTimeout(fn,0):++timer,clearTimeout(){},createGameClient:()=>({request:async(route,data,id)=>{if(route==='session')return{revision:++sessions,bee:'beta',auxRevision:0,aux:{},garden:{round:[]}};writes.push({data,id});return{revision:1};}})};
  context.window={fetch:async()=>({ok:true,json:async()=>({words:[]})}),addEventListener:(n,f)=>handlers[n]=f};
  vm.createContext(context);await vm.runInContext('(async()=>{'+bridge+'})()',context);
- return{cloud:context.window.planetTenCloud,handlers,writes};
+ return{cloud:context.window.planetTenCloud,handlers,writes,fetch:context.window.fetch};
 }
 test('a story survives page navigation, retries with its write ID, and does not warn when backed up',async()=>{
  const disk=new Map(),first=await boot(disk);first.cloud.saveAux('story',{started:true,phase:'credits'});
@@ -29,4 +30,14 @@ test('garden preloading waits for buffered playback, uses low priority, and reus
   prepareGarden(video);await handlers.timeupdate();assert.equal(requests.length,1);
   video.paused=true;await handlers.timeupdate();assert.equal(requests.length,1);
  }finally{for(const [key,descriptor]of Object.entries(saved))if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];}
+});
+
+test('Only the immediate matching garden open reuses the session read',async()=>{
+ const app=await boot(new Map(),false,'flower-garden.html');
+ const open=async bee=>(await (await app.fetch('/api/player-progress',{body:JSON.stringify({action:'open',bee})})).json()).revision;
+ assert.equal(await open('beta'),1);
+ assert.equal(await open('beta'),2);
+ const tutorial=await boot(new Map(),false,'tutorial-opening.html');
+ const result=await tutorial.fetch('/api/player-progress',{body:JSON.stringify({action:'open',bee:'beta'})});
+ assert.equal((await result.json()).revision,2);
 });

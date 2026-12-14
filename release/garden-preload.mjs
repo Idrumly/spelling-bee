@@ -19,7 +19,7 @@ export function prepareGarden(video){
   busy=true;
   try{
    const url=new URL(gardenAssets[index],location.href).href;
-   const cache=await caches.open('spelling-bee-garden-start-v1');
+   const cache=await caches.open('spelling-bee-garden-start-v2');
    if(!await cache.match(url)){
     const response=await fetch(url,{priority:'low',signal:AbortSignal.timeout(20000)});
     if(!response.ok)throw Error('Optional preload unavailable');

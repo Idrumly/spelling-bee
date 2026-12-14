@@ -14,7 +14,7 @@ import {collectorScript,collectorStages,collectorNext,collectorAction,shedPlace}
 import {cloverRest,reunionScript,reunionStages,reunionNext,cloverPhase,canMeetClover,backAtLumen,openingPosition} from '/spelling-bee/tutorial-reunion.mjs';
 import {createWeedChatter} from '/spelling-bee/weed-chatter.mjs';
 import {habitats,spawn} from '/spelling-bee/garden-exploration.mjs';
-import {createGroveWorld} from '/spelling-bee/exploration-world.mjs?v=flight-1';
+import {createGroveWorld} from '/spelling-bee/exploration-world.mjs?v=fast-1';
 import {openingProps} from '/spelling-bee/tutorial-opening-props.mjs';
 import {restoreOpening,pullWeed,dialogue} from '/spelling-bee/tutorial-opening-state.mjs';
 import {createGardenSoundscape} from '/spelling-bee/garden-soundscape.mjs';
