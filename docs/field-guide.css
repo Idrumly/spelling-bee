@@ -107,3 +107,30 @@ body.studying #game .hud{justify-content:flex-end}
  #flower-log #flower-log-grid .flower-colour-swatches button:disabled{min-width:18px;padding:0}
  #flower-log #flower-log-grid img{height:clamp(82px,14dvh,115px)}
 }
+
+/* Leave the quest and the journal reachable on either side of the guide. */
+#flight-guide{
+ position:fixed;z-index:8;top:18px;left:50%;transform:translateX(-50%);
+ width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;
+ padding:10px 48px 10px 16px;border:1px solid #caab68;border-radius:14px;
+ color:#fff7e3;background:linear-gradient(120deg,#183633f5,#0c1c26ee);
+ box-shadow:0 4px 15px #07101655;font:600 14px/1.4 system-ui;text-align:center;
+ pointer-events:none;
+}
+#flight-guide[hidden],body.arriving #flight-guide,body.studying #flight-guide,
+body.module-loading #flight-guide,body:has(#loading:not([hidden])) #flight-guide,
+body[data-stage=first-word] #flight-guide,body:has(#grove-world[hidden]) #flight-guide{display:none}
+#flight-guide div,#flight-guide div span{display:flex;gap:14px;justify-content:center;align-items:center}
+#flight-guide div span{gap:6px}
+#flight-guide kbd{padding:3px 6px;background:#fff1ce;color:#213333;border:0;border-radius:5px;box-shadow:0 2px #c99648;font:700 14px/1.2 system-ui;letter-spacing:.06em}
+#flight-guide [role=status]{display:block;margin-top:7px;color:#fbe0a4;font:500 13px/1.35 system-ui}
+#flight-guide button{position:absolute;top:50%;right:3px;transform:translateY(-50%);width:42px;height:44px;pointer-events:auto;cursor:pointer;background:none;border:none;box-shadow:none;padding:0;color:#fff0cd;font:24px system-ui}
+#flight-guide button:focus-visible{outline:2px solid #ffd05f}
+body:has(#grove-world[data-mouse-locked=true])::after{content:'';position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:7px;height:7px;border-radius:50%;background:#fff7de;box-shadow:0 0 0 2px #142122aa;pointer-events:none;z-index:6}
+@media(max-width:1180px){
+ body:has(#grove-world) #flight-guide{top:156px}
+ body:has(#flight-guide:not([hidden])) #game #explore-notice{top:240px}
+}
+@media(max-width:1130px){body:has(#world) #flight-guide{left:16px;transform:none;top:76px}}
+@media(max-width:865px){body:has(#world) #flight-guide{top:132px;left:50%;transform:translateX(-50%)}}
+@media(max-width:480px){#flight-guide div{gap:6px}#flight-guide kbd,#flight-guide div span{font-size:12px}#flight-guide div{flex-wrap:wrap}}
