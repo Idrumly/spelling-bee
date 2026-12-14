@@ -1,5 +1,7 @@
 import {gardenPoint} from './garden-layout.mjs';
 import {habitats,safePosition} from './garden-exploration.mjs';
+// Stay beside the stalk so Clover can be seen and selected independently.
+export const cloverByLumen={x:habitats[0].x+2.3,z:habitats[0].z+.6};
 export const cloverRest=gardenPoint({x:-16,z:-5});
 export const reunionScript=[
  {id:'reunion-report',speaker:'hero',text:'Elder Clover, the craziest things just happened! Lumen Frond talked to me!'},

@@ -2,6 +2,7 @@ import {inFirstWord} from './tutorial-first-word-state.mjs';
 import {inRuneSection} from './tutorial-runes.mjs';
 import {habitats} from './garden-exploration.mjs';
 export const shedPlace={x:7,z:42};
+export const cloverByShed={x:shedPlace.x,z:shedPlace.z-5};
 export const collectorScript=[
  ['shed-look','hero','Well, I think Elder Clover’s shed needs some tending! This is a bit of a mess. Ok, where should I look?'],
  ['shed-found','hero','Ah, this looks old and has the words Seed Collector on it!'],
