@@ -1,3 +1,4 @@
+import {setClueSpeed} from './flower-audio.mjs';
 import {spelling,correctSpelling,caseOnly} from './spelling-case.mjs';
 import {createPracticeCard} from './practice-card.mjs';
 import {createSeedkeeperView} from './seedkeeper-view.mjs';
@@ -41,10 +42,10 @@ export function createHallQuestion({dais,focus,wake,paint,onComplete=()=>{},onCe
   for(const [kind,b] of Object.entries(clueButtons)){b.disabled=busy||mode==='result'||!!question?.saved||!question?.audio?.[kind];}
   $('question-retry').hidden=mode==='result'||!!question&&(question.saved||!!question.audio?.flowerPrompt);
  }
- function stopAudio(){audioTicket++;clearTimeout(loadingTimer);player?.pause();memory.stop();if(player){player.onended=null;player.onerror=null;player.onplaying=null;}player=null;letters.stop();$('question-stop').hidden=true;for(const b of Object.values(clueButtons))b.classList.remove('listening');}
+ function stopAudio(){audioTicket++;clearTimeout(loadingTimer);player?.pause();memory.stop();if(player){player.onended=null;player.onerror=null;player.ondurationchange=null;player.onplaying=null;}player=null;letters.stop();$('question-stop').hidden=true;for(const b of Object.values(clueButtons))b.classList.remove('listening');}
  async function play(kind){
   const src=question?.audio?.[kind];if(!active||busy||mode==='result'||question?.saved||!src)return;
-  stopAudio();const ticket=audioTicket;player=new Audio(src);player.preload='none';player.playbackRate=1.15;player.preservesPitch=true;
+  stopAudio();const ticket=audioTicket;player=new Audio(src);player.preload='none';setClueSpeed(player,kind,1.15);
   const current=player;status.textContent=kind==='flowerPrompt'?'The flower speaks…':'A memory echoes…';clueButtons[kind].classList.add('listening');$('question-stop').hidden=false;
   const fail=()=>{if(ticket!==audioTicket)return;stopAudio();status.textContent='The recording could not play. Press its rune to try again. Your spelling has not been submitted.';controls();};
   current.onerror=fail;current.onplaying=()=>clearTimeout(loadingTimer);loadingTimer=setTimeout(fail,15000);

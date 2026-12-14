@@ -105,7 +105,7 @@ async function speak(kind,{fallback=false}={}){if(!current)return;stop();const t
  if(!memory&&kind!=='hear'&&kind!=='human'&&$('captions').checked)showCaption(text);else showCaption('');
  tell((memory?'Remembering ':kind==='hear'?'Listen to your flower. ': 'Listening: ')+(labels[kind]||'')+(url?'':' · device voice'));updatePetals();
  soundscape.setFocus('speech',true);
- const result=await audio.play({url,text,rate:Number($('speed').value),onProgress:n=>{if(token===epoch)$('audio-progress').value=n;}});
+ const result=await audio.play({url,text,kind,rate:Number($('speed').value),onProgress:n=>{if(token===epoch)$('audio-progress').value=n;}});
  if(token!==epoch||current!==w)return;
  soundscape.setFocus('speech',false);active='';$('flower').classList.remove('speaking');$('stop-audio').hidden=true;$('audio-progress').hidden=true;
  if(result==='ended'){flowerReaction('clue');if(memory)rememberedMarks.add(kind);if(kind==='hear'&&!memory){profile.studies[w]={...study(),heard:true};save();}if(kind!=='hear'&&!memory){const before=prize(study());profile.studies[w]=finishPetal(study(),kind);save();tell(prize(study())>before?'Clue remembered. +½ Hex to your seed prize.':'You can listen again whenever you need.');}else tell(memory?'That memory is yours to keep.':'Bright green markings are ready. Touch one to discover its clue; it darkens after you finish. The seed-eye reveals the spelling.');}

@@ -44,14 +44,14 @@ export function createFirstWord({getState,setState,world:worldRef,collector}){
  const fallback=()=>{if(token!==epoch)return;busy=false;world()?.setSpeaking(false);finishReading=()=>{stop();onComplete?.();};$('next').textContent='I’ve read it';$('next').hidden=false;$('next').onclick=()=>finishReading?.();$('rune-read').hidden=true;};
  if(!row.clip?.url){fallback();return;}busy=true;world()?.setSpeaking(row.speaker==='flower');$('rune-read').hidden=false;$('rune-read').onclick=()=>{stop();fallbackAfterStop();};
  function fallbackAfterStop(){finishReading=()=>{stop();onComplete?.();};$('next').textContent='I’ve read it';$('next').hidden=false;$('next').onclick=()=>finishReading?.();}
- const result=await voice.play({url:row.clip.url,rate:row.speaker==='elder'?1.15:1.25});if(token!==epoch)return;busy=false;world()?.setSpeaking(false);$('rune-read').hidden=true;if(result==='ended'){onComplete?.();}else fallback();
+ const result=await voice.play({url:row.clip.url,kind:row.kind,rate:row.speaker==='elder'?1.15:1.25});if(token!==epoch)return;busy=false;world()?.setSpeaking(false);$('rune-read').hidden=true;if(result==='ended'){onComplete?.();}else fallback();
  }
  function line(id,text,speaker,done=()=>{}){const r=rows.find(r=>r.id===id);return play(r||{text,speaker},done);}
  async function use(id){if(!loaded||finishing||lesson().owned)return;const s=lesson();if(id==='seed'){await collect();return;}if(s.phase!=='clues')return;stop();render();
  if(id==='learn'){if(!studied(s.study,clueKeys)){caption('There are still memories to hear. I should listen to every glowing rune first.');return;}void line('ritual','Look carefully at the word. Hide it and spell it from memory three times in a row.','elder',()=>{dispatch({type:'learn'});$('first-hide').focus({preventScroll:true});});return;}
  if(!clueKeys.includes(id))return;const saved=rows.find(r=>r.id==='clue-'+id),text=id==='human'?'Hive':clean(saved?.text||word[id]);if(!text){caption('This memory is not ready yet. Ask your teacher to add the missing clue, then reload.');return;}
  const url=id==='human'?word.human?.url:saved?.clip?.url||word.audio?.[id]?.url;
- await play({text,speaker:'flower',clip:url?{url}:null},()=>{dispatch({type:'clue',key:id});if(studied(lesson().study,clueKeys))void line('seed-formed','There it is. A memory seed!','elder');else caption('A memory remembered. The seed is growing.');});
+ await play({text,kind:id,speaker:'flower',clip:url?{url}:null},()=>{dispatch({type:'clue',key:id});if(studied(lesson().study,clueKeys))void line('seed-formed','There it is. A memory seed!','elder');else caption('A memory remembered. The seed is growing.');});
  }
  function updateAnswer(){$('first-answer').textContent=answer||'…';const enabled=lesson().phase==='recall'&&!finishing;for(const b of $('first-keyboard').querySelectorAll('button'))b.disabled=!enabled;$('first-erase').disabled=!enabled||!answer;$('first-submit').disabled=!enabled||!answer.trim();}
  function type(ch){if(lesson().phase!=='recall'||finishing||answer.length>=30)return;answer+=ch;updateAnswer();void letters.play(ch);}
