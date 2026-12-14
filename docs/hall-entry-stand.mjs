@@ -18,7 +18,7 @@ export function createEntryStand(m){
  const buttons=[];
  for(const [i,label] of [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ',' ',"'"].entries())buttons.push({action:'key:'+label,label:label===' '?'␣':label,x:-1.4+(i%7)*.39,z:-.33+Math.floor(i/7)*.35,r:.195});
  for(const [i,kind] of ['hear','sentence','definition','partOfSpeech','wordHistory'].entries())buttons.push({action:'rune:'+kind,glyph:kind,x:1.48,z:-1.03+i*.46,r:.22});
- for(const [i,[action,label]] of [['delete','⌫'],['clear','×'],['submit','✓'],['stop','Ⅱ'],['leave','↗']].entries())buttons.push({action,label,x:-1.35+i*.54,z:1.12,r:.205});
+ for(const [i,[action,label]] of [['shift','⇧'],['delete','⌫'],['clear','×'],['submit','✓'],['stop','Ⅱ'],['leave','↗']].entries())buttons.push({action,label,x:-1.35+i*.47,z:1.12,r:.205});
  const keyGeometry=new T.CylinderGeometry(1,1.04,1,6);geometries.push(keyGeometry);
  const keys=new T.InstancedMesh(keyGeometry,stone,buttons.length);keys.userData.buttons=buttons;top.add(keys);targets.push(keys);
  const matrix=new T.Matrix4(),pos=new T.Vector3(),scale=new T.Vector3(),q=new T.Quaternion();

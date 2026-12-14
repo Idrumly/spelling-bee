@@ -1,3 +1,4 @@
+import {spelling} from '../spelling-case.mjs';
 import {installPlaytest} from './playtest.mjs';
 const endpoint='https://script.google.com/macros/s/AKfycbxw9RVA9J20uEEZs5VnrGE1A3PLczsWW3XjgEyygDgPfDgW8Y7r1FQmtqLlTXZ4uExSdw/exec';
 const $=id=>document.getElementById(id);
@@ -34,7 +35,7 @@ function rows(){
 }
 function chips(){
  $('chips').replaceChildren(...words.map(w=>{
-  const button=node('button',w+' ×');button.type='button';button.setAttribute('aria-label','Remove '+w);
+  const button=node('button',spelling(w)+' ×');button.type='button';button.setAttribute('aria-label','Remove '+spelling(w));
   button.onclick=()=>{words=words.filter(item=>item!==w);dirty=true;chips()};
   return button;
  }));
@@ -51,12 +52,12 @@ function select(b){
  const stats=[
   ['Progress',b.seeds+' seeds · '+b.completed+' mastered · '+b.tests+' completed tests'],
   ['First-attempt accuracy',b.accuracy==null?'No first score yet':b.accuracy+'%'],
-  ['Current garden',b.current+' · '+(b.round.join(', ')||'Waiting for first visit')],
+  ['Current garden',b.current+' · '+(b.round.map(spelling).join(', ')||'Waiting for first visit')],
   ['Next difficulty',b.next+' · '+b.reason],
   ['Level changes',b.changes.join(' → ')||'None yet'],
-  ['Missed on tests',b.missed.join(', ')||'None'],
-  ['Personal words mastered',b.learned.join(', ')||'None'],
-  ['Personal words still to master',b.words.filter(w=>!b.learned.includes(w)).join(', ')||'None']];
+  ['Missed on tests',b.missed.map(v=>v.replace(/^(.+?)(?= ×|$)/,w=>spelling(w))).join(', ')||'None'],
+  ['Personal words mastered',b.learned.map(spelling).join(', ')||'None'],
+  ['Personal words still to master',b.words.filter(w=>!b.learned.includes(w)).map(spelling).join(', ')||'None']];
  $('progress').replaceChildren(...stats.flatMap(([k,v])=>[node('strong',k),node('p',v)]));
  rows();
 }
@@ -67,7 +68,7 @@ async function refresh(){
   const data=await api('roster');
   if(!data.bees.length||!file.bees.every(r=>data.bees.some(b=>b.id===r.id&&b.name.endsWith(r.surname))))throw Error('The class file and live roster do not match.');
   roster=data;$('title').textContent=data.label;
-  $('bank').replaceChildren(...data.bank.map(w=>new Option(w,w)));
+  $('bank').replaceChildren(...data.bank.map(w=>new Option(spelling(w),spelling(w))));
   select(data.bees.find(b=>b.id===bee?.id)||data.bees.find(b=>record(b)?.label)||data.bees[0]);
   $('gate').hidden=true;$('desk').hidden=$('close').hidden=false;report('');
  }catch(e){report('Could not load the class. '+e.message)}

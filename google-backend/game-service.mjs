@@ -1,3 +1,4 @@
+import {correctSpelling,spelling} from '../release/spelling-case.mjs';
 import {restoreGarden,prize,ready,studied,requiredClues} from './domain/flower-study.mjs';
 import {restoreTutorial,clueKeys} from './domain/seed-tutorial-state.mjs';
 import {tutorialScript} from './domain/tutorial-script.mjs';
@@ -11,7 +12,6 @@ export class GameError extends Error{constructor(message,status=400){super(messa
 const fail=(message,status=409)=>{throw new GameError(message,status);};
 const clone=x=>JSON.parse(JSON.stringify(x));
 const key=w=>'sd2:'+w.toLowerCase();
-const normalize=s=>String(s).normalize('NFKC').trim().toLowerCase().replace(/[‘’]/g,"'").replace(/\s+/g,' ');
 export function createGameService({words,now=Date.now,uuid,random=Math.random,latestSettings}){
  const bank=new Map(words.map(w=>[w.word,w])),keys=words.map(w=>key(w.word));
  function milestones(s){const n=new Set(s.attempts.filter(a=>a.status==='perfect').flatMap(a=>a.words.map(w=>w.word))).size;return {completedWords:n,hallUnlocked:n>=30,storeUnlocked:n>=50,challengeUnlocked:n>=80};}
@@ -89,11 +89,11 @@ export function createGameService({words,now=Date.now,uuid,random=Math.random,la
   if(route==='hall-question'){
    const a=attempt(s,d.attemptId);if(d.action!=='practice'&&a.status==='reserved')requireLibrary(s);
    if(d.action==='current'||d.action==='first'){finish(s,a);if(a.status!=='reserved')return result(s,a);const position=a.words.findIndex(w=>w.submitted===null);return {attemptId:a.id,position,wordCount:a.words.length,complete:false,...audio(s,a,a.words[position])};}
-   if(d.action==='practice'){const w=a.words[d.position];if(a.status!=='needs-practice'||!w||w.correct||s.attempts.some(x=>x.gardenId===a.gardenId&&x.status==='reserved'))fail('Practice missed words between tests.');return {practice:true,position:d.position,wordCount:a.words.length,word:w.word,...audio(s,a,w)};}
+   if(d.action==='practice'){const w=a.words[d.position];if(a.status!=='needs-practice'||!w||w.correct||s.attempts.some(x=>x.gardenId===a.gardenId&&x.status==='reserved'))fail('Practice missed words between tests.');return {practice:true,position:d.position,wordCount:a.words.length,word:spelling(bank.get(w.word)?.displayWord||w.word),...audio(s,a,w)};}
    if(d.action!=='submit'&&d.action!=='submit-first')fail('Unknown test action.',400);
    const position=d.action==='submit-first'?0:d.position,w=a.words[position];if(!Number.isSafeInteger(position)||!w||typeof d.answer!=='string'||!d.answer.trim()||d.answer.length>120)fail('Enter your spelling.',400);
    if(w.submitted!==null)return {saved:true,position};if(a.status!=='reserved'||a.words.findIndex(w=>w.submitted===null)!==position)fail('Answer the current flower first.');
-   w.submitted=d.answer;w.correct=normalize(d.answer)===normalize(w.word);finish(s,a);return {saved:true,position};
+   w.submitted=d.answer;w.correct=correctSpelling(d.answer,bank.get(w.word)?.displayWord||w.word);finish(s,a);return {saved:true,position};
   }
   if(route==='library-memory'){
    if(!milestones(s).hallUnlocked)fail('Discover the grand hall first.');if(d.action==='start')s.library.startedAt ||= now();

@@ -1,3 +1,4 @@
+import {spelling,correctSpelling,caseOnly} from './spelling-case.mjs';
 import {createPracticeCard} from './practice-card.mjs';
 import {createSeedkeeperView} from './seedkeeper-view.mjs';
 import {createMemoryAudio} from './hall-memory-audio.mjs';
@@ -24,7 +25,12 @@ export function createHallQuestion({dais,focus,wake,paint,onComplete=()=>{},onCe
  const runes={flowerPrompt:'hear',sentence:'sentence',definition:'definition',partOfSpeech:'partOfSpeech',wordHistory:'wordHistory'};
  const clueButtons={};
  for(const [kind,label] of Object.entries(labels)){const b=document.createElement('button');b.type='button';b.innerHTML=icon(runes[kind]);b.querySelector('svg')?.setAttribute('aria-hidden','true');b.setAttribute('aria-label',label);b.onclick=()=>play(kind);$('question-clues').append(b);clueButtons[kind]=b;}
- for(const key of [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ',' ',"'"]){const b=document.createElement('button');b.type='button';b.textContent=key===' '?'␣':key==="'"?'’':key;b.className=key===' '?'space-key':'';b.setAttribute('aria-label',key===' '?'Space':key==="'"?'Apostrophe':key);b.onclick=()=>{if(!canType())return;input.setRangeText(key.toLowerCase(),input.selectionStart??input.value.length,input.selectionEnd??input.value.length,'end');input.value=input.value.slice(0,120);void letters.play(key);input.focus({preventScroll:true});};$('question-keys').append(b);}
+ let shifted=false;
+ const shift=document.createElement('button');shift.id='question-shift';shift.type='button';
+ function setShift(on){shifted=on;shift.setAttribute('aria-pressed',String(on));shift.textContent=on?'⇧ ✓':'⇧ Shift'}
+ setShift(false);shift.onclick=()=>{if(canType()){setShift(!shifted);paint()}};
+ $('question-delete').before(shift);
+ for(const key of [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ',' ',"'"]){const b=document.createElement('button');b.type='button';b.textContent=key===' '?'␣':key==="'"?'’':key;b.className=key===' '?'space-key':'';b.setAttribute('aria-label',key===' '?'Space':key==="'"?'Apostrophe':key);b.onclick=()=>{if(!canType())return;input.setRangeText(shifted?key:key.toLowerCase(),input.selectionStart??input.value.length,input.selectionEnd??input.value.length,'end');input.value=input.value.slice(0,120);setShift(false);void letters.play(key);input.focus({preventScroll:true});};$('question-keys').append(b);}
  const canType=()=>active&&!busy&&((mode==='test'&&heard&&!question?.saved)||mode==='practice-hide');
  const canAdvance=()=>!busy&&((mode==='result'&&(result?.status==='perfect'||result?.missed?.length))||mode==='practice-show'||mode==='practice-done');
  function controls(){
@@ -51,7 +57,7 @@ export function createHallQuestion({dais,focus,wake,paint,onComplete=()=>{},onCe
  function resultMessage(){return result.status==='perfect'?`Perfect! ${result.score} / ${result.wordCount}. You earned ${result.prizeHalfHexes/2} HoneyHexes. Your pouch holds ${result.balanceHalfHexes/2}. Touch ✓ to return to the garden.`:`${result.score} / ${result.wordCount}. No prize this time. Touch ✓ to take out your seed collector for missed-word practice, or use the coin slot for another test.`;}
  function practiceMessage(){return mode==='practice-show'?`Practice · ${practiceStreak} / 3. Study the card, then hide it and spell from memory.`:mode==='practice-done'?'Remembered three times! Touch ✓ to continue.':`Practice · ${practiceStreak} / 3. Spell it from memory, then touch ✓.`;}
  async function present(turn=false){
-  const ticket=epoch;mode='test';question=null;heard=false;input.value='';controls();status.textContent='Calling the next flower…';
+  const ticket=epoch;mode='test';question=null;heard=false;input.value='';setShift(false);controls();status.textContent='Calling the next flower…';
   const q=await request('current');if(ticket!==epoch||!active)return;question=q;
   if(q.complete){result=q;mode='result';dais.setProjectionVisible(false);$('question-title').textContent=q.status==='perfect'?'Spelling Bee Champion':'A little more practice';status.textContent=resultMessage();void onComplete(q);if(q.status==='perfect'){await onCelebrate(q,{fresh:turn});status.textContent=resultMessage();if(turn){try{await onReturn(q);}catch(e){status.textContent=e.message+' Touch ✓ to retry returning to the garden.';}}}return;}
   $('question-title').textContent=`${plants[q.species]?.[0]||'Flower'} · Word ${q.position+1} / ${q.wordCount}`;
@@ -69,30 +75,29 @@ export function createHallQuestion({dais,focus,wake,paint,onComplete=()=>{},onCe
  }
  async function practiceNext(){
   busy=true;stopAudio();controls();dais.lower(reduced());await motion();
-  try{question=await request('practice',{position:result.missed[practiceIndex]});mode='practice-show';practiceStreak=0;input.value='';
-   showCollector();seedView?.dispose();seedView=createSeedkeeperView(collector.querySelector('#practice-seed'),question.word);seedView.sync(1,false,true);card.show(question.word);$('question-title').textContent=`Practice · ${practiceIndex+1} / ${result.missed.length}`;status.textContent=practiceMessage();
+  try{question=await request('practice',{position:result.missed[practiceIndex]});mode='practice-show';practiceStreak=0;input.value='';setShift(false);
+   showCollector();seedView?.dispose();seedView=createSeedkeeperView(collector.querySelector('#practice-seed'),question.word);seedView.sync(1,false,true);card.show(spelling(question.word));$('question-title').textContent=`Practice · ${practiceIndex+1} / ${result.missed.length}`;status.textContent=practiceMessage();
   }catch(e){hideCollector();mode='result';question=result;status.textContent=e.message;}
   finally{busy=false;controls();paint();if(!collector.hidden)submit.focus({preventScroll:true});}
  }
  $('question-form').onsubmit=async e=>{
   e.preventDefault();if(busy)return;
   if(mode==='result'){if(result?.status==='perfect'){busy=true;controls();try{await onReturn(result);}catch(e){status.textContent=e.message;}finally{busy=false;controls();paint();}return;}if(result?.missed?.length){practiceIndex=0;await practiceNext();}return;}
-  if(mode==='practice-show'){card.hide();mode='practice-hide';input.value='';status.textContent=practiceMessage();controls();input.focus({preventScroll:true});return;}
+  if(mode==='practice-show'){card.hide();mode='practice-hide';input.value='';setShift(false);status.textContent=practiceMessage();controls();input.focus({preventScroll:true});return;}
   if(mode==='practice-done'){if(++practiceIndex<result.missed.length)await practiceNext();else{hideCollector();mode='result';question=result;dais.lower(reduced());wake();status.textContent='Practice complete. Use the coin slot when you are ready for another Spelling Bee.';controls();}return;}
   if(!canType()||!input.value.trim())return;
   if(mode==='practice-hide'){
-   const clean=v=>v.normalize('NFKC').trim().toLowerCase().replace(/[‘’]/g,"'").replace(/\s+/g,' ');
-   const correct=clean(input.value)===clean(question.word);practiceStreak=correct?practiceStreak+1:0;mode=practiceStreak===3?'practice-done':'practice-show';input.value='';status.textContent=correct?practiceMessage():'Look again at the card. Your three-in-a-row practice begins again.';
-   if(practiceStreak===3){busy=true;controls();await card.finish(question.word,collector.querySelector('#practice-seed'));busy=false;}else card.show(question.word);controls();submit.focus({preventScroll:true});paint();return;
+   const capital=caseOnly(input.value,question.word),correct=correctSpelling(input.value,question.word);practiceStreak=correct?practiceStreak+1:0;mode=practiceStreak===3?'practice-done':'practice-show';input.value='';setShift(false);status.textContent=correct?practiceMessage():capital?'Check the capital letter. Use Shift before you type it.':'Look again at the card. Your three-in-a-row practice begins again.';
+   if(practiceStreak===3){busy=true;controls();await card.finish(spelling(question.word),collector.querySelector('#practice-seed'));busy=false;}else card.show(spelling(question.word));controls();submit.focus({preventScroll:true});paint();return;
   }
   busy=true;stopAudio();controls();status.textContent='Saving your spelling…';let saved=false;
   try{await request('submit',{position:question.position,answer:input.value});saved=true;question.saved=true;dais.lower(reduced());await motion();await present(true);}
   catch(e){if(saved){question=null;status.textContent='Your answer is saved. Touch the display to load the next flower.';}else status.textContent='Could not confirm the save. Touch ✓ again; an answer already saved will not change.';}
   finally{busy=false;controls();paint();if(saved&&mode==='test'&&question?.audio?.flowerPrompt)void play('flowerPrompt');else if(active&&!saved&&document.activeElement===document.body)input.focus({preventScroll:true});}
  };
- input.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();input.blur();document.getElementById('scene').focus({preventScroll:true});paint();return;}if(e.isComposing&&e.key==='Enter')e.preventDefault();if(!e.isComposing&&e.key.length===1&&/[a-z '\u2019]/i.test(e.key)&&canType())void letters.play(e.key);});
+ input.addEventListener('keydown',e=>{e.stopPropagation();if(shifted&&canType()&&/^[a-z]$/i.test(e.key)&&!e.ctrlKey&&!e.metaKey){e.preventDefault();$('question-keys').children[e.key.toUpperCase().charCodeAt(0)-65].click();return;}if(e.key==='Escape'){e.preventDefault();input.blur();document.getElementById('scene').focus({preventScroll:true});paint();return;}if(e.isComposing&&e.key==='Enter')e.preventDefault();if(!e.isComposing&&e.key.length===1&&/[a-z '\u2019]/i.test(e.key)&&canType())void letters.play(e.key);});
  $('question-delete').onclick=()=>{const end=input.selectionEnd??input.value.length,start=input.selectionStart??end;input.setRangeText('',start===end?Math.max(0,start-1):start,end,'end');input.focus({preventScroll:true});};
- $('question-clear').onclick=()=>{input.value='';input.focus({preventScroll:true});};
+ $('question-clear').onclick=()=>{input.value='';setShift(false);input.focus({preventScroll:true});};
  $('question-stop').onclick=()=>{stopAudio();status.textContent='Audio stopped. Press a rune to listen again.';};
  $('question-retry').onclick=()=>void load();
  function close(){if(busy)return;epoch++;active=false;stopAudio();hideCollector();host.hidden=true;document.body.classList.remove('answering');dais.setProjectionVisible(false);paint();document.getElementById('scene').focus({preventScroll:true});}
@@ -102,10 +107,10 @@ export function createHallQuestion({dais,focus,wake,paint,onComplete=()=>{},onCe
  const observer=new MutationObserver(()=>paint());observer.observe(host,{subtree:true,childList:true,characterData:true,attributes:true});
  host.addEventListener('input',paint);host.addEventListener('click',()=>queueMicrotask(paint));host.addEventListener('focusin',paint);host.addEventListener('focusout',()=>queueMicrotask(paint));
  const runeKinds={hear:'flowerPrompt',sentence:'sentence',definition:'definition',partOfSpeech:'partOfSpeech',wordHistory:'wordHistory'};
- const controlsByAction={delete:'question-delete',clear:'question-clear',submit:'question-submit',stop:'question-stop',leave:'question-close'};
+ const controlsByAction={shift:'question-shift',delete:'question-delete',clear:'question-clear',submit:'question-submit',stop:'question-stop',leave:'question-close'};
  function focusedAction(){const el=document.activeElement;const index=[...$('question-keys').children].indexOf(el);if(index>=0)return 'key:'+([... 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',' ',"'"][index]);for(const [r,k] of Object.entries(runeKinds))if(clueButtons[k]===el)return 'rune:'+r;return Object.entries(controlsByAction).find(([,id])=>$(id)===el)?.[0];}
  return {announce(message){status.textContent=message;paint();},get active(){return active;},get practicing(){return !collector.hidden;},get busy(){return busy||!collector.hidden;},get complete(){return !!result;},get typing(){return document.activeElement===input;},blur(){input.blur();},
- snapshot(){if(!collector.hidden)return {title:'Seed collector practice',status:'Practise with your memory seed. Put the collector away to return to the test stone.',answer:'',enabled:[]};const enabled=[];if(canType())enabled.push(...[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ',' ',"'"].map(k=>'key:'+k),'delete','clear','submit','type');if(canAdvance())enabled.push('submit','type');for(const [r,k] of Object.entries(runeKinds))if(!clueButtons[k].disabled)enabled.push('rune:'+r);if(!busy)enabled.push('leave');if(player)enabled.push('stop');return {title:$('question-title').textContent,status:status.textContent,answer:mode==='practice-show'?question?.word||'':input.value,typing:document.activeElement===input,enabled,lit:focusedAction()||Object.entries(runeKinds).find(([r,k])=>clueButtons[k].classList.contains('listening'))?.map((x,i)=>i===0?'rune:'+x:x)[0]};},
+ snapshot(){if(!collector.hidden)return {title:'Seed collector practice',status:'Practise with your memory seed. Put the collector away to return to the test stone.',answer:'',enabled:[]};const enabled=[];if(canType())enabled.push(...[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ',' ',"'"].map(k=>'key:'+k),'shift','delete','clear','submit','type');if(canAdvance())enabled.push('submit','type');for(const [r,k] of Object.entries(runeKinds))if(!clueButtons[k].disabled)enabled.push('rune:'+r);if(!busy)enabled.push('leave');if(player)enabled.push('stop');return {title:$('question-title').textContent,status:status.textContent,answer:mode==='practice-show'?spelling(question?.word||''):input.value,typing:document.activeElement===input,enabled,lit:shifted?'shift':focusedAction()||Object.entries(runeKinds).find(([r,k])=>clueButtons[k].classList.contains('listening'))?.map((x,i)=>i===0?'rune:'+x:x)[0]};},
  activate(action){if(!active||!collector.hidden)return;if(action==='type'){if(canAdvance()){submit.click();return;}if(canType())input.focus({preventScroll:true});else if(!$('question-retry').hidden)$('question-retry').click();return;}if(action.startsWith('rune:')){clueButtons[runeKinds[action.slice(5)]]?.click();return;}if(action.startsWith('key:')){const index=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ',' ',"'"].indexOf(action.slice(4));$('question-keys').children[index]?.click();return;}const button=$(controlsByAction[action]);if(button&&!button.hidden)button.click();},
  open(id){if(active&&id===attemptId)return;hideCollector();epoch++;stopAudio();mode='test';result=null;aligned=false;attemptId=id;active=true;host.hidden=false;document.body.classList.add('answering');focus();$('question-title').focus();void load();},dispose(){observer.disconnect();epoch++;active=false;stopAudio();memory.dispose();document.removeEventListener('visibilitychange',hidden);hideCollector();collector.remove();host.remove();}};
 }

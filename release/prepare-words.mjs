@@ -1,3 +1,4 @@
+import {spelling} from './spelling-case.mjs';
 import {encodeWord} from './word-audio.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -41,7 +42,7 @@ export async function prepareWords({packet,existing,download,encode=encodeWord})
     urls.set(clip.url,local);}
    audio[kind]={url:base+local,voice:clip.voice};
   }
-  words.push({word:w.word.toLowerCase(),...Object.fromEntries(fields.map(k=>[k,w[k]])),needsFreeContext:!!w.needsFreeContext,profile:w.profile,levelApproved:!!w.levelApproved,audio});known.add(w.word.toLowerCase());added.push(w.word);
+  words.push({word:w.word.toLowerCase(),displayWord:spelling(w.word),...Object.fromEntries(fields.map(k=>[k,w[k]])),needsFreeContext:!!w.needsFreeContext,profile:w.profile,levelApproved:!!w.levelApproved,audio});known.add(w.word.toLowerCase());added.push(w.word);
  }
  return {content:{...existing,words},media,report:{added,retained,mediaFiles:media.size,note:'Existing published words and recordings retained unchanged. Edits to published words require a separate reviewed update.'}};
 }
