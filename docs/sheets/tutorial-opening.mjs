@@ -36,8 +36,18 @@ function giggle(){
  for(let i=0;i<5;i++){const t=ctx.currentTime+i*.16,o=ctx.createOscillator(),g=ctx.createGain(),vowel=ctx.createBiquadFilter();o.type='triangle';o.frequency.setValueAtTime(510-i*27+(i%2)*45,t);o.frequency.exponentialRampToValueAtTime(390-i*12,t+.12);vowel.type='bandpass';vowel.frequency.value=1200+i%2*300;vowel.Q.value=.7;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.12*(1-i*.16/2)**2,t+.025);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(vowel);vowel.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.15);}}
  catch{}
 }
+let questTimer;
+function rewardQuest(message){
+ const card=$('journal'),heading=card.querySelector('small');
+ clearTimeout(questTimer);
+ heading.textContent='✓ '+message;
+ card.classList.add('quest-won');
+ questTimer=setTimeout(()=>{heading.textContent='Current quest';card.classList.remove('quest-won');},3200);
+}
 function change(stage){if(state.stage===stage)return;chatter.stop();const previous=state.stage;state={...state,stage};save();stageAction(previous);render();}
 function stageAction(previous,restoring=false){
+ const reward={find:'Lumen Frond found',water:'Lumen Frond watered','find-clover':'Clover found','lead-clover':'Back at Lumen Frond','shed-search':'Collector found','return-collector':'Collector returned'}[previous];
+ if(reward&&!restoring)rewardQuest(reward);
  const stage=state.stage,phase=(collectorStages.includes(stage)||inRuneSection(stage)||inFirstWord(stage))?'home':cloverPhase(stage);
  if(restoring){if(phase==='away')world.positionElder(cloverRest);else if(phase==='follow'){const p=openingPosition(state);world.positionElder({x:p.x+.8,z:p.z-1});}else if(phase==='home')world.positionElder({x:habitats[0].x+.8,z:habitats[0].z-.8});}
  if(stage==='welcome')world.callElder();
@@ -61,12 +71,12 @@ function render(){
 }
 function advance(){if(['rune-listen','rune-locked'].includes(state.stage)){if(!runeAudioPending)applyRuneState(finishRune(state));return;}const next={arrival:'find',call:'welcome',welcome:'weeds',permission:'watering',watering:'patience',patience:'affection',affection:'flower',flower:'startled',startled:'flower-repeat','flower-repeat':'surprise',surprise:'find-clover',...reunionNext,...collectorNext,...runeNext}[state.stage];if(next)change(next);}
 $('next').onclick=advance;
-const props=openingProps(()=>state,id=>{if(id==='water'&&state.stage==='water')change(revisedOpening(clips)?'permission':'watering');else{const next=pullWeed(state,id);if(next!==state){state=next;giggle();save();document.body.dataset.stage=state.stage;$('objective').textContent=state.stage==='water'?'Use the watering can beside Lumen Frond':`Look down by Lumen Frond’s stalk. Pull the weeds · ${state.weeds.length} / 3`;chatter.push(state.weeds.length-1);}}},t=>{target=t;$('use').hidden=!t;setUse(t?t.label+' · E':'');},()=>change(revisedOpening(clips)?'welcome':'call'));
+const props=openingProps(()=>state,id=>{if(id==='water'&&state.stage==='water')change(revisedOpening(clips)?'permission':'watering');else{const next=pullWeed(state,id);if(next!==state){state=next;rewardQuest(state.weeds.length===3?'All three weeds cleared!':'Weed pulled · '+state.weeds.length+' of 3');giggle();save();document.body.dataset.stage=state.stage;$('objective').textContent=state.stage==='water'?'Use the watering can beside Lumen Frond':`Look down by Lumen Frond’s stalk. Pull the weeds · ${state.weeds.length} / 3`;chatter.push(state.weeds.length-1);}}},t=>{target=t;$('use').hidden=!t;setUse(t?t.label+' · E':'');},()=>change(revisedOpening(clips)?'welcome':'call'));
 let latestPlayer=null,latestElder=null,menuVoiceTicket=null,hiddenVoiceTicket=null;
 function actCollector(action){if(inFirstWord(state.stage)){void firstWord.use(action==='seed'?'seed':action.replace('rune:',''));return;}const next=latestPlayer&&collectorAction(state.stage,action,latestPlayer);if(next)change(next);}
 const collector=collectorProps(()=>state,actCollector);
 const firstWord=createFirstWord({getState:()=>state,setState:next=>{state=next;document.body.dataset.stage=state.stage;save();},world:()=>world,collector});
-function applyRuneState(next){if(next===state)return;voice.pause();ticket++;state=next;save();stageAction();render();}
+function applyRuneState(next){if(next===state)return;if((next.runes?.length||0)>(state.runes?.length||0))rewardQuest('Rune awakened · '+next.runes.length+' of 6');voice.pause();ticket++;state=next;save();stageAction();render();}
 const runes=runeProps(()=>state,id=>applyRuneState(startRune(state,id,latestPlayer)));
 $('rune-read').onclick=()=>{voice.pause();ticket++;runeAudioPending=false;$('rune-read').hidden=true;$('next').hidden=false;$('next').textContent='I’ve read it';};
 function canReportRunes(){return state.stage==='runes-return'&&allRunesReady(state.runes)&&latestPlayer&&latestElder&&Math.hypot(latestPlayer.x-latestElder.position.x,latestPlayer.z-latestElder.position.z)<5;}

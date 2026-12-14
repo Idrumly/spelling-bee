@@ -41,7 +41,6 @@
 #seed-track i{width:14px;height:15px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#ffffff38}
 #seed-track .filled{background:linear-gradient(120deg,#fff5b2,#ffab37)}
 #game #explore-notice{top:166px;pointer-events:none}
-#game #clover-tip{top:auto;bottom:112px;right:16px}
 #game #explore-interact,#use,#first-seed-touch:not([hidden]):focus-visible{font:600 17px system-ui;min-height:48px;border:2px solid var(--honey);box-shadow:0 4px 18px #0006}
 #game #continue-garden,#game #collect-seed{background:linear-gradient(#ffe8ab,#e7ac59);color:#342409;font-weight:bold;min-height:46px}
 @media(pointer:fine){#game #flight-pad{display:none}}
@@ -134,3 +133,16 @@ body:has(#grove-world[data-mouse-locked=true])::after{content:'';position:fixed;
 @media(max-width:1130px){body:has(#world) #flight-guide{left:16px;transform:none;top:76px}}
 @media(max-width:865px){body:has(#world) #flight-guide{top:132px;left:50%;transform:translateX(-50%)}}
 @media(max-width:480px){#flight-guide div{gap:6px}#flight-guide kbd,#flight-guide div span{font-size:12px}#flight-guide div{flex-wrap:wrap}}
+
+#game #clover-route{display:flex;align-items:center;gap:9px;border-top:1px solid #d3ae6366;margin-top:9px;padding-top:7px;color:#ffe7a8;font:600 14px/1.25 system-ui}
+#game #clover-route[hidden],body:not(.webgl) #game #clover-route{display:none}
+#clover-route b{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:50%;background:radial-gradient(circle at 40% 25%,#fff6b1,#edac3a);box-shadow:0 0 12px #ffaa3670;color:#152c2a;font:900 21px/1 system-ui}
+#game #checklist-open.quest-won,#journal.quest-won[aria-label]{border-color:#ffda75;box-shadow:0 0 18px #ffbd4960}
+#game #checklist-open.quest-won .quest-kicker,#journal.quest-won small{color:#ffe398}
+@media(prefers-reduced-motion:no-preference){
+ .quest-won .quest-kicker,.quest-won small{display:block;animation:quest-award .55s ease-out}
+ @keyframes quest-award{from{opacity:.25;transform:translateY(4px)}to{opacity:1;transform:none}}
+}
+@media(max-width:760px){#game #clover-route{font-size:12px;gap:5px}#clover-route b{width:23px;height:23px;font-size:17px}}
+.webgl #game:has(#clover-route:not([hidden])) #explore-notice{top:222px;max-width:min(310px,85vw)}
+@media(max-width:1180px){.webgl #game:has(#clover-route:not([hidden])) #explore-notice{top:258px}}

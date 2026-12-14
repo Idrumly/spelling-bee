@@ -162,9 +162,6 @@ dialog{background:#302b45}.bank-total{color:#edc3a6}
 @media(max-width:480px){#flower-log-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.flower-entry{padding:8px}.flower-log-close{float:none;margin:0}.flower-log-kicker{margin-top:18px}}
 
 /* Moonbloom field book */
-#clover-tip{position:fixed;right:22px;top:24%;width:min(305px,85vw);background:#fff0cb;color:#382916;border:3px solid #ae8240;border-radius:14px;padding:16px;box-shadow:0 14px 34px #08061466;z-index:12}
-#clover-tip p{font:600 17px/1.45 Georgia,serif;margin:0 0 12px;color:inherit}
-#clover-tip button{font-size:13px;padding:10px}
 #flower-log{padding:18px 24px;background:linear-gradient(90deg,#dfc996,#fff6d9 4%,#f6ebce 42%,#decca2 49%,#8b6d49 50%,#e0c99b 51%,#fff5d8 59%,#f8edce 96%,#dec792);border:7px solid #234236;box-shadow:0 0 0 2px #d5af59,inset 0 0 0 2px #aa8444,inset 0 0 0 6px #f4e3b8,inset 0 0 0 7px #bb995d,0 6px #baa47a,0 12px #203c32,0 28px 70px #000b;scrollbar-gutter:auto;transform-origin:center;max-block-size:94dvh}
 #flower-log[open]{animation:openJournal .55s cubic-bezier(.18,.8,.26,1) both}
 #flower-log[open].closing{animation:closeJournal .32s ease-in both}

@@ -11,6 +11,7 @@ import {createGardenSoundscape} from './garden-soundscape.mjs';
 import {createModuleTransition} from './game-module.mjs';
 const moduleTransition=createModuleTransition('moonbloom-exploration');
 import {createSeedkeeperView} from './seedkeeper-view.mjs';
+import {makeTrail} from './garden-trail.mjs';
 import {habitats,spawn,restoreExploration} from './garden-exploration.mjs';
 import {recordedQuestions} from './bee-flower-recordings.mjs';
 import {beeAvatar} from './bee-avatar.mjs';
@@ -131,34 +132,89 @@ function reviewWord(){
 }
 
 function save(){window.planetTenCloud.capturePosition=null;central?.save('garden',profile);try{localStorage.setItem(profileKey,JSON.stringify(profile));}catch{storageOK=false;$('save-note').textContent='Storage unavailable: this visit will not be saved. Keep this tab open.';}updateHud();}
-let progressMark='',searchSeconds=0,offered=false;
-const tip=$('clover-tip');
+let progressMark='',searchSeconds=0,dismissed=false,trail=null,previousGoal=null,pendingReward='',rewardTimer,noticeTimer;
+const quest=$('checklist-open'),route=$('clover-route');
+function celebrateQuest(){
+ if(!pendingReward||current)return;
+ clearTimeout(rewardTimer);
+ quest.querySelector('.quest-kicker').textContent='✓ '+pendingReward;
+ pendingReward='';
+ quest.classList.remove('quest-won');
+ void quest.offsetWidth;
+ quest.classList.add('quest-won');
+ rewardTimer=setTimeout(()=>{
+  quest.classList.remove('quest-won');
+  quest.querySelector('.quest-kicker').textContent='Moonbloom Garden';
+ },4500);
+}
+function gardenNotice(text){
+ clearTimeout(noticeTimer);
+ $('explore-notice').textContent=text;
+ noticeTimer=setTimeout(()=>$('explore-notice').textContent='',7000);
+}
+function stopTrail(){
+ trail=null;route.hidden=true;searchSeconds=0;
+ $('stop-trail').hidden=true;
+}
+function showTrail(index){
+ if((index!==null&&index<0)||!world)return;
+ const elder=index===null;
+ const goal=elder?world.navigation.clover:habitats[index];
+ trail={index,guide:makeTrail(goal)};
+ $('stop-trail').hidden=false;
+ updateTrail();
+}
+function updateTrail(){
+ if(!trail||!world||current||document.hidden||world.arriving||!$('world-3d').checked||document.querySelector('dialog[open]'))return;
+ const {position,nearClover,nearest,ready}=world.navigation;
+ const {index,guide}=trail,elder=index===null;
+ const reached=elder?nearClover:nearest===index&&!nearClover;
+ const opening=reached&&!elder&&!ready;
+ const {turn,instruction}=guide(position);
+ const label=elder?'Elder Clover':habitats[index].name;
+ const text=opening?'Stop here · The flower is waking up':reached?(elder?'Talk to Clover':'Study '+flowerName(index))+' · E or tap':instruction+' · '+label;
+ if(route.lastElementChild.textContent!==text)route.lastElementChild.textContent=text;
+ const rotation='rotate('+(reached?0:turn)+'rad)';
+ if(trail.rotation!==rotation){route.firstElementChild.style.transform=rotation;trail.rotation=rotation;}
+ const symbol=opening?'Ⅱ':reached?'✓':'↑';
+ if(route.firstElementChild.textContent!==symbol)route.firstElementChild.textContent=symbol;
+ if(route.hidden)route.hidden=false;
+}
+$('stop-trail').onclick=()=>{stopTrail();dismissed=true;$('checklist').close();};
 function gardenGoal(){
  const found=new Set(profile.exploration?.found||[]);
  profile.round.forEach((w,i)=>{if(profile.collection[w])found.add(i)});
  const total=profile.round.length,owned=profile.round.filter(w=>profile.collection[w]).length;
  const mark=[profile.roundNumber,found.size,owned].join('-');
- if(mark===progressMark)return {found:found.size,total,owned};
- progressMark=mark;offered=false;searchSeconds=0;tip.hidden=true;
+ if(mark===progressMark){celebrateQuest();return;}
+ progressMark=mark;searchSeconds=0;dismissed=false;
+ if(previousGoal?.round===profile.roundNumber){
+  if(owned>previousGoal.owned){
+   pendingReward=owned===total?'All '+total+' seeds collected!':'Memory seed collected!';
+   stopTrail();
+  }else if(found.size>previousGoal.found)pendingReward=found.size===total?'Every flower found!':'Flower discovered!';
+ }else stopTrail();
+ previousGoal={round:profile.roundNumber,found:found.size,owned,total};
  $('found-count').textContent=found.size+' of '+total+' flowers found';
  $('quest-title').textContent=owned===total?'Visit Clover by the shed for your test':found.size===total?'Earn the remaining seeds':found.size>owned?'Study a flower for its seed':'Find the next flower';
  $('seed-track').replaceChildren(...profile.round.map((w,i)=>{
   const gem=document.createElement('i');gem.className=i<owned?'filled':'';return gem;
  }));
- $('elder-hint').textContent=owned===total?'Visit Clover by the shed for your test':'Ask Elder Clover';
- return {found:found.size,total,owned};
+ $('elder-hint').textContent=owned===total?'Take the test with Elder Clover':'Ask Clover for directions';
+ celebrateQuest();
 }
 setInterval(()=>{
- if(!profile||!world||!$('world-3d').checked||current||document.hidden||world.arriving||document.querySelector('dialog[open]')||offered)return;
- const {found,total,owned}=gardenGoal();
- if(owned===total||++searchSeconds<90)return;
- offered=true;
- tip.querySelector('p').textContent=(found<total?'Still looking for a flower?':'Still missing a seed?')+' Find Elder Clover outside his shed by the entrance arch. Click him or press E for a hint.';
- $('quest-title').textContent='Find Clover by his shed for a hint';
- tip.hidden=false;
+ if(!profile||!world||!previousGoal||!$('world-3d').checked||current||document.hidden||world.arriving||document.querySelector('dialog[open]')||trail||dismissed)return;
+ if(previousGoal.owned===previousGoal.total){showTrail(null);return;}
+ if(++searchSeconds===90){
+  const i=world.nextFlower();
+  if(i>=0){
+   showTrail(i);
+   gardenNotice('Elder Clover: Follow my golden arrow. When it points up, fly straight ahead!');
+  }
+ }
 },1000);
-$('face-clover').onclick=()=>{tip.hidden=true;world?.faceClover()};
-$('later-clover').onclick=()=>{tip.hidden=true};
+setInterval(updateTrail,180);
 function updateHud(){const seedCount=Object.keys(profile.collection).length;$('pouch-count').textContent=seedCount+' seed'+(seedCount===1?'':'s');const n=profile.round.filter(w=>profile.collection[w]).length;$('companions').textContent=n+' / '+profile.round.length+' memory seeds';$('balance').textContent=hex(profile.balance);$('round-next').hidden=!!central||n!==profile.round.length;gardenGoal();$('round-ready').textContent=n===profile.round.length?'All ten seeds are ready. Find Elder Clover when you are ready for your spelling test.':(profile.round.length-n)+' more memory seeds to complete this garden.';}
 function tell(text){$('message').textContent=text;document.querySelector('.communication-text').scrollTop=0;}
 function stop(){practiceCard.clear();document.body.classList.remove('practice-finishing');soundscape.setFocus('speech',false);epoch++;audio.stop();letters.stop();clearTimeout(peekTimer);peekTimer=null;if(mode==='peek'){mode='study';$('caption').hidden=true;$('hide-word').hidden=true;hideDeadline=0;}active='';world?.setSpeaking(false);$('flower').classList.remove('speaking');$('stop-audio').hidden=true;$('audio-progress').hidden=true;}
@@ -284,12 +340,12 @@ async function boot(){try{if(teacher){const r=await fetch('/api/garden?bee='+enc
 function resetWorldButtons(){for(const b of $('plant-path').children)for(const key of ['left','top','width','height','visibility'])b.style.removeProperty(key);}
 function flatView(message){document.body.classList.remove('webgl','world-study');$('grove-world').hidden=true;world?.setEnabled(false);resetWorldButtons();$('world-status').textContent=message;revealFirstGift();}
 async function startWorld(){if(worldLoading||!$('world-3d').checked||!profile)return;if(world){document.body.classList.add('webgl');world.setEnabled(true);world.show(groveIndex,profile.round.length,!!current);if(current)void startPortrait();return;}
- worldLoading=true;try{const {createGroveWorld}=await import('./exploration-world.mjs?v=flight-1');world=await createGroveWorld({canvas:$('grove-world'),species:speciesForRound(profile.round),colours:profile.round.map((w,i)=>colourAt(i)),scannerReady:()=>true,track:$('plant-path'),exploration:profile.exploration,getCollected:()=>profile.round.flatMap((w,i)=>profile.collection[w]?[i]:[]),onElder:()=>void visitClover(),onInteract:i=>openFlower(profile.round[i],false),onDiscover:i=>{soundscape.cue('discover');profile.exploration=restoreExploration(profile.exploration);if(!profile.exploration.found.includes(i))profile.exploration.found.push(i);save();refreshChecklist();},onSave:value=>{profile.exploration=value;try{localStorage.setItem(profileKey,JSON.stringify(profile));}catch{}window.planetTenCloud.capturePosition=save;if(!window._lastMoveSave||Date.now()-window._lastMoveSave>60000){window._lastMoveSave=Date.now();save();}},onWildlife:()=>refreshChecklist(),onNotice:message=>{$('explore-notice').textContent=message;},onFailure:()=>{window.beeMetrics?.graphicsError();flatView('3D graphics paused. Your study continues in the illustrated view.');$('world-3d').checked=false;world?.dispose();world=null;}});
+ worldLoading=true;try{const {createGroveWorld}=await import('./exploration-world.mjs?v=trail-1');world=await createGroveWorld({canvas:$('grove-world'),species:speciesForRound(profile.round),colours:profile.round.map((w,i)=>colourAt(i)),scannerReady:()=>true,track:$('plant-path'),exploration:profile.exploration,getCollected:()=>profile.round.flatMap((w,i)=>profile.collection[w]?[i]:[]),onElder:()=>void visitClover(),onInteract:i=>openFlower(profile.round[i],false),onDiscover:i=>{gardenNotice('');soundscape.cue('discover');profile.exploration=restoreExploration(profile.exploration);if(!profile.exploration.found.includes(i))profile.exploration.found.push(i);save();refreshChecklist();},onSave:value=>{profile.exploration=value;try{localStorage.setItem(profileKey,JSON.stringify(profile));}catch{}window.planetTenCloud.capturePosition=save;if(!window._lastMoveSave||Date.now()-window._lastMoveSave>60000){window._lastMoveSave=Date.now();save();}},onWildlife:()=>refreshChecklist(),onNotice:gardenNotice,onFailure:()=>{window.beeMetrics?.graphicsError();flatView('3D graphics paused. Your study continues in the illustrated view.');$('world-3d').checked=false;world?.dispose();world=null;}});
  moduleTransition.status('Preparing the arch, flowers, and garden textures…');await moduleTransition.prepare(()=>world.ready);window.beeMetrics?.ready();
  if($('world-3d').checked){document.body.classList.add('webgl');world.setEnabled(true);world.show(groveIndex,profile.round.length,!!current);if(current)void startPortrait();$('world-status').textContent='Fly with WASD. Look with the arrows or mouse. Nearby flower families load as you travel.';}else world.setEnabled(false);await moduleTransition.reveal(()=>world.activate());revealFirstGift();
  }catch{world?.dispose();world=null;moduleTransition.fail('The 3D garden could not finish loading. Retry, or use the illustrated garden.',()=>{flatView('Illustrated garden selected. Your progress is unchanged.');$('world-3d').checked=false;});}finally{worldLoading=false;}}
 $('world-3d').onchange=()=>{if(current)void startPortrait();if($('world-3d').checked)void startWorld();else flatView('Illustrated view selected. Your progress is unchanged.');};
-function refreshChecklist(){if(!profile)return;const ex=restoreExploration(profile.exploration);$('flower-checklist').replaceChildren();profile.round.forEach((w,i)=>{const row=document.createElement('div');row.className='field-row';const img=document.createElement('div');img.innerHTML=flowerArt(speciesAt(i));colourIllustration(img,colourAt(i));const text=document.createElement('div'),name=document.createElement('strong'),status=document.createElement('p');name.textContent=flowerName(i);const summary=studySummary(words.find(q=>q.word===w),profile.studies[w],!!profile.collection[w],ex.found.includes(i));row.dataset.stage=summary.stage;status.textContent=summary.label;text.append(name,status);if(ex.found.includes(i)&&world){const face=document.createElement('button');face.textContent='Face this flower';face.onclick=()=>{$('checklist').addEventListener('close',()=>world?.faceFlower(i),{once:true});$('checklist').close();};text.append(face);}row.append(img,text);$('flower-checklist').append(row);});const visitors=['Professor Fuzzlet','Sir Wobbleworth','Doctor Roly Poly','Madame Frill'];$('wildlife-list').textContent=ex.wildlife.length?ex.wildlife.map(i=>visitors[i]).join(' · '):'Watch for living Locks along the paths.';$('discovery-reward').textContent=ex.found.filter(i=>i<profile.round.length).length===profile.round.length?'✧ Garden Explorer — every flower discovered!':ex.found.length+' flowers discovered. Each new meeting adds to your field guide.';}
+function refreshChecklist(){if(!profile)return;const ex=restoreExploration(profile.exploration);$('flower-checklist').replaceChildren();profile.round.forEach((w,i)=>{const row=document.createElement('div');row.className='field-row';const img=document.createElement('div');img.innerHTML=flowerArt(speciesAt(i));colourIllustration(img,colourAt(i));const text=document.createElement('div'),name=document.createElement('strong'),status=document.createElement('p');name.textContent=flowerName(i);const summary=studySummary(words.find(q=>q.word===w),profile.studies[w],!!profile.collection[w],ex.found.includes(i));row.dataset.stage=summary.stage;status.textContent=summary.label;text.append(name,status);if(ex.found.includes(i)&&world){const face=document.createElement('button');face.textContent=profile.collection[w]?'Face this flower':'Guide me here';face.onclick=()=>{$('checklist').addEventListener('close',()=>{world?.faceFlower(i);if(!profile.collection[w])showTrail(i);},{once:true});$('checklist').close();};text.append(face);}row.append(img,text);$('flower-checklist').append(row);});const visitors=['Professor Fuzzlet','Sir Wobbleworth','Doctor Roly Poly','Madame Frill'];$('wildlife-list').textContent=ex.wildlife.length?ex.wildlife.map(i=>visitors[i]).join(' · '):'Watch for living Locks along the paths.';$('discovery-reward').textContent=ex.found.filter(i=>i<profile.round.length).length===profile.round.length?'✧ Garden Explorer — every flower discovered!':ex.found.length+' flowers discovered. Each new meeting adds to your field guide.';}
 $('checklist-open').onclick=()=>{refreshChecklist();openDialog('checklist');};
  function afterPanel(id,action){
   const panel=$(id);panel.addEventListener('close',action,{once:true});panel.close();
@@ -301,10 +357,10 @@ $('replay-arrival').onclick=()=>{$('menu').close();world?.replayArrival();};
 $('keeper-hear').onclick=()=>speak('hear');$('keeper-practice').onclick=()=>showWord();
 let checkingClover=false,travellingWithClover=false;
 async function visitClover(){
- if(!profile||checkingClover||travellingWithClover)return;tip.hidden=true;
+ if(!profile||checkingClover||travellingWithClover)return;
  const complete=profile.round.length===10&&profile.round.every(w=>profile.collection[w]);
  if(!complete){
-  if(world&&$('world-3d').checked){world.hint();return;}
+  if(world&&$('world-3d').checked){showTrail(world.hint());return;}
   const i=nextSeedIndex(profile.round,profile.collection,profile.exploration?.position||spawn,habitats);
   if(i>=0){groveIndex=i;arrangeGrove();$('garden-note').textContent='Elder Clover: '+flowerName(i)+' is waiting for you. Learn the word and bring its memory seed back to me.';$('plant-path').querySelector('.nearest')?.focus();}
   return;
