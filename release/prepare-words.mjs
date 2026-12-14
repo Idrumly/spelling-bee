@@ -29,11 +29,17 @@ export function backendWords(words,levels,incoming){
 }
 export async function prepareWords({packet,existing,download,encode=encodeWord}){
  if(packet.format!=='planet-ten-word-publication'||packet.version!==1||!Array.isArray(packet.words))throw Error('Unsupported publishing package.');
- const words=structuredClone(existing.words),known=new Set(words.map(w=>w.word.toLowerCase())),media=new Map(),urls=new Map(),added=[],retained=[];
+ const words=structuredClone(existing.words),known=new Map(words.map(w=>[w.word.toLowerCase(),w])),media=new Map(),urls=new Map(),added=[],retained=[],repaired=[];
  for(const w of packet.words){
-  if(known.has(w.word.toLowerCase())){retained.push(w.word);continue;}
+  const prior=known.get(w.word.toLowerCase());
+  const needed=fields.filter(k=>!prior?.audio?.[k]?.url);
+  if(prior){
+   if(!needed.length||!w.audio){retained.push(w.word);continue;}
+   const voices=new Set(fields.map(k=>prior.audio?.[k]?.voice).filter(Boolean));
+   if(needed.some(k=>!prior[k]||prior[k]!==w[k]||(voices.size&&!voices.has(w.audio[k]?.voice))))throw Error('Review changed text or voice before repairing '+w.word);
+  }
   const audio={};
-  for(const kind of fields){const clip=w.audio?.[kind];if(!clip?.url)throw Error('Missing '+kind+' for '+w.word);
+  for(const kind of needed){const clip=w.audio?.[kind];if(!clip?.url)throw Error('Missing '+kind+' for '+w.word);
    if(!/^\/api\/(elevenlabs|speechify)\?id=[a-zA-Z0-9_-]+$/.test(clip.url))throw Error('Unexpected audio source.');
    let local=urls.get(clip.url);if(!local){const {bytes,type}=await download(clip.url);if(!bytes?.length||!/^audio\//.test(type)||clip.bytes&&bytes.length!==clip.bytes)throw Error('Invalid or incomplete audio for '+w.word+' '+kind);
     // Keep source-based IDs stable for Google WordBank rows and saved games.
@@ -42,9 +48,10 @@ export async function prepareWords({packet,existing,download,encode=encodeWord})
     urls.set(clip.url,local);}
    audio[kind]={url:base+local,voice:clip.voice};
   }
-  words.push({word:w.word.toLowerCase(),displayWord:spelling(w.word),...Object.fromEntries(fields.map(k=>[k,w[k]])),needsFreeContext:!!w.needsFreeContext,profile:w.profile,levelApproved:!!w.levelApproved,audio});known.add(w.word.toLowerCase());added.push(w.word);
+  if(prior){prior.audio={...prior.audio,...audio};repaired.push({word:w.word,fields:needed});continue;}
+  words.push({word:w.word.toLowerCase(),displayWord:spelling(w.word),...Object.fromEntries(fields.map(k=>[k,w[k]])),needsFreeContext:!!w.needsFreeContext,profile:w.profile,levelApproved:!!w.levelApproved,audio});known.set(w.word.toLowerCase(),words.at(-1));added.push(w.word);
  }
- return {content:{...existing,words},media,report:{added,retained,mediaFiles:media.size,note:'Existing published words and recordings retained unchanged. Edits to published words require a separate reviewed update.'}};
+ return {content:{...existing,words},media,report:{added,retained,repaired,mediaFiles:media.size,note:'Existing text and recordings retained. Only missing audio slots are filled.'}};
 }
 async function main(){
  const [packageFile,existingFile,output,privateInputs]=process.argv.slice(2);if(!output)throw Error('Usage: node release/prepare-words.mjs package.json docs/student-content.json PRIVATE_OUTPUT [live-inputs.json]');

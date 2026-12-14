@@ -16,7 +16,7 @@ Public word filenames use the SHA-256 of the original recording so existing Goog
 
 ## Publish new words with audio
 
-In the signed-in teacher workspace, choose **Words → Publish words → Download new words with audio**. This compares the approved catalog with GitHub Pages and downloads the difference. Keep the bundle private. It includes original recordings and excludes assignments. Run the command below without LIVE_INPUTS_JSON. Bundled recordings require no token. Compare the output with the live WordBank and append only the new rows after verifying Pages. Skip the assignment steps for this workflow.
+In the signed-in teacher workspace, choose **Words → Publish words → Download new words with audio**. This compares the approved catalog with GitHub Pages and downloads the difference. Keep the bundle private. It includes original recordings and excludes assignments. Run the command below without LIVE_INPUTS_JSON. Bundled recordings require no token. Compare the output with the live WordBank and append only the new rows after verifying Pages. For report.repaired entries, merge only the listed recording fields into the existing WordBank JSON after checking the live text and voice. Skip the assignment steps for this workflow.
 
 ## Prepare a release
 
@@ -37,7 +37,7 @@ The tool validates audio response type and byte size, deduplicates recordings by
 - `private-assignments.json` with next-garden previews, expected save revisions and proposed settings.
 - `report.json` with added and retained words and unmapped bees.
 
-This first release path is append-only: already published words, audio, scenes and movies stay unchanged. Edits to existing published words are retained on the creation site, not applied by this tool. This protects in-progress gardens until versioned word updates are available.
+The publisher appends new words and fills missing audio slots on existing words when text and voice match. Published text, existing recordings, scenes and movies stay unchanged. Edits to existing published words are retained on the creation site, not applied by this tool. This protects in-progress gardens until versioned word updates are available.
 
 ## Apply in order
 
