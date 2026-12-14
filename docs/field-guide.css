@@ -1,0 +1,109 @@
+/* Shared Moonbloom controls */
+:root{--night:#0d2629;--pine:#163a39;--honey:#ffe09a;--line-gold:#c39c59;--vellum:#fff3cf}
+#menu,#flower-log{box-sizing:border-box}
+#menu{width:min(500px,94vw);max-height:90dvh;padding:22px;background:linear-gradient(150deg,#204843,#0b1c25 78%);color:#fff5dc;border:1px solid var(--line-gold);border-radius:18px;box-shadow:inset 0 0 0 5px #091a2244,0 22px 80px #000a;font:16px/1.45 system-ui}
+#menu::backdrop{background:#08141fc2}
+#menu .pause-head,#save-panel>div{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#menu small,.quest-kicker{font:bold 11px system-ui;letter-spacing:.16em;text-transform:uppercase;color:var(--honey)}
+#menu h2{font:30px Georgia;margin:0;color:var(--vellum)}
+#menu h3{font:600 18px Georgia;color:var(--honey);margin:0}
+#menu p{font:14px/1.45 system-ui;color:#deece4;margin:8px 0}
+#menu button,#menu select,#menu-open,#flower-log-open,#bank-open,#elder-hint{background:linear-gradient(#284c49,#10282c);border:1px solid #bca26b;box-shadow:0 3px 6px #080c1755;color:var(--vellum);padding:9px 15px;border-radius:12px;font:600 15px system-ui;min-height:44px;cursor:pointer}
+#menu button{margin:3px 0}
+#menu #close,#menu #save-finish,#elder-hint{background:linear-gradient(#ffe7a0,#e5ad56);color:#352407;white-space:nowrap}
+#menu details{border-top:1px solid #ffe3a437;margin:0;padding:2px 0}
+#menu details details{margin-top:12px}
+#menu summary{cursor:pointer;font:600 17px system-ui;padding:14px 4px;color:#fff2d4}
+#menu details[open]>summary{color:var(--honey)}
+#menu fieldset{border:0;padding:0;margin:0;min-width:0}
+#menu legend{display:none}
+#menu label{display:flex;align-items:center;gap:10px;margin:12px 0}
+#menu input{accent-color:#ffca74}
+#menu input[type=checkbox]{width:21px;height:21px}
+#menu input[type=range]{width:100%}
+#menu select{width:100%}
+#menu #save-panel{padding:15px 17px;border-radius:12px;margin:18px 0;background:#06191f78;border:1px solid #acd2aa45}
+#menu #save-panel>div{flex-wrap:wrap}
+#menu #reset{color:#ffc4a9}
+#menu-open,#flower-log-open{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+#menu-open:focus-visible,#menu :focus-visible,.hud button:focus-visible,#flower-log :focus-visible{outline:3px solid #ffcb52;outline-offset:3px}
+#menu button:hover,.hud button:hover{filter:brightness(1.17)}
+#game .hud{align-items:flex-start;gap:6px}
+#game .hud-right{display:flex;max-width:none;align-items:center;gap:9px}
+#game #flower-log-open{order:-1;min-height:48px;padding:6px 15px;background:linear-gradient(135deg,#81472c,#492621);border:2px solid #ecbc64;box-shadow:inset 0 0 0 2px #522c19,0 4px 12px #0005}
+#game #seed-pouch{top:82px;right:28px}
+#game #checklist-open,#journal[aria-label="Current mission"]{margin:0;display:block;text-align:left;width:min(342px,46vw);padding:12px 17px;color:var(--vellum);border:1px solid #ddba6e;border-left:4px solid #efbe61;border-radius:4px 18px 18px 4px;background:linear-gradient(115deg,#102d30f7,#0b1c29da);box-shadow:0 7px 20px #0004;line-height:1.25}
+#journal[aria-label="Current mission"] small{color:var(--honey);font:bold 11px system-ui;text-transform:uppercase;letter-spacing:.14em}
+#quest-title,#journal #objective{display:block;font:600 20px/1.2 Georgia;color:#fff6df;margin:4px 0 6px}
+#game #found-count,#game #companions{display:inline-block;margin:0;background:none;padding:0;font:13px system-ui;color:#d6ece3}
+#game #companions{margin-left:10px;color:var(--honey)}
+#seed-track{display:flex;gap:5px;margin-top:8px}
+#seed-track i{width:14px;height:15px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#ffffff38}
+#seed-track .filled{background:linear-gradient(120deg,#fff5b2,#ffab37)}
+#game #explore-notice{top:166px;pointer-events:none}
+#game #clover-tip{top:auto;bottom:112px;right:16px}
+#game #explore-interact,#use,#first-seed-touch:not([hidden]):focus-visible{font:600 17px system-ui;min-height:48px;border:2px solid var(--honey);box-shadow:0 4px 18px #0006}
+#game #continue-garden,#game #collect-seed{background:linear-gradient(#ffe8ab,#e7ac59);color:#342409;font-weight:bold;min-height:46px}
+@media(pointer:fine){#game #flight-pad{display:none}}
+#game #trail-name{bottom:18px}
+body.studying #checklist-open,body.studying #flower-log-open{display:none!important}
+body.studying #game .hud{justify-content:flex-end}
+#game footer[hidden]{display:none}
+/* Two leaves, each holding four specimens. */
+#flower-log{width:min(1120px,96vw);inline-size:min(1120px,96vw);max-inline-size:1120px;padding:14px 26px;overflow-x:hidden}
+#flower-log[open].closing{animation:stowBook .66s cubic-bezier(.6,0,.32,1) both}
+@keyframes stowBook{0%{transform:scale(1)}32%{transform:perspective(1200px) rotateY(32deg) scale(.77)}92%{opacity:1}100%{transform:translate(var(--dock-x),var(--dock-y)) scale(.055) rotate(9deg);opacity:0}}
+#flower-log .flower-log-close{margin:0 0 0 8px}
+#flower-log h1{font-size:clamp(21px,3.5vh,34px)}
+#flower-log .flower-log-tools{padding:4px 0;margin:5px 0}
+#flower-log #turn-pages{margin:5px 0}
+#flower-log #flower-log-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,auto);gap:6px 20px}
+#flower-log-grid>:is(:nth-child(3),:nth-child(4)){grid-row:2}
+#flower-log-grid>:nth-child(3){grid-column:1}
+#flower-log-grid>:nth-child(4){grid-column:2}
+#flower-log #flower-log-grid .flower-entry{padding:3px;position:relative;background:radial-gradient(ellipse closest-side at 50% 37%,#fffcde,#f8e5ac47 80%,transparent)}
+#flower-log #flower-log-grid img{height:clamp(83px,16dvh,168px);margin:auto;max-width:100%}
+#flower-log #flower-log-grid h2{font:bold 17px Georgia;line-height:1.08;margin:2px 0;padding-bottom:3px}
+#flower-log #flower-log-grid p{font:13px/1.2 Georgia;margin:4px 0}
+#flower-log #flower-log-grid .earned>p:not(.flower-words){display:none}
+#flower-log #flower-log-grid .flower-colour-swatches{gap:4px;margin-top:4px}
+#flower-log #flower-log-grid .flower-colour-swatches button{min-width:26px;min-height:26px;min-block-size:26px;height:26px;padding:0 6px;border-radius:20px;border:1px solid #826744;background:var(--swatch);font:bold 12px system-ui;color:#152c2d}
+#flower-log #flower-log-grid .flower-colour-swatches button:disabled{opacity:.6;background:#e8dcb9}
+#flower-log #flower-log-grid .flower-colour-swatches button:enabled{background:linear-gradient(90deg,var(--swatch) 10px,#fff1cf 10px);padding-left:14px}
+#flower-log #flower-log-grid .flower-colour-swatches button[aria-pressed=true]{outline:2px solid #876027;outline-offset:0}
+#flower-log.first-gift #flower-log-grid article:first-child img{animation:firstBloom 2.4s ease-out both}
+#flower-log.first-gift #flower-log-grid article:first-child{background:radial-gradient(ellipse closest-side,#fff9cd,#ffca5e99,transparent)}
+@keyframes firstBloom{0%,30%{opacity:.42;filter:brightness(0)}51%{filter:brightness(3) drop-shadow(0 0 16px gold);transform:scale(1.18)}75%,100%{opacity:1;transform:scale(1);filter:brightness(1.06) drop-shadow(0 0 7px #ffbf28)}}
+@media(max-width:760px){
+ #flower-log{padding:12px}
+ #flower-log #flower-log-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #flower-log #flower-log-grid .flower-colour-swatches{gap:3px}
+ #game #checklist-open{padding:8px 9px;width:51vw}
+ #game #quest-title{font-size:16px}
+ #game #found-count,#game #companions{font-size:11px;margin:0;display:block}
+ #game .hud-right{max-width:43vw;flex-wrap:wrap;gap:6px;justify-content:end}
+ #game #menu-open,#game #bank-open,#game #flower-log-open{font-size:13px;padding:5px 9px;min-height:40px}
+ #game #seed-pouch{right:10px;top:113px}
+ #game #seed-pouch svg{width:29px;height:34px}
+ #game #explore-notice{top:173px}
+ #game #flower-log-open svg{width:22px;height:24px}
+ #journal #objective{font-size:16px}
+ #menu{padding:14px}
+}
+@media(prefers-reduced-motion:reduce){#flower-log[open].closing,#flower-log.first-gift #flower-log-grid article:first-child img{animation:none}}
+
+#game #explore-notice:empty{display:none}
+@media(min-width:761px) and (max-height:740px){
+ #flower-log{max-block-size:96dvh;padding-block:10px}
+ #flower-log #flower-log-grid img{height:clamp(76px,14dvh,100px)}
+ #flower-log #flower-log-grid .flower-entry .flower-words{padding:0;border:0;margin:2px 0}
+ #flower-log .flower-log-tools{padding:0}
+ #flower-log #turn-pages{margin-block:2px}
+}
+@media(max-width:760px){
+ #flower-log h1{font-size:20px}
+ #flower-log .flower-log-tools progress{width:112px}
+ #flower-log .flower-log-tools{font-size:12px;gap:3px}
+ #flower-log #flower-log-grid .flower-colour-swatches button:disabled{min-width:18px;padding:0}
+ #flower-log #flower-log-grid img{height:clamp(82px,14dvh,115px)}
+}

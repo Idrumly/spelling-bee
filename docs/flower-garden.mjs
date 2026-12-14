@@ -32,11 +32,11 @@ const unlockSound=e=>{if(e.isTrusted)soundscape.unlock();};document.addEventList
 document.addEventListener('visibilitychange',()=>soundscape.setHidden(document.hidden));window.addEventListener('pagehide',()=>{soundscape.dispose();document.removeEventListener('pointerdown',unlockSound);document.removeEventListener('keydown',unlockSound);});
 let words=[],profile,current=null,mode='study',answer='',active='',epoch=0,peekTimer=null,hideDeadline=0,memory=false,profileKey='',scope='sample',storageOK=true,wordSources={};
 let central=null;let world=null,worldLoading=false;
-let journalEntries=[],journalRequest=0,page=0;
+let journalEntries=[],journalRequest=0,page=0,firstGift=false;
 const narrowBook=matchMedia('(max-width:760px)');
 const book=$('flower-log'),grid=$('flower-log-grid');
 function turn(delta){
- page+=delta;paintFlowerLog();book.scrollTop=0;
+ book.classList.remove('first-gift');page+=delta;paintFlowerLog();book.scrollTop=0;
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
   grid.animate([{transform:'perspective(1100px) rotateY('+(-delta*16)+'deg)',opacity:.35},{transform:'none',opacity:1}],{duration:330,easing:'ease-out'});
 }
@@ -46,6 +46,9 @@ narrowBook.addEventListener('change',()=>{if(book.open){page=0;paintFlowerLog()}
 function closeBook(e){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  e.preventDefault();if(book.classList.contains('closing'))return;
+ const target=$('flower-log-open').getBoundingClientRect(),rect=book.getBoundingClientRect();
+ book.style.setProperty('--dock-x',target.left+target.width/2-rect.left-rect.width/2+'px');
+ book.style.setProperty('--dock-y',target.top+target.height/2-rect.top-rect.height/2+'px');
  book.classList.add('closing');
  const finish=()=>{book.classList.remove('closing');if(book.open)book.close()};
  Promise.allSettled(book.getAnimations().map(a=>a.finished)).then(finish);
@@ -55,10 +58,10 @@ book.addEventListener('cancel',closeBook);
 function paintFlowerLog(){
  const filter=$('flower-log-filter').value;
  const entries=journalEntries.filter(e=>filter==='all'||(filter==='collected')===!!e.words.length);
- const size=narrowBook.matches?2:4,pages=Math.max(1,Math.ceil(entries.length/size));
+ const size=narrowBook.matches?4:8,pages=Math.max(1,Math.ceil(entries.length/size));
  page=Math.max(0,Math.min(page,pages-1));
  $('prev-page').disabled=page===0;$('next-page').disabled=page===pages-1;
- $('page-number').textContent='Page '+(page+1)+' of '+pages;
+ $('page-number').textContent=narrowBook.matches?'Page '+(page+1)+' of '+pages:'Pages '+(page*2+1)+'–'+(page*2+2)+' of '+(pages*2);
  renderFlowerJournal(grid,entries.slice(page*size,page*size+size),{filter,current:profile?.round||[]});
  const count=journalEntries.filter(e=>e.words.length).length;
  $('flower-log-count').textContent=count+' / '+journalEntries.length+' flowers collected';
@@ -68,6 +71,10 @@ async function openFlowerLog(){
  page=0;book.scrollTop=0;if(!book.open)openDialog('flower-log');const ticket=++journalRequest;
  $('flower-log-status').textContent='Opening your saved journal…';$('flower-log-retry').hidden=true;
  journalEntries=profile.roundNumber===1?flowerCollection([profile.round],Object.keys(profile.collection)):[];paintFlowerLog();
+ if(profile.roundNumber===1){
+  $('flower-log-status').textContent=book.classList.contains('first-gift')?'Your first discovery! Lumen Frond gave you the word “hive”.':'Collect a seed to reveal its flower.';
+  return;
+ }
  try{
   if(central){
    await central.whenSaved();
@@ -80,8 +87,18 @@ async function openFlowerLog(){
 }
 $('flower-log-open').onclick=()=>void openFlowerLog();
 $('flower-log-retry').onclick=()=>void openFlowerLog();
-$('flower-log-filter').onchange=()=>{page=0;paintFlowerLog()};
-$('flower-log').addEventListener('close',()=>{journalRequest++;});
+$('flower-log-filter').onchange=()=>{book.classList.remove('first-gift');page=0;paintFlowerLog()};
+book.addEventListener('close',()=>{
+ journalRequest++;book.classList.remove('first-gift');
+ const dock=$('flower-log-open');dock.focus({preventScroll:true});
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+  dock.animate([{boxShadow:'0 0 0 0 #ffdd80'},{boxShadow:'0 0 28px 8px #ffcf68',transform:'scale(1.1)'},{boxShadow:'0 0 0 0 transparent'}],{duration:1100});
+});
+function revealFirstGift(){
+ if(!firstGift)return;
+ firstGift=false;book.classList.add('first-gift');$('flower-log-filter').value='all';
+ void openFlowerLog();
+}
 let portrait=null,portraitTicket=0,keeperView=null;
 function closePortrait(){keeperView?.dispose();keeperView=null;portraitTicket++;portrait?.dispose();portrait=null;}
 function flowerReaction(kind){if(memory)return;soundscape.cue(kind);if(world?.inWorldStudy)world.react(kind);else portrait?.react(kind);}
@@ -123,7 +140,11 @@ function gardenGoal(){
  const mark=[profile.roundNumber,found.size,owned].join('-');
  if(mark===progressMark)return {found:found.size,total,owned};
  progressMark=mark;offered=false;searchSeconds=0;tip.hidden=true;
- $('found-count').textContent='You found '+found.size+' of '+total+' flowers';
+ $('found-count').textContent=found.size+' of '+total+' flowers found';
+ $('quest-title').textContent=owned===total?'Visit Clover by the shed for your test':found.size===total?'Earn the remaining seeds':found.size>owned?'Study a flower for its seed':'Find the next flower';
+ $('seed-track').replaceChildren(...profile.round.map((w,i)=>{
+  const gem=document.createElement('i');gem.className=i<owned?'filled':'';return gem;
+ }));
  $('elder-hint').textContent=owned===total?'Visit Clover by the shed for your test':'Ask Elder Clover';
  return {found:found.size,total,owned};
 }
@@ -133,7 +154,7 @@ setInterval(()=>{
  if(owned===total||++searchSeconds<90)return;
  offered=true;
  tip.querySelector('p').textContent=(found<total?'Still looking for a flower?':'Still missing a seed?')+' Find Elder Clover outside his shed by the entrance arch. Click him or press E for a hint.';
- if(document.pointerLockElement=== $('grove-world'))document.exitPointerLock();
+ $('quest-title').textContent='Find Clover by his shed for a hint';
  tip.hidden=false;
 },1000);
 $('face-clover').onclick=()=>{tip.hidden=true;world?.faceClover()};
@@ -233,7 +254,7 @@ document.addEventListener('keydown',e=>{
 },true);
 $('symbol-guide').innerHTML=Object.entries({...labels,hear:'Hear the word',test:'Practice word'}).map(([kind,label])=>'<div>'+icon(kind)+'<span>'+label+'</span></div>').join('');
 $('hero').innerHTML=beeAvatar(defaultLook,'garden-hero');$('walking-bee').innerHTML=beeAvatar(defaultLook,'garden-walk');$('hear').innerHTML=icon('hear');$('test-petal').innerHTML=icon('test');$('hear').onclick=()=>speak('hear');$('collect-seed').onclick=collectSeed;$('seed-touch').onclick=collectSeed;$('review-word').onclick=reviewWord;$('test-petal').onclick=beginTest;$('hide-word').onclick=hideWord;$('submit-answer').onclick=submit;$('delete-letter').onclick=()=>{answer=answer.slice(0,-1);updateAnswer();};$('clear-answer').onclick=()=>{answer='';updateAnswer();};$('deck-close').onclick=()=>{stop();deck(false);mode='study';showCaption('');tell('BuzzDeck folded. Use the eye or Practice word petal when you’re ready.');updatePetals();};$('garden-back').onclick=leaveGarden;$('continue-garden').onclick=leaveGarden;$('stop-audio').onclick=()=>{stop();tell('Stopped. Listen to a whole clue to earn its half-Hex.');updatePetals();};
-function openDialog(id){soundscape.setPaused(true);world?.setPaused(true);stop();if(current){if(mode!=='collecting')mode=memory?'memory':'study';deck(false);showCaption('');updatePetals();}$(id).showModal();}
+function openDialog(id){if(document.pointerLockElement)document.exitPointerLock();soundscape.setPaused(true);world?.setPaused(true);stop();if(current){if(mode!=='collecting')mode=memory?'memory':'study';deck(false);showCaption('');updatePetals();}$(id).showModal();}
 $('menu-open').onclick=()=>openDialog('menu');$('bank-open').onclick=()=>{$('bank-total').textContent=hex(profile.balance)+' HoneyHexes';openDialog('bank');};$('journal-open').onclick=()=>{$('journal-words').replaceChildren();for(const w of Object.keys(profile.collection)){const b=document.createElement('button');b.textContent=spelling(w);b.onclick=()=>{$('journal').close();openFlower(w,true);};$('journal-words').append(b);}if(!Object.keys(profile.collection).length)$('journal-words').textContent='Your first memory seed is waiting in the garden.';openDialog('journal');};$('petal-labels').onchange=()=>{document.body.classList.toggle('labels',$('petal-labels').checked);document.body.classList.toggle('petal-labels',$('petal-labels').checked);};$('captions').onchange=()=>{if(!$('captions').checked&&mode!=='peek')showCaption('');};$('round-next').onclick=()=>{if(!profile.round.every(w=>profile.collection[w]))return;profile=nextGarden(profile,words.map(w=>w.word),Number($('garden-size').value));profile.exploration=restoreExploration({});world?.dispose();world=null;save();renderGarden();void startWorld();};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();if(current){if(mode!=='collecting')mode=memory?'memory':'study';deck(false);showCaption('');tell('Welcome back. Your prize is safe. Tap a petal to continue.');updatePetals();}}});window.addEventListener('pagehide',()=>stop());
 async function boot(){try{if(teacher){const r=await fetch('/api/garden?bee='+encodeURIComponent(beeId),{cache:'no-store'});if(!r.ok)throw Error(r.status===401?'Sign in to your teacher workspace, then reopen this garden.':'Your word bank could not load. Reload to try again.');const data=await r.json();words=data.words;scope=data.scope;wordSources=data.sources||{};$('source-note').textContent='Private teacher preview · '+words.length+' approved recorded words from your bank. No audio is generated here.';}else{words=recordedQuestions;$('source-note').textContent='Public sample garden · '+words.length+' recorded words. Your private teacher bank is not published here.';}
@@ -246,7 +267,7 @@ async function boot(){try{if(teacher){const r=await fetch('/api/garden?bee='+enc
   try{if(!localStorage.getItem(profileKey+'.pre-central'))localStorage.setItem(profileKey+'.pre-central',JSON.stringify({garden:raw,tutorial}));}catch{}
   central=await openProgress({bee:beeId,scope,legacy:{garden:raw,tutorial},onSaved:s=>{profile.balance=s.garden.balance;updateHud();}});
   raw=central.initial.garden;tutorial=central.initial.tutorial;currentColours=central.initial.flowerColours||[];
-  const progress=document.createElement('p');progress.textContent=(central.initial.milestones?.completedWords||0)+' words mastered in perfect Spelling Bees';$('menu').append(progress);
+  const progress=document.createElement('p');progress.textContent=(central.initial.milestones?.completedWords||0)+' words mastered in perfect Spelling Bees';$('save-panel').append(progress);
  }
  const allowed=new Set(words.map(w=>w.word));
  if(raw?.round?.some(w=>!allowed.has(w)))throw Error('A word in your saved garden is no longer available. Restore its approval and recording in the teacher workspace.');
@@ -255,21 +276,27 @@ async function boot(){try{if(teacher){const r=await fetch('/api/garden?bee='+enc
  if(central)profile.collection={...raw.collection};
  if(raw?.version!==2)profile.round=tutorialGarden(words.map(w=>w.word),wordSources);
  profile=inheritTutorialSeed(profile,tutorial);
- const url=new URL(location.href);profile=tutorialHandoff(profile,tutorial,url.searchParams.get('from')==='tutorial');url.searchParams.delete('from');history.replaceState(null,'',url);
+ const url=new URL(location.href);firstGift=url.searchParams.get('from')==='tutorial'&&profile.roundNumber===1&&!!profile.collection.hive&&Object.keys(profile.collection).length===1;profile=tutorialHandoff(profile,tutorial,url.searchParams.get('from')==='tutorial');url.searchParams.delete('from');history.replaceState(null,'',url);
  $('garden-note').textContent='Explore beyond the standing stones and meet the garden’s living teachers.';
  $('save-note').textContent=teacher?'Progress and HoneyHexes are saved centrally for this bee.':'Sample garden · progress stays on this device.';
  renderGarden();save();void startWorld();
  }catch(e){moduleTransition.fail(e.message);$('garden-note').textContent=e.message;$('bank-open').disabled=true;$('journal-open').disabled=true;const b=document.createElement('button');b.textContent='Retry loading';b.onclick=()=>location.reload();$('plant-path').append(b);}}
 function resetWorldButtons(){for(const b of $('plant-path').children)for(const key of ['left','top','width','height','visibility'])b.style.removeProperty(key);}
-function flatView(message){document.body.classList.remove('webgl','world-study');$('grove-world').hidden=true;world?.setEnabled(false);resetWorldButtons();$('world-status').textContent=message;}
+function flatView(message){document.body.classList.remove('webgl','world-study');$('grove-world').hidden=true;world?.setEnabled(false);resetWorldButtons();$('world-status').textContent=message;revealFirstGift();}
 async function startWorld(){if(worldLoading||!$('world-3d').checked||!profile)return;if(world){document.body.classList.add('webgl');world.setEnabled(true);world.show(groveIndex,profile.round.length,!!current);if(current)void startPortrait();return;}
- worldLoading=true;try{const {createGroveWorld}=await import('./exploration-world.mjs?v=exploration-cleanup-1');world=await createGroveWorld({canvas:$('grove-world'),species:speciesForRound(profile.round),colours:profile.round.map((w,i)=>colourAt(i)),scannerReady:()=>true,track:$('plant-path'),exploration:profile.exploration,getCollected:()=>profile.round.flatMap((w,i)=>profile.collection[w]?[i]:[]),onElder:()=>void visitClover(),onInteract:i=>openFlower(profile.round[i],false),onDiscover:i=>{soundscape.cue('discover');profile.exploration=restoreExploration(profile.exploration);if(!profile.exploration.found.includes(i))profile.exploration.found.push(i);save();refreshChecklist();},onSave:value=>{profile.exploration=value;try{localStorage.setItem(profileKey,JSON.stringify(profile));}catch{}window.planetTenCloud.capturePosition=save;if(!window._lastMoveSave||Date.now()-window._lastMoveSave>60000){window._lastMoveSave=Date.now();save();}},onWildlife:()=>refreshChecklist(),onNotice:message=>{$('explore-notice').textContent=message;},onFailure:()=>{window.beeMetrics?.graphicsError();flatView('3D graphics paused. Your study continues in the illustrated view.');$('world-3d').checked=false;world?.dispose();world=null;}});
+ worldLoading=true;try{const {createGroveWorld}=await import('./exploration-world.mjs?v=exploration-review-2');world=await createGroveWorld({canvas:$('grove-world'),species:speciesForRound(profile.round),colours:profile.round.map((w,i)=>colourAt(i)),scannerReady:()=>true,track:$('plant-path'),exploration:profile.exploration,getCollected:()=>profile.round.flatMap((w,i)=>profile.collection[w]?[i]:[]),onElder:()=>void visitClover(),onInteract:i=>openFlower(profile.round[i],false),onDiscover:i=>{soundscape.cue('discover');profile.exploration=restoreExploration(profile.exploration);if(!profile.exploration.found.includes(i))profile.exploration.found.push(i);save();refreshChecklist();},onSave:value=>{profile.exploration=value;try{localStorage.setItem(profileKey,JSON.stringify(profile));}catch{}window.planetTenCloud.capturePosition=save;if(!window._lastMoveSave||Date.now()-window._lastMoveSave>60000){window._lastMoveSave=Date.now();save();}},onWildlife:()=>refreshChecklist(),onNotice:message=>{$('explore-notice').textContent=message;},onFailure:()=>{window.beeMetrics?.graphicsError();flatView('3D graphics paused. Your study continues in the illustrated view.');$('world-3d').checked=false;world?.dispose();world=null;}});
  moduleTransition.status('Preparing the arch, flowers, and garden textures…');await moduleTransition.prepare(()=>world.ready);window.beeMetrics?.ready();
- if($('world-3d').checked){document.body.classList.add('webgl');world.setEnabled(true);world.show(groveIndex,profile.round.length,!!current);if(current)void startPortrait();$('world-status').textContent='Explore freely with WASD and drag to look. Nearby flower families load as you travel.';}else world.setEnabled(false);await moduleTransition.reveal(()=>world.activate());
+ if($('world-3d').checked){document.body.classList.add('webgl');world.setEnabled(true);world.show(groveIndex,profile.round.length,!!current);if(current)void startPortrait();$('world-status').textContent='Explore freely with WASD and drag to look. Nearby flower families load as you travel.';}else world.setEnabled(false);await moduleTransition.reveal(()=>world.activate());revealFirstGift();
  }catch{world?.dispose();world=null;moduleTransition.fail('The 3D garden could not finish loading. Retry, or use the illustrated garden.',()=>{flatView('Illustrated garden selected. Your progress is unchanged.');$('world-3d').checked=false;});}finally{worldLoading=false;}}
 $('world-3d').onchange=()=>{if(current)void startPortrait();if($('world-3d').checked)void startWorld();else flatView('Illustrated view selected. Your progress is unchanged.');};
 function refreshChecklist(){if(!profile)return;const ex=restoreExploration(profile.exploration);$('flower-checklist').replaceChildren();profile.round.forEach((w,i)=>{const row=document.createElement('div');row.className='field-row';const img=document.createElement('div');img.innerHTML=flowerArt(speciesAt(i));colourIllustration(img,colourAt(i));const text=document.createElement('div'),name=document.createElement('strong'),status=document.createElement('p');name.textContent=flowerName(i);const summary=studySummary(words.find(q=>q.word===w),profile.studies[w],!!profile.collection[w],ex.found.includes(i));row.dataset.stage=summary.stage;status.textContent=summary.label;text.append(name,status);if(ex.found.includes(i)&&world){const face=document.createElement('button');face.textContent='Face this flower';face.onclick=()=>{$('checklist').addEventListener('close',()=>world?.faceFlower(i),{once:true});$('checklist').close();};text.append(face);}row.append(img,text);$('flower-checklist').append(row);});const visitors=['Professor Fuzzlet','Sir Wobbleworth','Doctor Roly Poly','Madame Frill'];$('wildlife-list').textContent=ex.wildlife.length?ex.wildlife.map(i=>visitors[i]).join(' · '):'Watch for living Locks along the paths.';$('discovery-reward').textContent=ex.found.filter(i=>i<profile.round.length).length===profile.round.length?'✧ Garden Explorer — every flower discovered!':ex.found.length+' flowers discovered. Each new meeting adds to your field guide.';}
-$('checklist-open').onclick=()=>{refreshChecklist();openDialog('checklist');};$('elder-hint').onclick=()=>void visitClover();$('explore-interact').onclick=()=>world?.interact();$('mouse-look').onclick=()=>world?.mouseLook();$('home-glade').onclick=()=>{$('menu').addEventListener('close',()=>{renderGarden();world?.home();$('grove-world').focus({preventScroll:true});},{once:true});$('menu').close();};for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',()=>{world?.setPaused(!!document.querySelector('dialog[open]'));soundscape.setPaused(!!document.querySelector('dialog[open]'));});for(const b of document.querySelectorAll('[data-move]')){b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);world?.moveKey(b.dataset.move,true);});for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,()=>world?.moveKey(b.dataset.move,false));}window.addEventListener('pagehide',()=>world?.dispose());
+$('checklist-open').onclick=()=>{refreshChecklist();openDialog('checklist');};
+ function afterPanel(id,action){
+  const panel=$(id);panel.addEventListener('close',action,{once:true});panel.close();
+ }
+ $('elder-hint').onclick=()=>afterPanel('checklist',()=>void visitClover());
+ $('explore-interact').onclick=()=>world?.interact();
+ $('mouse-look').onclick=()=>afterPanel('menu',()=>world?.mouseLook());$('home-glade').onclick=()=>{$('menu').addEventListener('close',()=>{renderGarden();world?.home();$('grove-world').focus({preventScroll:true});},{once:true});$('menu').close();};for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',()=>{world?.setPaused(!!document.querySelector('dialog[open]'));soundscape.setPaused(!!document.querySelector('dialog[open]'));});for(const b of document.querySelectorAll('[data-move]')){b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);world?.moveKey(b.dataset.move,true);});for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,()=>world?.moveKey(b.dataset.move,false));}window.addEventListener('pagehide',()=>world?.dispose());
 $('replay-arrival').onclick=()=>{$('menu').close();world?.replayArrival();};
 $('keeper-hear').onclick=()=>speak('hear');$('keeper-practice').onclick=()=>showWord();
 let checkingClover=false,travellingWithClover=false;

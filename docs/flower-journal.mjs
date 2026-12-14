@@ -22,14 +22,14 @@ export function renderFlowerJournal(host,entries,{filter='all',current=[]}={}){
   if(filter==='collected'&&!earned||filter==='missing'&&earned)continue;
   const card=document.createElement('article');card.className='flower-entry'+(earned?' earned':' unknown');
   const image=document.createElement('img');image.src='/spelling-bee/assets/plants/'+entry.slug+'.png';image.alt='';image.loading='lazy';image.width=210;image.height=235;
-  const name=document.createElement('h2');name.textContent=earned?entry.name:'Unknown flower';
+  const displayName=entry.name.replace(/^Lumenfrond$/i,'Lumen Frond');const name=document.createElement('h2');name.textContent=earned?displayName:'Unknown flower';
   const note=document.createElement('p');note.textContent=earned?'Memory seed received':here.has(entry.index)?'Waiting in this garden':'Still to be collected';
   card.append(image,name,note);
   if(earned){
    const swatches=document.createElement('div');swatches.className='flower-colour-swatches';swatches.setAttribute('aria-label','Collected colours of '+entry.name);
    for(const palette of flowerColours){
     const button=document.createElement('button'),owned=entry.colours?.includes(palette.id);button.type='button';button.disabled=!owned;button.textContent=owned?palette.name:'?';button.title=owned?palette.name+' collected':palette.name+' not yet collected';button.setAttribute('aria-label',button.title);button.style.setProperty('--swatch',palette.hex);
-    button.onclick=()=>{name.textContent=colouredName(entry.name,palette.id);for(const b of swatches.children)b.setAttribute('aria-pressed',String(b===button));image.dataset.colour=palette.id;import('./flower-colour-image.mjs').then(({colouredFlowerImage})=>colouredFlowerImage('/spelling-bee/assets/plants/'+entry.slug+'.png',palette.id)).then(src=>{if(image.dataset.colour===palette.id)image.src=src;}).catch(()=>{});};
+    button.onclick=()=>{name.textContent=colouredName(displayName,palette.id);for(const b of swatches.children)b.setAttribute('aria-pressed',String(b===button));image.dataset.colour=palette.id;import('./flower-colour-image.mjs').then(({colouredFlowerImage})=>colouredFlowerImage('/spelling-bee/assets/plants/'+entry.slug+'.png',palette.id)).then(src=>{if(image.dataset.colour===palette.id)image.src=src;}).catch(()=>{});};
     swatches.append(button);
    }
    card.append(swatches);const first=[...swatches.children].find(b=>!b.disabled);first?.click();

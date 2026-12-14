@@ -190,7 +190,8 @@ function installFinish(){
  feedback.style.cssText='display:block;line-height:1.35;font:600 14px system-ui;max-width:28ch;white-space:normal';
  box.append(button,feedback);
  const heading=host.querySelector('h2,h1,summary');
- if(heading)heading.after(box);else host.append(box);
+ const panel=document.getElementById?.('save-panel');
+ if(panel)panel.append(box);else if(heading)heading.after(box);else host.append(box);
  button.onclick=async()=>{
   if(finishing)return;
   finishing=true;button.disabled=true;
