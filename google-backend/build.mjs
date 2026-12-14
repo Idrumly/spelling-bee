@@ -7,7 +7,7 @@ await mkdir(output,{recursive:true});
 const result=await build({entryPoints:['google-backend/entry.mjs'],bundle:true,format:'iife',globalName:'GameBackend',platform:'neutral',target:'es2020',write:false,minify:false});
 const compat="if(!Array.prototype.at)Array.prototype.at=function(n){return this[n<0?this.length+n:n];};\nif(!Object.hasOwn)Object.hasOwn=function(o,k){return Object.prototype.hasOwnProperty.call(o,k);};\nfunction structuredClone(value){return JSON.parse(JSON.stringify(value));}\n";
 const pilot=(await readFile(pilotFile,'utf8')).replace('function doPost(e)', 'function pilotDoPost(e)');
-await writeFile(path.join(output,'Code.gs'),compat+result.outputFiles[0].text+'\n'+pilot+'\n'+await readFile('google-backend/storage.gs','utf8'));
+await writeFile(path.join(output,'Code.gs'),compat+result.outputFiles[0].text+'\n'+pilot+'\n'+await readFile('google-backend/storage.gs','utf8')+'\n'+await readFile('google-backend/record.gs','utf8'));
 const content=JSON.parse(await readFile(exportFile,'utf8')),levels=JSON.parse(await readFile('google-backend/word-levels.json','utf8'));
 const words=content.words.map(w=>({...w,...(levels.find(l=>l.key==='sd2:'+w.word)||{}),audio:Object.fromEntries(Object.entries(w.audio).map(([kind,clip])=>[kind,{...clip,url:'/spelling-bee/'+clip.url}]))}));
 await writeFile(path.join(output,'word-bank-rows.json'),JSON.stringify(words.map(w=>[w.word,JSON.stringify(w)])));

@@ -72,7 +72,7 @@ export async function createHallEntrance(canvas,onFailure,{restorationWins=0}={}
   camera.lookAt(look);
   for(const {pivot,side}of doors)pivot.rotation.y=side*travel*1.45;
   if(Math.abs(travel-shadowTravel)>.015||travel===target&&travel!==shadowTravel){renderer.shadowMap.needsUpdate=true;shadowTravel=travel;}
-  renderer.render(scene,camera);
+  renderer.render(scene,camera);window.beeMetrics?.frame();
  }
  function tick(time){frame=0;if(disposed||!active||document.hidden)return;
   if(!paused&&time-lastPaint>=33){const dt=Math.min(.05,(time-lastPaint)/1000);lastPaint=time;

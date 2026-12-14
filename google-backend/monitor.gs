@@ -24,7 +24,7 @@ function classPulse_(book){
    stage=String(o.stage||'arrival').replace(/-/g,' ').replace(/^./,c=>c.toUpperCase());
    step=[o.weeds,o.runes,s.tutorial.listened,s.tutorial.streak].map(x=>typeof x==='object'&&x?Object.values(x).filter(Boolean).length:Number(x)||0).join('/');
   }else if(s.aux.story.introPassed)stage='Arrival';
-  return {id,started:true,seeds,mastered,stage,step,saved:new Date(row[2]).getTime()};
+  return {id,started:true,seeds,mastered,stage,step,samples:Array.isArray(s.samples)?s.samples.slice(-48):[],saved:new Date(row[2]).getTime()};
  });
  return {bees,now:Date.now()};
 }

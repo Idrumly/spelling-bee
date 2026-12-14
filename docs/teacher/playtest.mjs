@@ -1,3 +1,4 @@
+import {performanceSummary,exportSamples} from './performance.mjs';
 const minute=60000;
 export function snapshot(data,previous=new Map()){
  const history=new Map(),totals={started:0,recent:0,check:0,seeds:0,mastered:0};
@@ -20,26 +21,34 @@ export function snapshot(data,previous=new Map()){
 export function installPlaytest({api,label}){
  const $=id=>document.getElementById(id);
  const names={check:'Check in',recent:'Recent',quiet:'Quiet',waiting:'Not started'};
- let timer,busy=false,latest,history=new Map();
+ let metrics=false,timer,busy=false,latest,history=new Map();
  const open=()=>$('pulse').open&&!document.hidden&&!$('desk').hidden;
  const cell=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text});
  const clock=time=>new Date(time).toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'});
  function draw(){
   if(!latest)return;
   const {bees,totals:t}=latest;
-  $('numbers').replaceChildren(...[[t.started+'/'+bees.length,'Started'],[t.recent,'Recent saves'],[t.check,'Check in'],[t.seeds,'Memory seeds'],[t.mastered,'Words mastered']].map(([n,title])=>{
+  const perf=metrics?performanceSummary(bees,latest.now):null;
+  $('export-samples').disabled=!bees.some(b=>b.samples?.length);
+  $('numbers').replaceChildren(...(perf?.numbers||[[t.started+'/'+bees.length,'Started'],[t.recent,'Recent saves'],[t.check,'Check in'],[t.seeds,'Memory seeds'],[t.mastered,'Words mastered']]).map(([n,title])=>{
    const item=document.createElement('div');item.append(cell('b',n),cell('span',title));return item;
   }));
   const mode=$('pulse-filter').value;
-  const headers=[...$('pulse').querySelectorAll('thead th')].map(h=>h.textContent);
+  const headers=metrics?['Bee','Scene','FPS','Load','Save','Failures','Errors']:['Bee','Activity','Last milestone','Seeds','Mastered','Last save'];
+  $('pulse').querySelector('thead tr').replaceChildren(...headers.map(k=>Object.assign(cell('th',k),{scope:'col'})));
   const rows=bees.filter(b=>mode==='all'||b.kind===mode||(mode==='recent'&&b.kind==='check'))
-   .sort((a,b)=>Number(b.kind==='check')-Number(a.kind==='check')||label(a).localeCompare(label(b)));
+   .sort((a,b)=>Number(perf?.groups.get(b.id).watch??(b.kind==='check'))-Number(perf?.groups.get(a.id).watch??(a.kind==='check'))||label(a).localeCompare(label(b)));
   $('pulse-rows').replaceChildren(...rows.map(b=>{
    const row=document.createElement('tr');row.dataset.kind=b.kind;
    const last=b.age===null?'—':b.age<1?'Just now':b.age<60?b.age+' min ago':new Date(b.saved).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
    const heading=cell('th',label(b));heading.scope='row';
    const saved=cell('td',last);if(b.saved)saved.title=new Date(b.saved).toLocaleString();
-   row.append(heading,cell('td',names[b.kind]),cell('td',b.stage||'—'),cell('td',b.seeds),cell('td',b.mastered),saved);
+   if(metrics){
+    const summary=perf.groups.get(b.id);
+    row.dataset.kind=summary.watch?'check':'normal';
+    row.append(heading,...summary.cells.map(v=>cell('td',v)));
+    if(summary.watch)heading.append(cell('span',' · Check'));
+   }else row.append(heading,cell('td',names[b.kind]),cell('td',b.stage||'—'),cell('td',b.seeds),cell('td',b.mastered),saved);
    [...row.cells].forEach((cell,i)=>cell.dataset.label=headers[i]);
    return row;
   }));
@@ -53,7 +62,7 @@ export function installPlaytest({api,label}){
   try{
    const data=await api('roster',{pulse:true});
    if(!Number.isFinite(data.now)||!Array.isArray(data.bees))throw Error();
-   latest=snapshot(data,history);history=latest.history;draw();
+   latest={...snapshot(data,history),now:data.now};history=latest.history;draw();
    $('pulse-state').textContent='Checked '+clock(data.now)+' · Updates every minute';
   }catch{
    $('pulse-state').textContent=(latest?'Showing older data. ':'')+'Could not check saves. Retrying in a minute.';
@@ -62,6 +71,24 @@ export function installPlaytest({api,label}){
    if(open())timer=setTimeout(poll,minute);
   }
  }
+ for(const id of ['activity-mode','performance-mode'])$(id).onclick=()=>{
+  metrics=id==='performance-mode';
+  $('activity-mode').setAttribute('aria-pressed',String(!metrics));
+  $('performance-mode').setAttribute('aria-pressed',String(metrics));
+  $('metrics-note').hidden=$('export-samples').hidden=!metrics;
+  $('activity-note').hidden=metrics;
+  $('pulse-filter').parentElement.hidden=metrics;
+  $('pulse-filter').value='all';
+  $('pulse').querySelector('.sheet').scrollTop=0;
+  draw();
+ };
+ $('export-samples').disabled=true;
+ $('export-samples').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([exportSamples(latest.bees)],{type:'text/csv'}));
+  a.download='planet-ten-beta-'+Date.now()+'.csv';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ };
  $('pulse-filter').onchange=draw;$('pulse-now').onclick=poll;
  $('pulse').ontoggle=()=>{if(!$('pulse').open)history.clear();void poll()};
  document.addEventListener('visibilitychange',poll);

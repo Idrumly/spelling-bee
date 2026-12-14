@@ -40,3 +40,6 @@
  #pulse tbody td:nth-child(n+3)::before{content:attr(data-label) "  ";font-weight:600;color:#455e56;margin-right:6px}
  #pulse tbody td:nth-child(2){text-align:right}
 }
+
+#pulse .bar [hidden],#pulse [hidden]{display:none}
+#pulse button[aria-pressed=true]{background:#16453c;color:white}

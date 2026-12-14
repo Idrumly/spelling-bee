@@ -4,9 +4,39 @@ let client,session,bee,auxRevision=0,auxTimer,auxBusy=false,auxBlocked=false,aux
 const banner=document.createElement('div');banner.style.cssText='position:fixed;bottom:8px;left:8px;z-index:99999;max-width:80vw;padding:6px 10px;background:#142e28;color:#fff;border-radius:8px;font:12px system-ui;pointer-events:none';banner.setAttribute('role','status');banner.hidden=true;document.body.append(banner);
 const notice=s=>{banner.hidden=!s;banner.textContent=s;};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let recorder,writeRoute;
+if(typeof document.getElementById==='function')void (async()=>{
+ try{
+  const mod=await import('./recorder.mjs');
+  writeRoute=mod.isWrite;
+  recorder=mod.createRecorder(location.pathname.split('/').pop());
+  window.beeMetrics=recorder;
+ }catch{/* Playback and saving still work without diagnostics. */}
+})();
 const content=await nativeFetch(base+'student-content.json').then(r=>{if(!r.ok)throw Error('The word recordings could not load.');return r.json();});
 const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json'}});
-function request(route,data={},id,transport=client){const run=async()=>{let error;for(let n=0;n<5;n++){try{return await transport.request(route,data,id);}catch(e){error=e;if(navigator.onLine===false||e.status<500&&e.status!==429)throw e;if(n<4)await sleep(Math.min(15000,1500*2**n)+Math.random()*2000);}}throw error;};const p=tail.then(run,run);tail=p.catch(()=>{});return p;}
+function request(route,data={},id,transport=client){
+ const run=async()=>{
+  let error,batch,start;
+  if(recorder&&writeRoute(route,data.action)){
+   try{start=performance.now();batch=recorder.measure()}catch{}
+  }
+  for(let n=0;n<5;n++){
+   try{
+    const result=await transport.request(route,data,id,batch?.packet);
+    try{batch?.commit(performance.now()-start)}catch{}
+    return result;
+   }catch(e){
+    recorder?.failed();
+    error=e;
+    if(navigator.onLine===false||e.status<500&&e.status!==429)throw e;
+    if(n<4)await sleep(Math.min(15000,1500*2**n)+Math.random()*2000);
+   }
+  }
+  throw error;
+ };
+ const p=tail.then(run,run);tail=p.catch(()=>{});return p;
+}
 const lastAuxValues={};
 const auxKey=()=> 'planetTen.googleAux.v1:'+bee;
 let lastDisk=null,detached=false,garden=null;

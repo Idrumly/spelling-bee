@@ -1,3 +1,4 @@
+import {instrument} from './instrument.mjs';
 import {encodeWord} from './word-audio.mjs';
 import fs from 'node:fs/promises';import path from 'node:path';
 const [source,media,out]=process.argv.slice(2);if(!out)throw Error('source, media and output required');
@@ -21,6 +22,7 @@ while(queue.length){const file=queue.shift();if(seen.has(file)||file.includes('.
  if(file==='central-progress.mjs')text=await fs.readFile('release/central-progress.mjs','utf8');
  if(file==='flower-garden.mjs')text=text.replace('onSave:value=>{profile.exploration=value;save();}',"onSave:value=>{profile.exploration=value;try{localStorage.setItem(profileKey,JSON.stringify(profile));}catch{}window.planetTenCloud.capturePosition=save;if(!window._lastMoveSave||Date.now()-window._lastMoveSave>60000){window._lastMoveSave=Date.now();save();}}");
  text=text.replace(/AbortSignal\.timeout\(15000\)/g,'AbortSignal.timeout(90000)');
+ text=instrument(file,text);
  const deps=[...text.matchAll(/(?:from\s*|import\s*\(|src=|href=|url\()\s*['"]([^'"\s]+)['"]/g)].map(m=>m[1].split('?')[0].split('#')[0]);
  for(let dep of deps){if(dep.startsWith(base))dep=dep.slice(base.length);else if(dep.startsWith('./'))dep=path.posix.normalize(path.posix.join(path.posix.dirname(file),dep));else if(dep.startsWith('/')||dep.includes(':'))continue;else dep=path.posix.join(path.posix.dirname(file),dep);if(/\.(mjs|css)$/.test(dep))queue.push(dep);}
  if(file.endsWith('.html')){text=text.replace(/<script type="module" src="([^"]+)"><\/script>/g,(_,src)=>`<script type="module">try{await import('${base}bridge.mjs');await import('${src.startsWith('/')||src.startsWith('.')?src:'./'+src}');}catch(e){const p=document.createElement('p');p.style.cssText='position:fixed;z-index:999999;inset:20px;background:#142e28;color:white;padding:30px';p.textContent=e.message+' Reload to retry.';document.body.append(p);}</script>`);text=text.replace('<head>','<head><meta name="referrer" content="no-referrer">');}
@@ -48,7 +50,7 @@ for(const dir of ['assets','bee-audio','vendor'])await fs.cp(path.join(source,di
  recursive:true,
  filter:file=>!productionOnly.has(path.relative(source,file).split(path.sep).join('/'))
 });
-for(const f of ['bridge.mjs','sw.js'])await fs.copyFile('release/'+f,path.join(out,f));
+for(const f of ['bridge.mjs','recorder.mjs','sw.js'])await fs.copyFile('release/'+f,path.join(out,f));
 for(const dir of ['media','movies'])await fs.cp(path.join(media,dir),path.join(out,dir),{recursive:true});
 await fs.copyFile('google-backend/client.mjs',path.join(out,'client.mjs'));
 const content=JSON.parse(await fs.readFile(path.join(media,'student-content.json'),'utf8'));

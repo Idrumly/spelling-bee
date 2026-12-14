@@ -30,7 +30,7 @@ function gameRequest_(r){
   var state=index<0?service.fresh(bee,settings):JSON.parse(rows[index].slice(3).join(''));
   var transaction=GameBackend.transact(service,state,{route:r.route,data:r.data||{},requestId:r.requestId,payloadHash:hash_(JSON.stringify({route:r.route,data:r.data||{}}))});
   if(index<0||transaction.changed){
-   var text=JSON.stringify(transaction.state);if(text.length>240000)throw new GameBackend.GameError('This save needs more storage. Your previous progress is safe.',507);
+   var text=encodeGameSave_(transaction.state,r.metrics);if(text.length>240000)throw new GameBackend.GameError('This save needs more storage. Your previous progress is safe.',507);
    var cells=[bee,transaction.state.revision,new Date().toISOString()];
    for(var i=0;i<16;i++)cells.push(text.slice(i*15000,(i+1)*15000));
    sheet.getRange(index<0?sheet.getLastRow()+1:index+1,1,1,19).setValues([cells]);SpreadsheetApp.flush();
