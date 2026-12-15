@@ -114,10 +114,34 @@ if(hare)for(let i=-1;i<=1;i++)petal(0,y+.1,.425,PI+.085*i,.44,.042,.056,.029,bas
 if(!hare){
  // A pair of little seed eyes under a twisted, overhanging lip.
  for(const k of [-1,1]){
-  const x=.142*k,h=y+.032*k;
-  bulb(x,h,.37,.103,.092,.055,'#066360','#a9ffcf',16);
-  bulb(x-.006,h,.407,.063,.069,.036,'#112127','#12253a',14);
-  bulb(x-.028,h+.035,.438,.017,.018,.009,'#ffffff', '#fff5ca',8);
+  // The eye follows the slant of the surrounding petal. Its tips meet at the canthi.
+  const x=.134*k,h=y+.19*x;
+  function eye(s,t){
+   const u=2*s-1,dx=u*k*.089,arc=sin(PI*s);
+   return v(x+dx,h+.19*dx+.013*u+arc*(.092*t-.043),.402+.031*arc*(1-(2*t-1)**2)-.009*u);
+  }
+  grid(32,16,(s,t)=>{
+   const r=Math.hypot((s-.48)*.178,(t-.54)*.092);
+   const iris=color('#0a0719').lerp(color('#40e3ae'),T.MathUtils.smoothstep(r,.024,.034))
+    .lerp(color('#16383b'),T.MathUtils.smoothstep(r,.037,.049))
+    .lerp(color('#e3edcc'),T.MathUtils.smoothstep(r,.049,.060));
+   return [eye(s,t),iris.multiplyScalar(1-.74*t**3)];
+  });
+  for(const upper of [0,1])grid(24,5,(s,t)=>{
+   const pt=eye(s,upper),arch=sin(PI*s);
+   pt.y+=(upper?1:-1)*arch*t*(upper?.036:.021);
+   pt.z+=.004*sin(PI*t)-.062*t*t;
+   return [pt,color(upper?'#894068':'#a55872').lerp(color('#240b42'),t)];
+  });
+  const shine=eye(.48-.085*k,.72);
+  bulb(shine.x,shine.y,shine.z+.003,.010,.010,.006,'#fffdeb','#ffffff',8);
+  tendril(t=>eye(t,1),t=>.003+.009*sin(PI*t)**.6+.004*t,'#2a102d','#160c24',18);
+  tendril(t=>eye(t,0),t=>.002+.003*sin(PI*t),'#bd8796','#441d47',16);
+  // Tapered filaments grow out of the petal rim.
+  for(let j=0;j<3;j++){
+   const a=eye(.72+.09*j,1);
+   tendril(t=>a.clone().add(v(k*t*(.022+j*.012),.036*t*t+.014*t*k,.017*t)),t=>.007*(1-t)+.0005,'#200e26','#581947',7);
+  }
   grid(20,12,(s,t)=>{
    const x=(s-.5)*.76,arch=sin(PI*s);
    return [v(x,y+.19*x+k*(.111*arch+.204*t*arch)+.05*sin(t*PI)*sin(5*s)*arch,.45-.21*(1-arch)-.19*t*t+.045*sin(PI*t)-.012*cos(t*PI*6)),

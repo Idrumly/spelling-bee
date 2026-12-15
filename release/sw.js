@@ -3,10 +3,10 @@ const CACHE='spelling-bee-round-audio-v1',PREFIX='/spelling-bee/media/';
 // Bump the art revision when replacing a file at an unchanged URL.
 const ART='spelling-bee-garden-start-v2';
 const PLANTS='spelling-bee-plant-models-v1';
-// Retire only the original pair, leaving the rest of the garden warm.
+// Refresh Pearltide’s new eyes without clearing the other plant models.
 self.addEventListener('activate',event=>event.waitUntil(Promise.all([ART,PLANTS].map(async name=>{
  const cache=await caches.open(name);
- const stale=(await cache.keys()).filter(req=>/\/plants\/(hareheart|pearltide)\.(png|glb)$/.test(new URL(req.url).pathname));
+ const stale=(await cache.keys()).filter(req=>/\/plants\/pearltide\.(png|glb)$/.test(new URL(req.url).pathname));
  await Promise.all(stale.map(req=>cache.delete(req)));
 })).catch(()=>{})));
 const artPath=/^\/spelling-bee\/assets\/(?:good-bees|entrance-arch|weeds|wildlife|sanctuary|garden|lumenfrond|plants|hall)\/[\w.-]+\.(?:glb|png|webp)$/;
