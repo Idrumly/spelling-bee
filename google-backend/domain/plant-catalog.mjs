@@ -22,8 +22,8 @@ export const newPlantDetails={
  27:{color:'#db912d',edge:'#f5c968',count:6,height:1.1,adultHeight:3.3,faceHeight:4.4,bow:4},
  28:{color:'#62374d',edge:'#eee0ba',count:5,height:1.1,adultHeight:3.5,faceHeight:4.3,bow:2},
  29:{color:'#e0a72a',edge:'#dc5932',count:8,height:1,adultHeight:3.2,faceHeight:4.3,bow:5},
- 30:{color:'#e34e68',edge:'#ffdf87',count:8,height:1,adultHeight:3.7,faceHeight:4.3,bow:3},
- 31:{color:'#44bcce',edge:'#ffe8bb',count:15,height:1,adultHeight:3.4,faceHeight:4.5,bow:3}
+ 30:{color:'#7667a1',edge:'#ecb578',count:8,height:1,adultHeight:3.7,faceHeight:4.3,bow:3},
+ 31:{color:'#9148b8',edge:'#ffd9aa',count:15,height:1,adultHeight:3.4,faceHeight:4.5,bow:3}
 };
 export const normalizeSpecies=n=>Number.isInteger(n)?((n%speciesSlugs.length)+speciesSlugs.length)%speciesSlugs.length:0;
 const wordName=w=>String(w).normalize('NFKC').replace(/^sd2:/,'').trim().toLowerCase();
