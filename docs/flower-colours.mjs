@@ -27,9 +27,9 @@ export function recolourPixel(r,g,b,height,id){
  return [r,g,b].map((v,i)=>v+(Math.min(1,target[i]*light)-v)*amount);
 }
 
-export function coloursForGardens(rounds){
+export function coloursForGardens(rounds,sizes=[]){
  const seen=new Set();
- return rounds.map(round=>{const species=speciesForRound(round);return round.map((word,i)=>{
+ return rounds.map((round,r)=>{const species=speciesForRound(round,sizes[r]);return round.map((word,i)=>{
   const first=!seen.has(species[i]);seen.add(species[i]);
   return first?'original':colourForWord(word,species[i]);
  });});

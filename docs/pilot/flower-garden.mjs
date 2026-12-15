@@ -2,7 +2,7 @@ import {spelling,correctSpelling,caseOnly} from '/spelling-bee/spelling-case.mjs
 import {colourForWord,colouredName} from '/spelling-bee/flower-colours.mjs';
 import {colourIllustration} from '/spelling-bee/flower-colour-image.mjs';
 import {speciesForRound} from '/spelling-bee/plant-catalog.mjs';
-import {flowerCollection,renderFlowerJournal,journalScore,matchesJournalFilter} from '/spelling-bee/flower-journal.mjs?v=score-1';
+import {flowerCollection,renderFlowerJournal,journalScore,matchesJournalFilter} from '/spelling-bee/flower-journal.mjs?v=score-32';
 import {createPracticeCard} from '/spelling-bee/practice-card.mjs';
 import {hallJourney,honeyHexes,nextSeedIndex} from '/spelling-bee/hall-journey.mjs';
 import {openProgress} from '/spelling-bee/pilot/central-progress.mjs';
@@ -63,7 +63,7 @@ function paintFlowerLog(){
  page=Math.max(0,Math.min(page,pages-1));
  $('prev-page').disabled=page===0;$('next-page').disabled=page===pages-1;
  $('page-number').textContent=narrowBook.matches?'Page '+(page+1)+' of '+pages:'Pages '+(page*2+1)+'–'+(page*2+2)+' of '+(pages*2);
- renderFlowerJournal(grid,entries.slice(page*size,page*size+size),{filter,current:profile?.round||[]});
+ renderFlowerJournal(grid,entries.slice(page*size,page*size+size),{filter,current:profile?.round||[],size:catalogSize});
  const {species,totalSpecies,variants,totalVariants}=journalScore(journalEntries);
  const loaded=journalEntries.length>0;
  $('flower-log-count').textContent=loaded?species+' / '+totalSpecies+' species':'';
@@ -76,7 +76,7 @@ function paintFlowerLog(){
 async function openFlowerLog(){
  page=0;book.scrollTop=0;if(!book.open)openDialog('flower-log');const ticket=++journalRequest;
  $('flower-log-status').textContent='Opening your saved journal…';$('flower-log-retry').hidden=true;
- journalEntries=profile.roundNumber===1?flowerCollection([profile.round],Object.keys(profile.collection)):[];paintFlowerLog();
+ journalEntries=profile.roundNumber===1?flowerCollection([profile.round],Object.keys(profile.collection),[catalogSize]):[];paintFlowerLog();
  if(profile.roundNumber===1){
   $('flower-log-status').textContent=book.classList.contains('first-gift')?'Your first discovery! Lumen Frond gave you the word “hive”.':'Collect a seed to reveal its flower.';
   return;
@@ -86,8 +86,8 @@ async function openFlowerLog(){
    await central.whenSaved();
    const response=await fetch('/api/player-progress',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'flower-journal',bee:beeId}),signal:AbortSignal.timeout(90000),cache:'no-store'});
    const data=await response.json();if(!response.ok)throw Error(data.error||'Could not open your journal.');
-   if(ticket!==journalRequest)return;journalEntries=data.entries;
-  }else journalEntries=flowerCollection([profile.round],Object.keys(profile.collection));
+   if(ticket!==journalRequest)return;journalEntries=flowerCollection().map(e=>data.entries.find(saved=>saved.slug===e.slug)??e);
+  }else journalEntries=flowerCollection([profile.round],Object.keys(profile.collection),[catalogSize]);
   paintFlowerLog();$('flower-log-status').textContent=central?'Each new flower colour counts once, including the original.':'Sample garden: this page shows flowers from the current round.';
  }catch(error){if(ticket!==journalRequest)return;$('flower-log-status').textContent=error.message;$('flower-log-retry').hidden=false;}
 }
@@ -110,8 +110,8 @@ function closePortrait(){keeperView?.dispose();keeperView=null;portraitTicket++;
 function flowerReaction(kind){if(memory)return;soundscape.cue(kind);if(world?.inWorldStudy)world.react(kind);else portrait?.react(kind);}
 function syncPortrait(){world?.setSpeaking(!memory&&!!active);if(!portrait)return;const states={};for(const k of [...Object.keys(labels),'hear','test']){const b=k==='hear'?$('hear'):k==='test'?$('test-petal'):$('petals').querySelector('[data-kind="'+k+'"]');states[k]={done:b?.classList.contains('done'),active:active===k,unavailable:!b||b.disabled||(k==='test'&&b.hidden)};}const needs=requiredClues(word());states.seed={visible:!memory&&!study().settled,progress:needs.filter(k=>study().listened.includes(k)).length/Math.max(1,needs.length),ready:!memory&&ready(study())&&!study().settled};portrait.sync(states);}
 async function startPortrait(){closePortrait();keeperView=createSeedkeeperView($('keeper-seed'),current);const needs=requiredClues(word());keeperView.sync(needs.filter(k=>study().listened.includes(k)).length/Math.max(1,needs.length),memory||!!study().settled,!memory&&ready(study()));const inWorld=!!current&&$('world-3d').checked&&!!world?.inWorldStudy;document.body.classList.toggle('world-study',inWorld);if(inWorld||!current||!$('world-3d').checked)return;const ticket=portraitTicket;try{const {createFlowerPortrait}=await import('/spelling-bee/flower-portrait.mjs?v=soundscape-1');if(ticket!==portraitTicket||!current)return;portrait=createFlowerPortrait({host:$('flower-picture'),flower:$('flower'),species:speciesAt(groveIndex),colour:colourAt(groveIndex),onFailure:()=>{portrait=null;}});syncPortrait();}catch{/* Existing illustrated flower remains usable. */}}
-const speciesAt=i=>speciesForRound(profile?.round||[])[i]??0;
-let currentColours=[];
+const speciesAt=i=>speciesForRound(profile?.round||[],catalogSize)[i]??0;
+let currentColours=[],catalogSize=32;
 const colourAt=i=>currentColours[i]||'original';
 const flowerName=i=>colouredName(plants[speciesAt(i)][0],colourAt(i));
 let groveIndex=0,swipeStart=null,suppressPlantClickUntil=0;
@@ -335,7 +335,7 @@ async function boot(){try{if(teacher){const r=await fetch('/api/garden?bee='+enc
   // Preserve the old device save before the first central import or reconciliation.
   try{if(!localStorage.getItem(profileKey+'.pre-central'))localStorage.setItem(profileKey+'.pre-central',JSON.stringify({garden:raw,tutorial}));}catch{}
   central=await openProgress({bee:beeId,scope,legacy:{garden:raw,tutorial},onSaved:s=>{profile.balance=s.garden.balance;updateHud();}});
-  raw=central.initial.garden;tutorial=central.initial.tutorial;currentColours=central.initial.flowerColours||[];
+  raw=central.initial.garden;tutorial=central.initial.tutorial;catalogSize=central.initial.flowerCatalogSize??30;currentColours=central.initial.flowerColours||[];
   const progress=document.createElement('p');progress.textContent=(central.initial.milestones?.completedWords||0)+' words mastered in perfect Spelling Bees';$('save-panel').append(progress);
  }
  const allowed=new Set(words.map(w=>w.word));
@@ -353,7 +353,7 @@ async function boot(){try{if(teacher){const r=await fetch('/api/garden?bee='+enc
 function resetWorldButtons(){for(const b of $('plant-path').children)for(const key of ['left','top','width','height','visibility'])b.style.removeProperty(key);}
 function flatView(message){illustratePath();document.body.classList.remove('webgl','world-study');$('grove-world').hidden=true;world?.setEnabled(false);resetWorldButtons();$('world-status').textContent=message;revealFirstGift();}
 async function startWorld(){if(worldLoading||!$('world-3d').checked||!profile)return;if(world){document.body.classList.add('webgl');world.setEnabled(true);world.show(groveIndex,profile.round.length,!!current);if(current)void startPortrait();return;}
- worldLoading=true;try{const {createGroveWorld}=await import('/spelling-bee/exploration-world.mjs?v=clover-2');world=await createGroveWorld({canvas:$('grove-world'),species:speciesForRound(profile.round),colours:profile.round.map((w,i)=>colourAt(i)),scannerReady:()=>true,track:$('plant-path'),exploration:profile.exploration,getCollected:()=>profile.round.flatMap((w,i)=>profile.collection[w]?[i]:[]),atShed:true,onElder:()=>void visitClover(),onInteract:i=>openFlower(profile.round[i],false),onDiscover:i=>{gardenNotice('');soundscape.cue('discover');profile.exploration=restoreExploration(profile.exploration);if(!profile.exploration.found.includes(i))profile.exploration.found.push(i);save();if($('checklist').open)refreshChecklist();},onSave:value=>{profile.exploration=value;try{localStorage.setItem(profileKey,JSON.stringify(profile));}catch{}window.planetTenCloud.capturePosition=save;if(!window._lastMoveSave||Date.now()-window._lastMoveSave>60000){window._lastMoveSave=Date.now();save();}},onWildlife:()=>{if($('checklist').open)refreshChecklist()},onNotice:gardenNotice,onFailure:()=>{window.beeMetrics?.graphicsError();flatView('3D graphics paused. Your study continues in the illustrated view.');$('world-3d').checked=false;world?.dispose();world=null;}});
+ worldLoading=true;try{const {createGroveWorld}=await import('/spelling-bee/exploration-world.mjs?v=clover-2');world=await createGroveWorld({canvas:$('grove-world'),species:speciesForRound(profile.round,catalogSize),colours:profile.round.map((w,i)=>colourAt(i)),scannerReady:()=>true,track:$('plant-path'),exploration:profile.exploration,getCollected:()=>profile.round.flatMap((w,i)=>profile.collection[w]?[i]:[]),atShed:true,onElder:()=>void visitClover(),onInteract:i=>openFlower(profile.round[i],false),onDiscover:i=>{gardenNotice('');soundscape.cue('discover');profile.exploration=restoreExploration(profile.exploration);if(!profile.exploration.found.includes(i))profile.exploration.found.push(i);save();if($('checklist').open)refreshChecklist();},onSave:value=>{profile.exploration=value;try{localStorage.setItem(profileKey,JSON.stringify(profile));}catch{}window.planetTenCloud.capturePosition=save;if(!window._lastMoveSave||Date.now()-window._lastMoveSave>60000){window._lastMoveSave=Date.now();save();}},onWildlife:()=>{if($('checklist').open)refreshChecklist()},onNotice:gardenNotice,onFailure:()=>{window.beeMetrics?.graphicsError();flatView('3D graphics paused. Your study continues in the illustrated view.');$('world-3d').checked=false;world?.dispose();world=null;}});
  moduleTransition.status('Preparing the arch, flowers, and garden textures…');await moduleTransition.prepare(()=>world.ready);window.beeMetrics?.ready();
  if($('world-3d').checked){document.body.classList.add('webgl');world.setEnabled(true);world.show(groveIndex,profile.round.length,!!current);if(current)void startPortrait();$('world-status').textContent='Fly with WASD. Look with the arrows or mouse. Nearby flower families load as you travel.';}else world.setEnabled(false);await moduleTransition.reveal(()=>world.activate());revealFirstGift();
  }catch{world?.dispose();world=null;moduleTransition.fail('The 3D garden could not finish loading. Retry, or use the illustrated garden.',()=>{flatView('Illustrated garden selected. Your progress is unchanged.');$('world-3d').checked=false;});}finally{worldLoading=false;}}

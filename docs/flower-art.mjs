@@ -10,7 +10,8 @@ export const plants=[
  ['Veilwhisk','#bb8bd1','bat'],['Cobracurl','#b1ce57','cobra'],['Embermaw','#ec947b','rafflesia'],['Halosprig','#bda2ed','halo'],['Pincushion Puff','#f3b34b','pincushion'],
  ['Starbell','#c4a0ef','balloon'],['Cindercone','#edb853','banksia'],['Velvet Slipper','#f18da7','slipper'],['Torchruff','#ff9479','ginger'],['Mooncascade','#68dfcc','cascade'],
  ['Heartchime','#ed799d','heart'],['Dewglimmer','#edb95e','sundew'],['Snapwink','#f1cf67','snapdragon'],['Crowncup','#e7b4ab','protea'],['Ripplecrest','#dc527f','celosia'],
- ['Frostlace','#dbeaf2','lace'],['Cometclaw','#df483b','heliconia'],['Ambercoil','#efb94b','coil'],['Inkparasol','#875369','parasol'],['Sunwheel','#efbd32','gazania']
+ ['Frostlace','#dbeaf2','lace'],['Cometclaw','#df483b','heliconia'],['Ambercoil','#efb94b','coil'],['Inkparasol','#875369','parasol'],['Sunwheel','#efbd32','gazania'],
+ ['Hareheart','#ff807f','hare'],['Pearltide','#73d4eb','tide']
 ];
 // Curved vein-like glyphs: leaf speech, unfurling knowledge, branching grammar,
 // roots, Earth, seed-eye, a growing challenge bud and sound ripples.

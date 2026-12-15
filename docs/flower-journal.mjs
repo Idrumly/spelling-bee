@@ -2,13 +2,13 @@ import {speciesSlugs,speciesNames,speciesForRound} from './plant-catalog.mjs';
 import {coloursForGardens,flowerColours,colouredName} from './flower-colours.mjs';
 
 // Reconstruct the flowers actually assigned to saved gardens, not a new roll.
-export function flowerCollection(gardens=[],owned=[]){
+export function flowerCollection(gardens=[],owned=[],sizes=[]){
  const key=w=>String(w).normalize('NFKC').replace(/^sd2:/,'').trim().toLowerCase();
  const seeds=new Set(owned.map(key));
  const entries=speciesSlugs.map((slug,index)=>({slug,index,name:speciesNames[index],words:[],colours:[]}));
- const palettes=coloursForGardens(gardens);
+ const palettes=coloursForGardens(gardens,sizes);
  for(const [r,round] of gardens.entries()){
-  const species=speciesForRound(round);
+  const species=speciesForRound(round,sizes[r]);
   round.forEach((word,i)=>{const name=key(word),entry=entries[species[i]];if(entry&&seeds.has(name)){if(!entry.words.includes(name))entry.words.push(name);const colour=palettes[r][i];if(!entry.colours.includes(colour))entry.colours.push(colour);}});
  }
  return entries;
@@ -34,8 +34,8 @@ export function matchesJournalFilter(entry,filter){
  return true;
 }
 
-export function renderFlowerJournal(host,entries,{filter='all',current=[]}={}){
- const here=new Set(speciesForRound(current));
+export function renderFlowerJournal(host,entries,{filter='all',current=[],size}={}){
+ const here=new Set(speciesForRound(current,size));
  host.replaceChildren();
  for(const entry of entries){
   const earned=entry.words.length>0;

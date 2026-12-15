@@ -29,7 +29,9 @@ export const personalities = [
  {name:'bold',tempo:1.02,sway:.012,tilt:.019},
  {name:'mischievous',tempo:.79,sway:.018,tilt:.025},
  {name:'reserved',tempo:.47,sway:.011,tilt:.017},
- {name:'sunny',tempo:1.19,sway:.023,tilt:.022}
+ {name:'sunny',tempo:1.19,sway:.023,tilt:.022},
+ {name:'alert',tempo:1.28,sway:.021,tilt:.029},
+ {name:'dreamy',tempo:.54,sway:.026,tilt:.016}
 ];
 export const reactionDuration={greet:1.5,clue:1.25,correct:1.6,encourage:1.8,seed:2.4};
 export function flowerPose(species,time,{motion=true,engaged=false,speaking=false,reaction='',age=0}={}){

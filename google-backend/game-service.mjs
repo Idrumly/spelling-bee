@@ -15,8 +15,8 @@ const key=w=>'sd2:'+w.toLowerCase();
 export function createGameService({words,now=Date.now,uuid,random=Math.random,latestSettings}){
  const bank=new Map(words.map(w=>[w.word,w])),keys=words.map(w=>key(w.word));
  function milestones(s){const n=new Set(s.attempts.filter(a=>a.status==='perfect').flatMap(a=>a.words.map(w=>w.word))).size;return {completedWords:n,hallUnlocked:n>=30,storeUnlocked:n>=50,challengeUnlocked:n>=80};}
- function colours(s){return coloursForGardens(s.gardens.map(g=>g.words.map(key)));}
- function read(s){return {bee:s.beeId,garden:s.garden,tutorial:s.tutorial,revision:s.revision,writeId:s.writeId,flowerColours:colours(s).at(-1)||[],milestones:milestones(s)};}
+ function colours(s){return coloursForGardens(s.gardens.map(g=>g.words.map(key)),s.gardens.map(g=>g.catalogSize??30));}
+ function read(s){return {bee:s.beeId,garden:s.garden,tutorial:s.tutorial,revision:s.revision,writeId:s.writeId,flowerCatalogSize:s.gardens.at(-1)?.catalogSize??30,flowerColours:colours(s).at(-1)||[],milestones:milestones(s)};}
  function plan(s,round){
   const available=words.map(w=>({...w,key:key(w.word),playable:true})),learned=Object.keys(s.garden?.collection||{}).map(key);
   const path=s.settings?.path;
@@ -28,7 +28,7 @@ export function createGameService({words,now=Date.now,uuid,random=Math.random,la
  }
  function fresh(beeId,settings={}){
   const s={version:1,beeId,settings,revision:0,writeId:uuid(),started:false,garden:null,tutorial:restoreTutorial(null,tutorialScript),gardens:[],attempts:[],ledger:[],library:{},aux:{opening:null,story:{}},auxRevision:0,receipts:[]};
-  const round=plan(s,1);s.garden=restoreGarden({version:2,round,roundNumber:1},words.map(w=>w.word));s.gardens.push({id:uuid(),level:1,words:round,rules:{...tutorialRules}});return s;
+  const round=plan(s,1);s.garden=restoreGarden({version:2,round,roundNumber:1},words.map(w=>w.word));s.gardens.push({id:uuid(),catalogSize:speciesSlugs.length,level:1,words:round,rules:{...tutorialRules}});return s;
  }
  function balance(s){return s.ledger.reduce((n,e)=>n+e.amount,0);}
  function award(s,id,amount,reason){if(!s.ledger.some(e=>e.id===id))s.ledger.push({id,amount,reason,at:now()});s.garden.balance=balance(s);}
@@ -39,11 +39,11 @@ export function createGameService({words,now=Date.now,uuid,random=Math.random,la
   return {...info,libraryActivated:!!s.library.completedAt,complete:attempts.some(a=>a.status==='perfect'),lastResult:last?{id:last.id,status:last.status,score:last.score}:null,attempt:active?{id:active.id,number:active.number,wordCount:active.words.length,status:'prepared'}:null};}
  function requireLibrary(s){if(milestones(s).hallUnlocked&&!s.library.completedAt)fail('The testing stone is dormant. Explore the Word Warden’s library first.');}
  function attempt(s,id){const a=s.attempts.find(a=>a.id===id);if(!a)fail('Choose a saved test.');return a;}
- function appearance(s,a,w){const gi=s.gardens.findIndex(g=>g.id===a.gardenId),g=s.gardens[gi],index=g.words.indexOf(w.word);return {species:speciesForRound(g.words.map(key))[Math.max(0,index)],colour:colours(s)[gi][Math.max(0,index)]};}
+ function appearance(s,a,w){const gi=s.gardens.findIndex(g=>g.id===a.gardenId),g=s.gardens[gi],index=g.words.indexOf(w.word);return {species:speciesForRound(g.words.map(key),g.catalogSize??30)[Math.max(0,index)],colour:colours(s)[gi][Math.max(0,index)]};}
  function audio(s,a,w){return {...appearance(s,a,w),audio:clone(w.audio)};}
  function result(s,a){return {attemptId:a.id,complete:true,status:a.status,score:a.score,wordCount:a.words.length,prizeHalfHexes:s.ledger.find(e=>e.id==='prize:'+a.id)?.amount||0,balanceHalfHexes:balance(s),missed:a.words.flatMap((w,i)=>w.correct?[]:[i])};}
  function finish(s,a){if(a.status!=='reserved'||a.words.some(w=>w.submitted===null))return;a.score=a.words.filter(w=>w.correct).length;a.status=a.score===a.words.length?'perfect':'needs-practice';a.completedAt=now();if(a.status==='perfect')award(s,'prize:'+a.id,s.gardens.find(g=>g.id===a.gardenId).rules.prizeHalfHexes,'Perfect spelling test');changed(s);}
- function journal(s){const entries=speciesSlugs.map((slug,index)=>({slug,index,name:speciesNames[index],words:[],colours:[]})),palettes=colours(s);s.gardens.forEach((g,r)=>{const species=speciesForRound(g.words.map(key));g.words.forEach((w,i)=>{if(!s.garden.collection[w])return;const e=entries[species[i]];if(!e.words.includes(w))e.words.push(w);if(!e.colours.includes(palettes[r][i]))e.colours.push(palettes[r][i]);});});return {entries};}
+ function journal(s){const entries=speciesSlugs.map((slug,index)=>({slug,index,name:speciesNames[index],words:[],colours:[]})),palettes=colours(s);s.gardens.forEach((g,r)=>{const species=speciesForRound(g.words.map(key),g.catalogSize??30);g.words.forEach((w,i)=>{if(!s.garden.collection[w])return;const e=entries[species[i]];if(!e.words.includes(w))e.words.push(w);if(!e.colours.includes(palettes[r][i]))e.colours.push(palettes[r][i]);});});return {entries};}
  function handle(s,route,d={}){
   if(route==='landing')return {bee:s.beeId,name:s.settings.name||'Sp’lling · connection preview',started:s.started||!!s.aux.story.started,chapterOne:s.tutorial.owned,...milestones(s),story:s.aux.story,classSeeds:Object.keys(s.garden.collection).length};
   if(route==='garden')return {scope:'google-v1',words,sources:{assigned:(s.settings.assigned||[]).map(k=>k.slice(4)),starter:(s.settings.starter||[]).map(k=>k.slice(4))}};
@@ -63,7 +63,7 @@ export function createGameService({words,now=Date.now,uuid,random=Math.random,la
     // Only server-supplied settings can change the next garden. Existing rounds stay fixed.
     if(latestSettings)s.settings={...s.settings,...clone(latestSettings)};
     const round=plan(s,g.level+1);
-    s.garden={...s.garden,round,roundNumber:g.level+1,exploration:undefined};s.gardens.push({id:uuid(),level:g.level+1,words:round,rules:{...tutorialRules}});changed(s);return read(s);
+    s.garden={...s.garden,round,roundNumber:g.level+1,exploration:undefined};s.gardens.push({id:uuid(),catalogSize:speciesSlugs.length,level:g.level+1,words:round,rules:{...tutorialRules}});changed(s);return read(s);
    }
    if(d.action!=='save'||!['garden','tutorial'].includes(d.channel)||!d.value||typeof d.value!=='object')fail('Invalid progress save.',400);
    if(d.revision!==s.revision)fail('Progress changed in another tab or device. Reload before continuing.');
