@@ -4,17 +4,17 @@ import {createGardenMusic} from '/spelling-bee/garden-music.mjs';
 import {openingCue,revisedOpening,speakerNames,loadSceneAudio} from '/spelling-bee/tutorial-cues.mjs';
 import {createWeedReactions} from '/spelling-bee/weed-reactions.mjs';
 import {movementScript} from '/spelling-bee/tutorial-movement-script.mjs?v=flight-1';
-import {createFirstWord} from '/spelling-bee/pilot/tutorial-first-word.mjs?v=clover-1';
+import {createFirstWord} from '/spelling-bee/pilot/tutorial-first-word.mjs?v=clover-2';
 import {inFirstWord} from '/spelling-bee/tutorial-first-word-state.mjs';
 import * as T from 'three';
 import {runeProps} from '/spelling-bee/tutorial-rune-props.mjs';
 import {runeScript,runeDefinitions,runeNext,inRuneSection,startRune,finishRune,nextRuneHint,allRunesReady} from '/spelling-bee/tutorial-runes.mjs';
 import {collectorProps} from '/spelling-bee/tutorial-collector-props.mjs';
 import {collectorScript,collectorStages,collectorNext,collectorAction,shedPlace} from '/spelling-bee/tutorial-collector.mjs';
-import {cloverByLumen,cloverRest,reunionScript,reunionStages,reunionNext,cloverPhase,canMeetClover,backAtLumen,openingPosition} from '/spelling-bee/tutorial-reunion.mjs?v=clover-1';
+import {cloverByLumen,cloverRest,reunionScript,reunionStages,reunionNext,cloverPhase,canMeetClover,backAtLumen,openingPosition} from '/spelling-bee/tutorial-reunion.mjs?v=clover-2';
 import {createWeedChatter} from '/spelling-bee/weed-chatter.mjs';
 import {habitats,spawn} from '/spelling-bee/garden-exploration.mjs';
-import {createGroveWorld} from '/spelling-bee/exploration-world.mjs?v=clover-1';
+import {createGroveWorld} from '/spelling-bee/exploration-world.mjs?v=clover-2';
 import {openingProps} from '/spelling-bee/tutorial-opening-props.mjs';
 import {restoreOpening,pullWeed,dialogue} from '/spelling-bee/tutorial-opening-state.mjs';
 import {createGardenSoundscape} from '/spelling-bee/garden-soundscape.mjs';
@@ -57,7 +57,7 @@ function stageAction(previous,restoring=false){
  if(['flower','startled','flower-repeat','surprise'].includes(stage)){world.placeAtFirst();world.show(0,10,true);world.setSpeaking(['flower','flower-repeat'].includes(stage));}
  else {world.show(0,10,false);world.setSpeaking(false);}
  if(stage==='reunion-report')world.facePoint(cloverRest);
- if(['collector-check','runes-report'].includes(stage))world.facePoint(cloverByLumen);
+ if(['permission','patience','collector-check','runes-report'].includes(stage))world.facePoint(cloverByLumen);
  if(stage==='collector-forgotten'&&!restoring)startup();
  if(stage==='lead-clover')world.followElder();
  if(stage==='reunion-flower'){if(!restoring)world.settleElder();world.lookAtFlower(0);world.show(0,10,true);world.setSpeaking(true);}

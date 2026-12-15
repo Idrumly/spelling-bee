@@ -208,3 +208,12 @@ dialog{background:#302b45}.bank-total{color:#edc3a6}
  #flower-log[open].closing::after{animation:coverLift .3s reverse both}
  @keyframes coverLift{0%{transform:perspective(1600px) rotateY(0);opacity:1}80%{opacity:1}100%{transform:perspective(1600px) rotateY(-165deg);opacity:0}}
 }
+
+.webgl #clover-journey:modal{margin:auto auto 2dvh;max-height:53dvh;padding:clamp(14px,2vw,24px)}
+.webgl #clover-journey::backdrop{background:linear-gradient(transparent 30%,#09172799)}
+.webgl #clover-journey h1{margin:0;font-size:1.55rem}
+@media(min-aspect-ratio:5/4){
+ .webgl #clover-journey:modal{margin:auto 4vw auto auto;width:42vw;max-height:92dvh}
+ .webgl #clover-journey::backdrop{background:linear-gradient(90deg,transparent 32%,#091727aa)}
+}
+body.webgl:has(#clover-journey[open]) > :not(canvas,dialog,:has(#clover-journey)){visibility:hidden}
