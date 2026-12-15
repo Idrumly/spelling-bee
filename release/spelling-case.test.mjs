@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {correctSpelling,caseOnly,spelling} from './spelling-case.mjs';
 import {createGameService} from '../google-backend/game-service.mjs';
 import {readFileSync} from 'node:fs';
-test('place names, weekdays, months and Sabe need the correct case',()=>{
- for(const name of 'Arctic China Egypt Greece Persia Rome Sabe Monday Tuesday Wednesday Thursday Friday Saturday Sunday January February August November December'.split(' ')){
+test('place names, weekdays, months, Yuletide and Sabe need the correct case',()=>{
+ for(const name of 'Arctic China Egypt Greece Persia Rome Sabe Monday Tuesday Wednesday Thursday Friday Saturday Sunday January February August November December Yuletide'.split(' ')){
   const key=name.toLowerCase();
   assert.equal(spelling(key),name);assert.ok(correctSpelling(' '+name+' ',key));
   assert.ok(!correctSpelling(key,key));assert.ok(caseOnly(key,key));assert.ok(!correctSpelling(name.toUpperCase(),key));
