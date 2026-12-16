@@ -86,7 +86,7 @@ test('bounded numeric metrics pass both save filters and separate the latest sce
  const stored=JSON.parse(encode({},packet)).samples[0];
  if(fs.existsSync('cloud/service.mjs')){
  const source=fs.readFileSync('cloud/service.mjs','utf8');
- const state={};vm.runInNewContext(source.slice(source.indexOf('function sample('),source.indexOf('export function backend('))+';sample(state,packet,at)',{state,packet,at:stored.at});
+ const state={};vm.runInNewContext(source.slice(source.indexOf('function sample('),source.indexOf('\n}',source.indexOf('function sample('))+2)+';sample(state,packet,at)',{state,packet,at:stored.at});
  assert.deepEqual(JSON.parse(JSON.stringify(state.samples[0])),stored);
  }
  assert.equal(stored.fallback,0);assert.equal(stored.url,undefined);

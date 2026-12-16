@@ -1,6 +1,6 @@
 // Public transport only. Bee access codes are supplied at runtime, never bundled.
 export const GAME_ENDPOINT='https://planet-ten-pilot-794673031121.northamerica-northeast2.run.app/game';
-export function createGameClient({token,fetcher=globalThis.fetch,endpoint=GAME_ENDPOINT}){
+export function createGameClient({token,fetcher=globalThis.fetch,endpoint=GAME_ENDPOINT,onHerald}){
  if(typeof token!=='string'||!token.trim())throw new Error('Enter your bee access code.');
  if(endpoint!==GAME_ENDPOINT)throw new Error('Unknown game save service.');
  async function request(route,data={},requestId,metrics){
@@ -21,6 +21,7 @@ export function createGameClient({token,fetcher=globalThis.fetch,endpoint=GAME_E
   if(result?.ok!==true)throw Object.assign(new Error(result?.error||'The game save was rejected.'),{status:result?.status||400});
   if(!result.data||typeof result.data!=='object')throw Object.assign(new Error('The game returned an incomplete response.'),{status:502});
   // Older WordBank rows and saved chapters still point at the original Pages site.
+  if(result.herald)try{onHerald?.(result.herald)}catch{/* A bulletin never blocks a save. */}
   return relocateSavedPaths(result.data);
  }
  return {request};

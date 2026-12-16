@@ -50,7 +50,7 @@ for(const dir of ['assets','bee-audio','vendor'])await fs.cp(path.join(source,di
  recursive:true,
  filter:file=>!productionOnly.has(path.relative(source,file).split(path.sep).join('/'))
 });
-for(const f of ['bridge.mjs','recorder.mjs','spelling-case.mjs','sw.js'])await fs.copyFile('release/'+f,path.join(out,f));
+for(const f of ['bridge.mjs','hive-herald.mjs','recorder.mjs','spelling-case.mjs','sw.js'])await fs.copyFile('release/'+f,path.join(out,f));
 for(const dir of ['media','movies'])await fs.cp(path.join(media,dir),path.join(out,dir),{recursive:true});
 await fs.copyFile('google-backend/client.mjs',path.join(out,'client.mjs'));
 const content=JSON.parse(await fs.readFile(path.join(media,'student-content.json'),'utf8'));

@@ -111,11 +111,19 @@ function cacheRound(){
  const urls=words.flatMap(w=>Object.values(w.audio||{}).map(c=>new URL(c.url,location.href).href));
  navigator.serviceWorker?.ready.then(reg=>{reg.active?.postMessage({type:'CACHE_ROUND',urls});cachedRoundKey=key;}).catch(()=>{});
 }
+let herald;
 async function connect(token){
- const next=createGameClient({token,fetcher:nativeFetch});
+ let feed;
+ const next=createGameClient({token,fetcher:nativeFetch,onHerald:packet=>{if(client===next&&herald)herald.receive(packet);else feed=packet}});
  const start=await request('session',{},undefined,next);
  if(!start.bee)throw Error('The Google game service needs its latest version.');
+ herald?.stop();herald=null;
  client=next;session=start;bee=session.bee;
+ void import('/spelling-bee/hive-herald.mjs').then(({startHerald})=>{
+  if(client!==next)return;
+  herald=startHerald(next);
+  if(feed)herald.receive(feed);
+ }).catch(()=>{});
  openingGarden=location.pathname.endsWith('/flower-garden.html')?{bee,value:start,expires:Date.now()+5000}:null;
  sessionStorage.setItem(authKey,token);sessionStorage.setItem('planetTen.landingBee',bee);
  const u=new URL(location.href);u.searchParams.set('bee',bee);u.hash='';history.replaceState(null,'',u);
