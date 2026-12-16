@@ -166,8 +166,8 @@ export async function createGroveWorld({canvas,onFailure,onDiscover=()=>{},onInt
     const target=elderDeparture?.destination===cloverByShed?cloverByShed:camera.position;
     elder.lookAt(target.x,elder.position.y,target.z);
    }
-   try{renderer.render(scene,camera);if(!paused&&!preparing&&!studying)window.beeMetrics?.frame();}catch{onFailure();return;}canvas.dataset.blooms=JSON.stringify(habitats.map((_,i)=>Number(bloom.progress(i).toFixed(2))));canvas.dataset.flowerTurns=JSON.stringify(habitats.map((_,i)=>Number((models.get(i)?.root.rotation.y||0).toFixed(3))));canvas.dataset.trail=trailAt(player.x,player.z);canvas.dataset.x=player.x.toFixed(2);canvas.dataset.z=player.z.toFixed(2);canvas.dataset.pitch=player.pitch.toFixed(3);canvas.dataset.yaw=player.yaw.toFixed(3);canvas.dataset.models=String(models.size);canvas.dataset.found=String(found.length);canvas.dataset.drawCalls=String(renderer.info.render.calls);
-  }if(arrival||canMove||(!paused&&(elderDeparture||elderFlight))||(!paused&&!reduced.matches)||studyBlend!==(studyIndex>=0?1:0)||hintTarget!==null)wake();
+   try{renderer.render(scene,camera);if(!paused&&!preparing&&!studying)window.beeMetrics?.frame();else window.beeMetrics?.idle?.();}catch{onFailure();return;}canvas.dataset.blooms=JSON.stringify(habitats.map((_,i)=>Number(bloom.progress(i).toFixed(2))));canvas.dataset.flowerTurns=JSON.stringify(habitats.map((_,i)=>Number((models.get(i)?.root.rotation.y||0).toFixed(3))));canvas.dataset.trail=trailAt(player.x,player.z);canvas.dataset.x=player.x.toFixed(2);canvas.dataset.z=player.z.toFixed(2);canvas.dataset.pitch=player.pitch.toFixed(3);canvas.dataset.yaw=player.yaw.toFixed(3);canvas.dataset.models=String(models.size);canvas.dataset.found=String(found.length);canvas.dataset.drawCalls=String(renderer.info.render.calls);
+  }if(arrival||canMove||(!paused&&(elderDeparture||elderFlight))||(!paused&&!reduced.matches)||studyBlend!==(studyIndex>=0?1:0)||hintTarget!==null)wake();else window.beeMetrics?.idle?.();
  }
  function wake(){if(!frame&&!disposed&&enabled&&!document.hidden)frame=requestAnimationFrame(tick);}
  function clear(){keys.clear();drag=null;persist();}

@@ -60,3 +60,38 @@ test('Pages ships the recorder and counts real render calls',()=>{
  assert.equal(fs.readFileSync('docs/recorder.mjs','utf8'),fs.readFileSync('release/recorder.mjs','utf8'));
  for(const f of ['exploration-world','hall-shell','hall-entrance-world'])assert.match(fs.readFileSync('docs/'+f+'.mjs','utf8'),/renderer\.render\(scene,camera\);[^\n]*beeMetrics\?\.frame/);
 });
+
+test('typing and idle time are not animation, but a visible 1.2 second freeze is',t=>{
+ let time=0,hide;
+ globalThis.window=globalThis.document={hidden:false,addEventListener:(k,fn)=>{if(k==='visibilitychange')hide=fn}};
+ t.after(()=>{delete globalThis.window;delete globalThis.document});
+ const r=createRecorder('hall-shell.html',()=>time);
+ r.frame();for(let i=0;i<50;i++){time+=20;r.frame()}
+ r.idle();
+ for(let i=0;i<8;i++){time+=450;r.frame(false)}
+ time+=6000;r.frame();
+ const q=r.timer('question');time+=120;q();r.idle();
+ const a=r.measure();assert.equal(a.packet.fps,50);assert.equal(a.packet.stalls,0);assert.equal(a.packet.questionMs,120);
+ const f=r.timer('flower',3);time+=720;f();r.frame();time+=1200;r.frame();
+ a.commit(180);
+ const b=r.measure();assert.equal(b.packet.stalls,1);assert.equal(b.packet.worstMs,1200);
+ assert.equal(b.packet.flowerMs,720);assert.equal(b.packet.species,4);
+ const next=r.timer('flower',0);time+=300;next(true);b.commit(250);
+ const c=r.measure();assert.equal(c.packet.flowerMs,300);assert.equal(c.packet.fallback,1);c.commit(100);
+ const hidden=r.timer('flower',22);hide();time+=9000;hide();hidden();r.frame();
+ const d=r.measure().packet;assert.equal(d.frames,0);assert.equal(d.flowerMs,0);
+});
+test('bounded numeric metrics pass both save filters and separate the latest scene in the dashboard',()=>{
+ const packet={scene:'Hall',v:2,activeMs:2000,frames:60,fps:30,stalls:1,worstMs:125,flowerMs:2600,species:1,questionMs:180,url:'secret',fallback:'secret'};
+ const stored=JSON.parse(encode({},packet)).samples[0];
+ if(fs.existsSync('cloud/service.mjs')){
+ const source=fs.readFileSync('cloud/service.mjs','utf8');
+ const state={};vm.runInNewContext(source.slice(source.indexOf('function sample('),source.indexOf('export function backend('))+';sample(state,packet,at)',{state,packet,at:stored.at});
+ assert.deepEqual(JSON.parse(JSON.stringify(state.samples[0])),stored);
+ }
+ assert.equal(stored.fallback,0);assert.equal(stored.url,undefined);
+ const bees=[{id:'5f-01',samples:[{...stored,scene:'Garden',fps:10},{...stored,v:1,fps:12},stored]}];
+ const g=performanceSummary(bees,stored.at).groups.get('5f-01');
+ assert.equal(g.cells[1],30);assert.equal(g.cells.at(-1),'Flower');
+ assert.match(exportSamples(bees),/lumenfrond/);
+});

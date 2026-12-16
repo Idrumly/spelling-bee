@@ -18,7 +18,7 @@
 <div class="bar"><label>Show <select id="pulse-filter"><option value="all">All bees</option><option value="check">Check in</option><option value="recent">Recent saves</option><option value="quiet">Quiet</option><option value="waiting">Not started</option></select></label>
 <button id="pulse-now">Check now</button><span id="pulse-state" role="status"></span></div>
 <div class="bar"><button id="activity-mode" aria-pressed="true">Progress</button><button id="performance-mode" aria-pressed="false">Performance</button><button id="export-samples" hidden>Download beta CSV</button></div>
-<p id="metrics-note" class="note" hidden>Last 5 minutes · Median frame rate and save time, latest scene and load time. Amber flags under 20 FPS, saves of 5 seconds or more, or any failed request or game error. A dash means no measurement. The CSV includes up to 48 checkpoints per bee.</p>
+<p id="metrics-note" class="note" hidden>Last 5 minutes · Latest scene per bee. Active FPS is the median during animation. Stalls are gaps over 100 ms. Flower and question waits show the longest delay. Saves and errors cover all scenes. A dash means no reading or no alert. Export CSV for individual checkpoints and page loads.</p>
 <div id="numbers"></div>
 <p id="activity-note" class="note">Recent means saved in the last 5 minutes. Check in means recent saves with no visible milestone change for 8 minutes while monitored. Quiet bees may be offline or taking a break. Mastered words are summed across bees.</p>
 <div class="sheet" role="region" aria-label="Playtest results" tabindex="0">

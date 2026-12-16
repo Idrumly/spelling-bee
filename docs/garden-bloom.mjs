@@ -3,11 +3,11 @@ import * as T from 'three';
 import {createFlowerAwakening} from './flower-awakening.mjs';
 import {habitats,heightAt} from './garden-exploration.mjs';
 import {habitatDesigns} from './habitat-designs.mjs';
-import {shouldBloom,facePlayer,createBloomDeadline} from './flower-presence.mjs?v=bloom5';
+import {BLOOM_DISTANCE,shouldBloom,facePlayer,createBloomDeadline} from './flower-presence.mjs?v=bloom5';
 
 // Pods stay in the lightweight world even when the full GLBs are streamed out.
 export function createGardenBloom(scene,species=defaultGardenSpecies){
- const deadline=createBloomDeadline();
+ const deadline=createBloomDeadline(),waiting=new Map();
  const awake=new Set([0]),turns=habitats.map(()=>0),pods=habitats.map((h,i)=>{
   if(!i)return null;
   const d=habitatDesigns[i],detail=newPlantDetails[species[i]],pod=createFlowerAwakening({height:1.05,color:d.color,edge:d.glow,count:6,shrink:.7,...detail});
@@ -22,11 +22,15 @@ export function createGardenBloom(scene,species=defaultGardenSpecies){
   visiblePortrait(i){return awake.has(i)&&progress(i)===1;},
   update(time,player,models,{motion=true,active=true,scannerReady=false}={}){
    const dt=last===null?0:Math.min(.05,Math.max(0,time-last));last=time;
-   if(!active)return;
+   if(!active){waiting.clear();return;}
    habitats.forEach((h,i)=>{
     const distance=Math.hypot(player.x-h.x,player.z-h.z),m=models.get(i),pod=pods[i];
     const eligible=shouldBloom(i,awake.has(i),distance,scannerReady);
     const fallback=deadline.update(i,time,distance,eligible,m?.loaded&&progress(i)===1);
+    if(!eligible||distance>BLOOM_DISTANCE)waiting.delete(i);
+    else if(waiting.has(i)){
+     if(m?.loaded||fallback){waiting.get(i)?.(fallback&&!m?.loaded);waiting.delete(i);}
+    }else if(!m?.loaded&&!fallback)waiting.set(i,window.beeMetrics?.timer?.('flower',species[i]));
     if(eligible&&(m?.loaded||fallback)){awake.add(i);pod?.setAwake(true);}
     pod?.update(time,{motion:motion&&!fallback,near:distance<7.5});
     turns[i]=facePlayer(turns[i],player.x-h.x,player.z-h.z,dt,motion);

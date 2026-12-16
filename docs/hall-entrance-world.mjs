@@ -64,7 +64,7 @@ export async function createHallEntrance(canvas,onFailure,{restorationWins=0}={}
  let shadowTravel=-1;
  const cameraPosition=new T.Vector3(),look=new T.Vector3();
  function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();paint();}
- function paint(){
+ function paint(animating=false){
   const dist=Math.max(32,16/(Math.tan(camera.fov*Math.PI/360)*camera.aspect));
   cameraPosition.set((1-travel)*7,7.3-travel*2.4,dist+(1.3-dist)*travel);
   camera.position.copy(cameraPosition);look.set(Math.sin(yaw)*14,10-4.6*travel+pitch*(8+travel*12),-4-Math.cos(yaw)*10);if(inspectingPath){camera.position.set(4.7,2.7,27.2);look.set(.6+Math.sin(yaw)*5,.35+pitch*3,20);}
@@ -72,15 +72,15 @@ export async function createHallEntrance(canvas,onFailure,{restorationWins=0}={}
   camera.lookAt(look);
   for(const {pivot,side}of doors)pivot.rotation.y=side*travel*1.45;
   if(Math.abs(travel-shadowTravel)>.015||travel===target&&travel!==shadowTravel){renderer.shadowMap.needsUpdate=true;shadowTravel=travel;}
-  renderer.render(scene,camera);window.beeMetrics?.frame();
+  renderer.render(scene,camera);window.beeMetrics?.frame(animating===true);
  }
  function tick(time){frame=0;if(disposed||!active||document.hidden)return;
   if(!paused&&time-lastPaint>=33){const dt=Math.min(.05,(time-lastPaint)/1000);lastPaint=time;
    if(reduced.matches)travel=target;else travel+=Math.sign(target-travel)*Math.min(Math.abs(target-travel),dt*.3);
    if(!reduced.matches)dust.position.y=Math.sin(time*.00015)*.1;
-   field.update(time/1000,!reduced.matches);age.update(time/1000,!reduced.matches);paint();if(Math.abs(travel-target)<.001&&settle){settle();settle=null;}
+   field.update(time/1000,!reduced.matches);age.update(time/1000,!reduced.matches);paint(true);if(Math.abs(travel-target)<.001&&settle){settle();settle=null;}
   }
-  if(!paused&&(!reduced.matches||Math.abs(travel-target)>.001||settle))frame=requestAnimationFrame(tick);
+  if(!paused&&(!reduced.matches||Math.abs(travel-target)>.001||settle))frame=requestAnimationFrame(tick);else window.beeMetrics?.idle?.();
  }
  function wake(){if(!disposed&&active&&!frame&&!document.hidden)frame=requestAnimationFrame(tick);}
  function down(e){if(paused)return;drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);canvas.focus({preventScroll:true});}

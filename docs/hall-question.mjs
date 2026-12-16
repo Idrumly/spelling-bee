@@ -61,13 +61,16 @@ export function createHallQuestion({dais,focus,wake,paint,shot=()=>{},onComplete
  function practiceMessage(){return mode==='practice-show'?`Practice · ${practiceStreak} / 3. Study the card, then hide it and spell from memory.`:mode==='practice-done'?'Remembered three times! Continue or retake the test.':`Practice · ${practiceStreak} / 3. Spell it from memory, then touch ✓.`;}
  async function present(turn=false){
   const ticket=epoch;mode='test';question=null;heard=false;input.value='';setShift(false);controls();status.textContent=turn?'✓ Answer saved. Calling the next flower…':'Calling the next flower…';
-  const q=await request('current');if(ticket!==epoch||!active)return;question=q;
+  const questionReady=globalThis.beeMetrics?.timer?.('question');
+  const q=await request('current');questionReady?.();if(ticket!==epoch||!active)return;question=q;
   if(q.complete){result=q;mode='result';dais.setProjectionVisible(false);$('question-title').textContent=q.status==='perfect'?'Spelling Bee Champion':'A little more practice';status.textContent=resultMessage();void onComplete(q);if(q.status==='perfect'){await onCelebrate(q,{fresh:turn});status.textContent=resultMessage();if(turn){try{await onReturn(q);}catch(e){status.textContent=e.message+' Touch ✓ to retry returning to the garden.';}}}return;}
   $('question-title').textContent=`${plants[q.species]?.[0]||'Flower'} · Word ${q.position+1} / ${q.wordCount}`;
   if(!aligned){dais.setCount(q.wordCount);dais.setProjectionVisible(false);dais.turnTo(q.position,true);aligned=true;}
   else if(turn||dais.state.index!==q.position){dais.turnTo(q.position,reduced());await motion();}
+  const modelReady=globalThis.beeMetrics?.timer?.('flower',q.species);
   if(!await dais.setFlower(q.species,q.colour))throw Error('The flower could not load. Touch the display to try again.');
   if(ticket!==epoch||!active){dais.setProjectionVisible(false);return;}
+  modelReady?.();
   shot("flower");dais.rise(reduced());await motion();
   status.textContent=q.audio.flowerPrompt?'The flower is ready.':'The question recording is missing. Ask your teacher to record it, then touch the display to try again. Your test is saved.';
  }

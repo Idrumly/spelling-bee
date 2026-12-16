@@ -34,7 +34,7 @@ export function installPlaytest({api,label}){
    const item=document.createElement('div');item.append(cell('b',n),cell('span',title));return item;
   }));
   const mode=$('pulse-filter').value;
-  const headers=metrics?['Bee','Scene','FPS','Load','Save','Failures','Errors']:['Bee','Activity','Last milestone','Seeds','Mastered','Last save'];
+  const headers=metrics?['Bee','Scene','Active FPS','Stalls · worst','Flower wait','Question wait','Median save','Check']:['Bee','Activity','Last milestone','Seeds','Mastered','Last save'];
   $('pulse').querySelector('thead tr').replaceChildren(...headers.map(k=>Object.assign(cell('th',k),{scope:'col'})));
   const rows=bees.filter(b=>mode==='all'||b.kind===mode||(mode==='recent'&&b.kind==='check'))
    .sort((a,b)=>Number(perf?.groups.get(b.id).watch??(b.kind==='check'))-Number(perf?.groups.get(a.id).watch??(a.kind==='check'))||label(a).localeCompare(label(b)));
