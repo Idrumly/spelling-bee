@@ -1,3 +1,4 @@
+import {installGraphicsDownload} from './garden-download.mjs';
 import {spelling,correctSpelling,caseOnly} from './spelling-case.mjs';
 import {colourForWord,colouredName} from './flower-colours.mjs';
 import {colourIllustration} from './flower-colour-image.mjs';
@@ -423,6 +424,7 @@ $('clover-travel').onclick=async()=>{
 $('clover-journey').addEventListener('cancel',event=>{if(travellingWithClover)event.preventDefault();});
 
 void boot();
+installGraphicsDownload(()=>profile?speciesForRound(profile.round,catalogSize):[]);
 
 const studyLayout=new ResizeObserver(()=>{document.body.style.setProperty('--deck-height',$('buzzdeck').offsetHeight+'px');document.body.style.setProperty('--keeper-height',$('seedkeeper').offsetHeight+'px');});
 studyLayout.observe($('buzzdeck'));studyLayout.observe($('seedkeeper'));

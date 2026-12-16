@@ -6,16 +6,17 @@ const PLANTS='spelling-bee-plant-models-v1';
 // Refresh Pearltide’s new eyes without clearing the other plant models.
 self.addEventListener('activate',event=>event.waitUntil(Promise.all([ART,PLANTS].map(async name=>{
  const cache=await caches.open(name);
+ if(name===PLANTS)return;
  const stale=(await cache.keys()).filter(req=>/\/plants\/pearltide\.(png|glb)$/.test(new URL(req.url).pathname));
  await Promise.all(stale.map(req=>cache.delete(req)));
 })).catch(()=>{})));
-const artPath=/^\/spelling-bee\/assets\/(?:good-bees|entrance-arch|weeds|wildlife|sanctuary|garden|lumenfrond|plants|hall)\/[\w.-]+\.(?:glb|png|webp)$/;
+const artPath=/^\/spelling-bee\/assets\/(?:good-bees|entrance-arch|weeds|wildlife|sanctuary|garden|lanternwhorl|lumenfrond|plants|hall)\/[\w.-]+\.(?:glb|png|webp)$/;
 self.addEventListener('activate',e=>e.waitUntil(caches.delete('spelling-bee-garden-start-v1').catch(()=>{})));
 self.addEventListener('fetch',event=>{
  const request=event.request,url=new URL(request.url);
  if(request.method!=='GET'||url.origin!==self.location.origin||!artPath.test(url.pathname)||
     request.headers.has('range')||request.cache==='no-store')return;
- const plant=url.pathname.includes('/plants/')&&url.pathname.endsWith('.glb');
+ const plant=/\/(plants|lanternwhorl|lumenfrond)\//.test(url.pathname)&&url.pathname.endsWith('.glb');
  let write;
  const response=(async()=>{
   let cache;
@@ -31,7 +32,7 @@ self.addEventListener('fetch',event=>{
    const copy=network.clone();
    write=(async()=>{
     await cache.put(request,copy);
-    const keys=await cache.keys(),limit=plant?12:64;
+    const keys=await cache.keys(),limit=plant?32:64;
     for(const old of keys.slice(0,Math.max(0,keys.length-limit)))await cache.delete(old);
    })().catch(()=>{});
   }

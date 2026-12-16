@@ -15,6 +15,7 @@ export function createEntryStand(m){
  function textureCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;textures.push(texture);return {canvas:c,ctx:c.getContext('2d'),texture};}
  const display=textureCanvas(1024,256),screenMat=new T.MeshBasicMaterial({map:display.texture});owned.push(screenMat);
  const screen=add(new T.PlaneGeometry(2.75,.68),screenMat,-.25,.122,-.94,top,'type');screen.rotation.x=-Math.PI/2;
+ let showSubmit=false;
  const buttons=[];
  for(const [i,label] of [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ',' ',"'"].entries())buttons.push({action:'key:'+label,label:label===' '?'␣':label,x:-1.4+(i%7)*.39,z:-.33+Math.floor(i/7)*.35,r:.195});
  for(const [i,kind] of ['hear','sentence','definition','partOfSpeech','wordHistory'].entries())buttons.push({action:'rune:'+kind,glyph:kind,x:1.48,z:-1.03+i*.46,r:.22});
@@ -61,13 +62,18 @@ export function createEntryStand(m){
   },
   sync(state){const signature=JSON.stringify(state);if(signature===last)return;last=signature;
    const c=display.ctx;c.fillStyle='#192e2a';c.fillRect(0,0,1024,256);c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle='#efd8a1';c.font='42px Georgia';c.fillText(state.title||'The memory stone',25,37);
-   c.font='40px system-ui';c.fillStyle='#d8e8d6';drawLines(c,state.status||'',25,88,970,43,3);
-   c.fillStyle='#fff5ca';c.font='50px Georgia';const answer=state.answer|| (state.typing?'│':'');c.fillText(answer.length>30?'…'+answer.slice(-30):answer,25,232);
+   showSubmit=!!state.canSubmit;
+   c.font='40px system-ui';c.fillStyle='#d8e8d6';drawLines(c,showSubmit?'Press Enter or tap Submit':state.status||'',25,88,970,43,3);
+   c.fillStyle='#fff5ca';c.font='50px Georgia';const answer=state.answer|| (state.typing?'│':'');c.fillText(answer.length>30?'…'+answer.slice(-30):answer,25,232,showSubmit?605:970);
+   if(showSubmit){
+    c.fillStyle='#ffda73';c.fillRect(650,134,364,114);
+    c.fillStyle='#252011';c.font='bold 62px system-ui';c.fillText('✓ Submit',670,213,326);
+   }
    display.texture.needsUpdate=true;
    plaque.ctx.fillStyle='#302d38';plaque.ctx.fillRect(0,0,512,128);plaque.ctx.fillStyle='#ffe5a0';plaque.ctx.font='32px Georgia';plaque.ctx.textAlign='center';plaque.ctx.fillText(state.fee||'5 HoneyHexes',256,53,480);plaque.ctx.font='25px system-ui';plaque.ctx.fillText(state.prepared?'Seeds remembered':'Seed scanner · coin slot',256,99,480);plaque.texture.needsUpdate=true;
-   buttons.forEach((b,i)=>{const enabled=state.enabled?.includes(b.action),lit=state.lit===b.action;keys.setColorAt(i,new T.Color(lit?'#487d5a':b.glyph?(enabled?'#474052':'#302b39'):(enabled?'#ffffff':'#6f6879')));});keys.instanceColor.needsUpdate=true;
+   buttons.forEach((b,i)=>{const enabled=state.enabled?.includes(b.action),lit=state.lit===b.action;keys.setColorAt(i,new T.Color(showSubmit&&b.action==='submit'?'#ffcd50':lit?'#487d5a':b.glyph?(enabled?'#474052':'#302b39'):(enabled?'#ffffff':'#6f6879')));});keys.instanceColor.needsUpdate=true;
   },
-  hit(ray){const h=ray.intersectObject(root,true)[0];if(!h)return null;const action=h.object===keys?buttons[h.instanceId]?.action:h.object.userData.action;return {action,distance:h.distance};},
+  hit(ray){const h=ray.intersectObject(root,true)[0];if(!h)return null;const action=h.object===screen&&showSubmit&&h.uv.x>=650/1024&&h.uv.y<=.5?'submit':h.object===keys?buttons[h.instanceId]?.action:h.object.userData.action;return {action,distance:h.distance};},
   constrain(position){const dx=position.x-root.position.x,dz=position.z-root.position.z;if(Math.abs(dx)<1.9&&Math.abs(dz)<1.35){if(Math.abs(dx)/1.9>Math.abs(dz)/1.35)position.x=root.position.x+Math.sign(dx||1)*1.9;else position.z=root.position.z+Math.sign(dz||1)*1.35;}},
   dispose(){keys.dispose();geometries.forEach(g=>g.dispose());owned.forEach(mat=>mat.dispose());textures.forEach(t=>t.dispose());}
  };

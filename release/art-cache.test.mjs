@@ -30,8 +30,12 @@ test('Garden art is reusable, version-sensitive and bounded',async()=>{
  assert.equal(await get(file),'asset 1');
  assert.equal(await get(file),'asset 1');
  assert.equal(await get(file+'2'),'asset 2');
- for(let i=0;i<11;i++)await get('assets/plants/'+i+'.glb');
- assert.equal(await get(file),'asset 14');
+ await get('assets/lanternwhorl/lanternwhorl-botanical.glb?v=2');
+ await get('assets/lumenfrond/lumenfrond.glb?v=1');
+ for(let i=0;i<28;i++)await get('assets/plants/'+i+'.glb');
+ assert.equal(await get(file),'asset 1');
+ await get('assets/plants/extra.glb');
+ assert.equal(await get(file),'asset 34');
 });
 test('Game code, API, movies, partial data and private requests bypass the art cache',async()=>{
  const get=await harness(),file='assets/good-bees/clover-v1.glb';
