@@ -1,6 +1,6 @@
-// Small anonymous inbox. No word, access code or player identifier goes into storage.
+// Small anonymous inbox. Separate inbox per bee on shared devices. No words or access codes.
 const rank={mythic:4,legendary:3,rare:2,special:1};
-export function inbox(storage,now=Date.now){
+export function inbox(storage,now=Date.now,scope=""){
  let hive='',key='',state={};
  const lifetime=300000;
  function read(){
@@ -12,7 +12,7 @@ export function inbox(storage,now=Date.now){
  return {
   receive(packet){
    if(!packet?.hive||!Array.isArray(packet.events)||!Number.isFinite(packet.now))return;
-   if(hive!==packet.hive){hive=packet.hive;key='planetTen.herald.v1:'+hive;state={}}
+   if(hive!==packet.hive){hive=packet.hive;key='planetTen.herald.v2:'+hive+':'+scope;state={}}
    read();
    for(const event of packet.events){
     const left=event.expires-packet.now;
@@ -24,7 +24,7 @@ export function inbox(storage,now=Date.now){
   take(){
    if(!hive)return;
    read();
-   const next=Object.values(state).filter(x=>x.event).sort((a,b)=>rank[b.event.priority]-rank[a.event.priority]||a.event.id-b.event.id)[0];
+   const next=Object.values(state).filter(x=>x.event).sort((a,b)=>Number(!!b.event.mine)-Number(!!a.event.mine)||rank[b.event.priority]-rank[a.event.priority]||a.event.id-b.event.id)[0];
    if(!next)return;
    const event=next.event;
    delete next.event;
@@ -35,10 +35,10 @@ export function inbox(storage,now=Date.now){
 }
 
 // Poll outside the game write queue. A slow or unavailable feed never delays a save.
-export function startHerald(client){
+export function startHerald(client,scope){
  let storage;
  try{storage=window.localStorage}catch{}
- const box=inbox(storage);
+ const box=inbox(storage,Date.now,scope);
  let stopped=false,busy=false,timer,failures=0;
  const visible=()=>!stopped&&!document.hidden;
  function schedule(delay){
@@ -61,9 +61,9 @@ export function startHerald(client){
  const resume=()=>schedule(1500+Math.random()*12000);
  const pause=()=>clearTimeout(timer);
  const api={
-  // The presentation layer will call this when it can display a banner.
-  async next(){
-   const claim=()=>visible()&&document.hasFocus()?box.take():undefined;
+  // Only claim an event when the garden is ready.
+  async next(ready=()=>true){
+   const claim=()=>visible()&&document.hasFocus()&&ready()?box.take():undefined;
    return navigator.locks? navigator.locks.request('planet-ten-herald',claim):claim();
   }
  };

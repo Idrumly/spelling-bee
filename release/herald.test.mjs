@@ -55,3 +55,19 @@ test('hidden tabs stop polling and failures back off independently',async t=>{
  host.hidden=false;handlers.visibilitychange();await jobs.get(id).fn();
  assert.equal(calls,1);assert.ok(jobs.get(id).ms>=57000);h.stop();assert.equal(jobs.size,0);
 });
+
+test('only the discovering bee hears Sizzle and receives personal credit',()=>{
+ const garden=n=>track(Array.from({length:n},(_,i)=>i+'-original'));
+ const before=garden(19),after=garden(20);
+ const delta={...discoveries(before,after,120,27),owner:'origin'};
+ const feed=advance(baseline('demo',[before]),[delta],123);
+ const own=packet(feed,125,'origin'),peer=packet(feed,125,'peer');
+ assert.deepEqual(own.events.map(e=>e.type).sort(),['interception','species']);
+ assert.ok(own.events.every(e=>e.mine));
+ assert.deepEqual(peer.events.map(e=>e.type),['species']);
+ assert.ok(!peer.events[0].mine);
+ assert.ok(!JSON.stringify([own,peer]).includes('owner'));
+ assert.equal(discoveries(after,after,124,27).warning,false);
+ assert.equal(discoveries(garden(26),garden(27),125,27).warning,true);
+ assert.equal(discoveries(garden(27),garden(28),126,27).warning,false);
+});

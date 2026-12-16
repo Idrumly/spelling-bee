@@ -19,7 +19,10 @@ export function createGardenSoundscape({onUnavailable=()=>{},makeContext=()=>new
   setVolume(value){volume=Math.max(0,Math.min(1,Number(value)||0));level();},
   setFocus(key,value){if(value)focus.add(key);else focus.delete(key);level();},
   setPaused(value){paused=Boolean(value);void sync();},setHidden(value){hidden=Boolean(value);void sync();},
-  cue(kind){if(focus.size||!audible())return;if(kind==='discover'){tone(392,0,.5,.08);tone(587.33,.16,.65,.055);}else if(kind==='clue')tone(659.25,0,.3,.06);else if(kind==='correct'){tone(523.25,0,.35,.06);tone(659.25,.12,.4,.05);}else if(kind==='seed'){[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,i*.12,.8,.06));}},
+  cue(kind){if(focus.size||!audible())return;if(kind.startsWith('herald-')){
+   const notes=kind==='herald-royal'?[392,523,659,784]:kind==='herald-bloom'?[392,494,587,784,988,1175,1568]:[784,1175,1319];
+   notes.forEach((hz,i)=>tone(hz,i*(kind==='herald-bloom'?.078:.15),.94,.065));
+  }else if(kind==='discover'){tone(392,0,.5,.08);tone(587.33,.16,.65,.055);}else if(kind==='clue')tone(659.25,0,.3,.06);else if(kind==='correct'){tone(523.25,0,.35,.06);tone(659.25,.12,.4,.05);}else if(kind==='seed'){[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,i*.12,.8,.06));}},
   dispose(){disposed=true;clearTimeout(timer);cancelVoices();try{wind?.stop();pad?.stop();void ctx?.close();}catch{}}
  };
 }

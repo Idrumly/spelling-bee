@@ -424,6 +424,9 @@ $('clover-travel').onclick=async()=>{
 $('clover-journey').addEventListener('cancel',event=>{if(travellingWithClover)event.preventDefault();});
 
 void boot();
+void import('/spelling-bee/herald-display.mjs').then(({installHerald})=>installHerald({
+ sound:soundscape,available:()=>!!profile&&!current&&!active&&!worldLoading&&!world?.arriving&&!travellingWithClover&&$('loading')?.hidden!==false
+})).catch(()=>{});
 installGraphicsDownload(()=>profile?speciesForRound(profile.round,catalogSize):[]);
 
 const studyLayout=new ResizeObserver(()=>{document.body.style.setProperty('--deck-height',$('buzzdeck').offsetHeight+'px');document.body.style.setProperty('--keeper-height',$('seedkeeper').offsetHeight+'px');});

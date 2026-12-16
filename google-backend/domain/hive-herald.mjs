@@ -10,9 +10,12 @@ export function collection(service,state){
  return {seeds:Object.keys(state.garden.collection).length,flowers};
 }
 const speciesOf=ids=>new Set(ids.map(id=>Number(id.split('-')[0])));
-export function discoveries(before,after,at){
+// The per-bee draw is stable across retries and devices.
+export function discoveries(before,after,at,secondWarning=29){
+ const previous=speciesOf(before.flowers).size,current=speciesOf(after.flowers).size;
+ const warning=[20,secondWarning].some(n=>previous<n&&current>=n);
  const prior=new Set(before.flowers);
- return {at,seeds:after.seeds-before.seeds,flowers:after.flowers.filter(id=>!prior.has(id)),
+ return {at,warning,seeds:after.seeds-before.seeds,flowers:after.flowers.filter(id=>!prior.has(id)),
   full:speciesOf(before.flowers).size<speciesCount&&speciesOf(after.flowers).size===speciesCount,
   complete:prior.size<combinationCount&&after.flowers.length===combinationCount};
 }
@@ -27,7 +30,7 @@ export function advance(feed,changes,now){
  for(const change of [...changes].sort((a,b)=>a.at-b.at)){
   const at=Math.min(change.at,now),expires=at+lifetime;
   function emit(type,priority,extra={}){
-   if(expires>now)events.push({id:++sequence,type,priority,at,expires,...extra});
+   if(expires>now)events.push({id:++sequence,type,priority,at,expires,owner:change.owner,...extra});
   }
   for(const code of change.flowers){
    const [index,colour]=code.split('-'),i=Number(index);
@@ -37,6 +40,7 @@ export function advance(feed,changes,now){
    else if(!found.has(code))emit('colour','rare',detail);
    found.add(code);species.add(i);
   }
+  if(change.warning&&change.owner)emit('interception','legendary');
   if(change.full)emit('species-complete','legendary');
   if(change.complete)emit('journal-complete','mythic');
   for(let n=100*(Math.floor(total/100)+1);n<=total+change.seeds;n+=100)
@@ -45,6 +49,13 @@ export function advance(feed,changes,now){
  }
  return {...feed,total,sequence,found:[...found],events:events.slice(-256)};
 }
-export function packet(feed,now){
- return {hive:feed.id,now,events:feed.events.filter(e=>e.expires>now)};
+export function packet(feed,now,viewer){
+ // Strip the internal routing stamp, including on cached responses.
+ const events=[];
+ for(const {owner,...event} of feed.events){
+  const mine=!!owner&&owner===viewer;
+  if(event.expires<=now||(event.type==='interception'&&!mine))continue;
+  events.push(mine?{...event,mine:true}:event);
+ }
+ return {hive:feed.id,now,events};
 }

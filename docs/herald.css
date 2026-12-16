@@ -1,0 +1,68 @@
+.herald-showing #flight-guide{visibility:hidden}
+.hive-banner{
+ --gold:#ffdb82;position:fixed;z-index:125;top:18px;left:50%;transform:translateX(-50%);
+ width:min(660px,calc(100vw - 810px));pointer-events:none;isolation:isolate;
+ color:#fff3ce;text-align:center;text-shadow:0 2px 3px #000;animation:heraldEnter .6s both;
+}
+.herald-strip{display:flex;align-items:center;justify-content:center;position:relative;min-height:76px;box-sizing:border-box;padding:12px 38px 14px 74px;filter:drop-shadow(0 6px 7px #07061272)}
+.herald-copy{position:relative;animation:heraldText .85s both}
+.herald-title{color:#ffe9ae;font:700 12px/1.25 Georgia,serif;text-transform:uppercase;letter-spacing:.25em;margin-bottom:4px}
+.herald-title:before,.herald-title:after{content:'✦';color:var(--gold);display:inline-block;margin:0 12px;text-shadow:0 0 9px #f6ab38}
+.herald-text{font:600 clamp(17px,1.45vw,22px)/1.2 Georgia,serif;text-wrap:balance}
+.herald-text strong{color:var(--gold);font-weight:700;text-shadow:0 1px 2px black,0 0 12px #ffc44255}
+.herald-mine{color:#fff3bd;font:600 14px/1.3 system-ui;margin-top:5px;text-wrap:balance}
+.herald-icon{position:absolute;left:0;top:50%;transform:translateY(-50%);width:76px;aspect-ratio:1;background:url(./herald-emblems.webp) no-repeat 0 center/300% 100%;filter:drop-shadow(0 2px 4px #0009)}
+.royal .herald-strip{background:linear-gradient(#142344,#091324 48%,#14243f);border-block:2px solid #eab958;border-radius:7% / 21%;box-shadow:inset 0 0 0 2px #493622,inset 0 0 24px #02050c}
+.royal .herald-strip:before,.royal .herald-strip:after{content:'';position:absolute;top:28%;left:-22px;width:36px;height:88%;z-index:-1;clip-path:polygon(0 0,100% 10%,100% 100%,0 91%,37% 45%);background:linear-gradient(170deg,#af761f,#182848 12%,#071224 50%,#26354e 78%,#ebb342 85%,#331c09)}
+.royal .herald-strip:after{left:auto;right:-22px;transform:scaleX(-1)}
+.royal .herald-icon{width:84px;left:-8px;animation:heraldSeal .8s both}
+.pollen .herald-strip{padding:10px 78px 16px 23px;background:radial-gradient(ellipse 53% 68%,#100e29 22%,#100d25e8 63%,transparent)}
+.pollen .herald-icon{left:auto;right:0;background-position:50% center;filter:drop-shadow(0 0 9px #ffbf5799);animation:heraldFly 1.3s ease-out both}
+.herald-fx{position:absolute;inset:0;pointer-events:none;z-index:-1}
+.pollen .herald-fx{z-index:1}
+.pollen .herald-fx:before{content:'';position:absolute;inset:60% 7% 4% 2%;border-radius:50%;border-bottom:1px solid #ffd381;filter:drop-shadow(0 0 4px #ffb239);animation:heraldTrail 1.3s both}
+.herald-fx i{position:absolute;width:var(--size);height:var(--size);border-radius:50%;box-shadow:0 0 6px 1px #ffa226;background:#fffac1;animation:heraldDust 2s var(--delay) infinite}
+.bloom .herald-strip{border-radius:50px 16px 50px 16px;background:linear-gradient(165deg,#224637,#062925 45%,#113532);border-block:1px solid #ccb365;box-shadow:inset 0 0 16px #001216,inset 0 0 0 3px #92aa5438}
+.bloom .herald-icon{background-position:100% center;width:93px;left:-17px;animation:heraldBloom 1.2s both}
+.herald-sprig{position:absolute;width:35%;height:20px;border-bottom:2px solid #b29e46;border-radius:50%;transform-origin:left;display:flex;align-items:end;gap:4%;animation:heraldVine 1.25s both}
+.herald-sprig.left{bottom:-7px;left:7%}
+.herald-sprig.right{right:4%;top:-6px;transform-origin:center;rotate:180deg}
+.herald-sprig i{height:12px;width:15%;border-radius:100% 0;background:linear-gradient(165deg,#cfe286,#3a702f 52%,#163512);transform:rotate(-14deg);box-shadow:0 2px 3px #071a11}
+.herald-sprig i:nth-child(even){transform:translateY(7px) rotate(35deg)}
+.herald-sprig.right i:first-child{background:#ccffe3;box-shadow:0 0 11px #8fffcf}
+.hive-banner.signal{--gold:#ffb955;color:#fff6e3;animation:none}
+.signal .herald-strip{background:linear-gradient(90deg,transparent,#370b0bf2 10%,#1c0909fa 50%,#370b0bf2 90%,transparent);padding:12px 7%;animation:heraldEnter .7s both}
+.signal .herald-strip:after,.signal .herald-strip:before{content:'';position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,#da4222,#ffc166,#da4222,transparent)}
+.signal .herald-strip:after{top:auto;bottom:0}
+.signal .herald-title{color:#ffc189;letter-spacing:.15em}
+.signal .herald-icon{display:none}
+.signal .herald-fx{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at center,transparent 32%,#a1171026 62%,#b800009c 100%),linear-gradient(90deg,#d22b0c88,transparent 12% 88%,#d22b0c88);animation:heraldHeat 1.35s both}
+.hive-banner.signal{transform:none;left:0;width:100%}
+.signal .herald-strip{width:min(685px,calc(100vw - 754px));margin:auto;padding-inline:38px}
+.signal .herald-fx i{background:#ffd373;border-radius:80% 10%;box-shadow:0 0 6px 2px #ff5800;animation:heraldEmber 5s var(--delay) linear infinite}
+.hive-banner.leaving{animation:heraldLeave .48s both}
+@keyframes heraldEnter{from{opacity:0;translate:0 -13px}to{opacity:1;translate:0 0}}
+@keyframes heraldText{0%,25%{opacity:0}100%{opacity:1}}
+@keyframes heraldSeal{from{scale:.5;rotate:-15deg}to{scale:1;rotate:0deg}}
+@keyframes heraldBloom{from{scale:.12;rotate:-45deg}75%{scale:1.07}to{scale:1;rotate:0deg}}
+@keyframes heraldVine{from{scale:0 1}to{scale:1}}
+@keyframes heraldTrail{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes heraldFly{0%{translate:-42vw 6px;opacity:0}25%{opacity:1}65%{translate:-9vw -15px}to{translate:0 0}}
+@keyframes heraldDust{0%,100%{opacity:0}50%{opacity:1}to{translate:5px -10px}}
+@keyframes heraldHeat{from{opacity:0}to{opacity:1}}
+@keyframes heraldEmber{0%,100%{opacity:0}15%,68%{opacity:.95}to{transform:translate(20px,-108vh) rotate(220deg)}}
+@keyframes heraldLeave{to{opacity:0}}
+@media(max-width:1180px){.hive-banner,.signal .herald-strip{width:min(620px,89vw)}.hive-banner{top:154px}}
+@media(max-width:650px){
+ .signal .herald-title:before,.signal .herald-title:after{display:none}
+ .hive-banner{top:172px}.herald-strip,.pollen .herald-strip{padding:10px 12px 12px 54px}
+ .pollen .herald-strip{padding:12px 54px 14px 12px;background:linear-gradient(90deg,#120c29af,#120c29f5 40% 70%,transparent);border-radius:22px}
+ .herald-title,.signal .herald-title{font-size:10px;letter-spacing:.1em}.herald-title:before,.herald-title:after{margin:0 5px}
+ .herald-text{font-size:16px}.herald-mine{font-size:12px}
+ .herald-icon,.bloom .herald-icon,.royal .herald-icon{width:63px;left:-10px}
+ .pollen .herald-icon{right:-5px;left:auto}.signal .herald-strip{padding-inline:12px}
+}
+@media(max-height:520px){.hive-banner,.signal .herald-strip{width:min(510px,76vw)}.hive-banner{top:115px}}
+.hive-banner.still,.hive-banner.still *,.hive-banner.still *:before{animation:none}
+.hive-banner.still .herald-fx i{display:none}
+@media(prefers-reduced-motion:reduce){.hive-banner,.hive-banner *,.hive-banner *:before{animation:none!important}.herald-fx i{display:none}}

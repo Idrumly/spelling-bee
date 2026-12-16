@@ -121,7 +121,7 @@ async function connect(token){
  client=next;session=start;bee=session.bee;
  void import('/spelling-bee/hive-herald.mjs').then(({startHerald})=>{
   if(client!==next)return;
-  herald=startHerald(next);
+  herald=startHerald(next,start.bee);
   if(feed)herald.receive(feed);
  }).catch(()=>{});
  openingGarden=location.pathname.endsWith('/flower-garden.html')?{bee,value:start,expires:Date.now()+5000}:null;
