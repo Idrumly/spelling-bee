@@ -16,10 +16,10 @@ export function createHallQuestion({dais,focus,wake,paint,onComplete=()=>{},onCe
  const $=id=>document.getElementById(id),status=$('question-status'),input=$('question-answer'),submit=$('question-submit');
  const bee=new URLSearchParams(location.search).get('bee')||'preview',letters=createHeroAlphabet(),memory=createMemoryAudio();
  let active=false,busy=false,question=null,attemptId=null,epoch=0,player=null,heard=false,audioTicket=0,loadingTimer=null,mode='test',result=null,practiceIndex=0,practiceStreak=0,aligned=false,seedView=null;
- const collector=document.createElement('aside');collector.id='hall-seedkeeper';collector.hidden=true;collector.setAttribute('aria-label','Portable seed collector practice');collector.innerHTML='<div class=keeper-heading>SEEDKEEPER <span>Remember with your memory seed</span></div><div id=practice-seed></div><div id=practice-card></div>';document.body.append(collector);
+ const collector=document.createElement('aside');collector.id='hall-seedkeeper';collector.hidden=true;collector.setAttribute('aria-label','Portable seed collector practice');collector.innerHTML='<div class=keeper-heading><div>SEEDKEEPER <span>Practice · Esc to leave</span></div></div><div id=practice-seed></div><div id=practice-card></div>';document.body.append(collector);
  const card=createPracticeCard(collector.querySelector('#practice-card'));
  const portableNodes=['question-title','question-status','question-form','question-clues','question-stop','question-close'].map(id=>{const node=$(id),anchor=document.createComment(id);node.before(anchor);return {node,anchor};});
- function showCollector(){for(const {node} of portableNodes)collector.append(node);collector.hidden=false;document.body.classList.add('collector-practice');$('question-close').textContent='Put away collector';}
+ function showCollector(){for(const {node} of portableNodes)collector.append(node);collector.querySelector('.keeper-heading').append($('question-close'));collector.hidden=false;collector.scrollTop=0;document.body.classList.add('collector-practice');$('question-close').textContent='End practice';}
  function hideCollector(){card.clear();seedView?.dispose();seedView=null;for(const {node,anchor} of portableNodes)anchor.after(node);collector.hidden=true;document.body.classList.remove('collector-practice');$('question-close').textContent='Back to Hall';}
 
  const labels={flowerPrompt:'Hear the word',sentence:'Sentence',definition:'Meaning',partOfSpeech:'Word type',wordHistory:'Word history'};
@@ -38,7 +38,7 @@ export function createHallQuestion({dais,focus,wake,paint,onComplete=()=>{},onCe
   for(const e of $('question-form').querySelectorAll('input,button'))e.disabled=!canType();
   submit.disabled=!(canType()||canAdvance());
   $('question-close').disabled=busy;
-  submit.textContent=mode==='practice-show'?'Hide & spell':mode==='practice-done'?'Continue':mode==='practice-hide'?'Check spelling':mode==='result'?(result?.status==='perfect'?'Return to garden':'Use seed collector'):'Submit spelling';
+  submit.textContent=mode==='practice-show'?'Hide & spell':mode==='practice-done'?(practiceIndex+1===result.missed.length?'Finish practice':'Next word'):mode==='practice-hide'?'Check spelling':mode==='result'?(result?.status==='perfect'?'Return to garden':'Use seed collector'):'Submit spelling';
   for(const [kind,b] of Object.entries(clueButtons)){b.disabled=busy||mode==='result'||!!question?.saved||!question?.audio?.[kind];}
   $('question-retry').hidden=mode==='result'||!!question&&(question.saved||!!question.audio?.flowerPrompt);
  }
@@ -55,8 +55,8 @@ export function createHallQuestion({dais,focus,wake,paint,onComplete=()=>{},onCe
  async function request(action,extra={}){const r=await fetch('/api/hall-question',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({bee,attemptId,action,...extra}),cache:'no-store',signal:AbortSignal.timeout(90000)});const d=await r.json();if(!r.ok)throw Error(d.error||'The Hall could not complete that request.');return d;}
  async function motion(){wake();const start=performance.now();while(dais.busy&&active&&performance.now()-start<6000)await new Promise(r=>setTimeout(r,40));paint();}
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
- function resultMessage(){return result.status==='perfect'?`Perfect! ${result.score} / ${result.wordCount}. You earned ${result.prizeHalfHexes/2} HoneyHexes. Your pouch holds ${result.balanceHalfHexes/2}. Touch ✓ to return to the garden.`:`${result.score} / ${result.wordCount}. No prize this time. Touch ✓ to take out your seed collector for missed-word practice, or use the coin slot for another test.`;}
- function practiceMessage(){return mode==='practice-show'?`Practice · ${practiceStreak} / 3. Study the card, then hide it and spell from memory.`:mode==='practice-done'?'Remembered three times! Touch ✓ to continue.':`Practice · ${practiceStreak} / 3. Spell it from memory, then touch ✓.`;}
+ function resultMessage(){return result.status==='perfect'?`Perfect! ${result.score} / ${result.wordCount}. You earned ${result.prizeHalfHexes/2} HoneyHexes. Your pouch holds ${result.balanceHalfHexes/2}. Touch ✓ to return to the garden.`:`${result.score} / ${result.wordCount}. No prize this time. Touch ✓ to practise missed words or choose Retake test.`;}
+ function practiceMessage(){return mode==='practice-show'?`Practice · ${practiceStreak} / 3. Study the card, then hide it and spell from memory.`:mode==='practice-done'?'Remembered three times! Continue or retake the test.':`Practice · ${practiceStreak} / 3. Spell it from memory, then touch ✓.`;}
  async function present(turn=false){
   const ticket=epoch;mode='test';question=null;heard=false;input.value='';setShift(false);controls();status.textContent='Calling the next flower…';
   const q=await request('current');if(ticket!==epoch||!active)return;question=q;
@@ -85,7 +85,7 @@ export function createHallQuestion({dais,focus,wake,paint,onComplete=()=>{},onCe
   e.preventDefault();if(busy)return;
   if(mode==='result'){if(result?.status==='perfect'){busy=true;controls();try{await onReturn(result);}catch(e){status.textContent=e.message;}finally{busy=false;controls();paint();}return;}if(result?.missed?.length){practiceIndex=0;await practiceNext();}return;}
   if(mode==='practice-show'){card.hide(practiceStreak);mode='practice-hide';input.value='';setShift(false);status.textContent=practiceMessage();controls();input.focus({preventScroll:true});return;}
-  if(mode==='practice-done'){if(++practiceIndex<result.missed.length)await practiceNext();else{hideCollector();mode='result';question=result;dais.lower(reduced());wake();status.textContent='Practice complete. Use the coin slot when you are ready for another Spelling Bee.';controls();}return;}
+  if(mode==='practice-done'){if(++practiceIndex<result.missed.length)await practiceNext();else close();return;}
   if(!canType()||!input.value.trim())return;
   if(mode==='practice-hide'){
    const capital=caseOnly(input.value,question.word),correct=correctSpelling(input.value,question.word);practiceStreak=correct?practiceStreak+1:0;mode=practiceStreak===3?'practice-done':'practice-show';input.value='';setShift(false);status.textContent=correct?practiceMessage():capital?'Check the capital letter. Use Shift before you type it.':'Look again at the card. Your three-in-a-row practice begins again.';
@@ -103,6 +103,10 @@ export function createHallQuestion({dais,focus,wake,paint,onComplete=()=>{},onCe
  $('question-retry').onclick=()=>void load();
  function close(){if(busy)return;epoch++;active=false;stopAudio();hideCollector();host.hidden=true;document.body.classList.remove('answering');dais.setProjectionVisible(false);paint();document.getElementById('scene').focus({preventScroll:true});}
  $('question-close').onclick=close;
+ collector.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||e.isComposing)return;
+  e.preventDefault();e.stopPropagation();close();
+ },true);
  const hidden=()=>{if(document.hidden&&active){stopAudio();status.textContent=mode==='result'?resultMessage():mode.startsWith('practice')?practiceMessage():'Audio paused. Press a rune when you are ready to listen again.';}};
  document.addEventListener('visibilitychange',hidden);
  const observer=new MutationObserver(()=>paint());observer.observe(host,{subtree:true,childList:true,characterData:true,attributes:true});
@@ -110,8 +114,33 @@ export function createHallQuestion({dais,focus,wake,paint,onComplete=()=>{},onCe
  const runeKinds={hear:'flowerPrompt',sentence:'sentence',definition:'definition',partOfSpeech:'partOfSpeech',wordHistory:'wordHistory'};
  const controlsByAction={shift:'question-shift',delete:'question-delete',clear:'question-clear',submit:'question-submit',stop:'question-stop',leave:'question-close'};
  function focusedAction(){const el=document.activeElement;const index=[...$('question-keys').children].indexOf(el);if(index>=0)return 'key:'+([... 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',' ',"'"][index]);for(const [r,k] of Object.entries(runeKinds))if(clueButtons[k]===el)return 'rune:'+r;return Object.entries(controlsByAction).find(([,id])=>$(id)===el)?.[0];}
- return {announce(message){status.textContent=message;paint();},get active(){return active;},get practicing(){return !collector.hidden;},get busy(){return busy||!collector.hidden;},get complete(){return !!result;},get typing(){return document.activeElement===input;},blur(){input.blur();},
+ return {announce(message){status.textContent=message;paint();},get active(){return active;},close,get working(){return busy;},get practicing(){return !collector.hidden;},get busy(){return busy||!collector.hidden;},get complete(){return !!result;},get typing(){return document.activeElement===input;},blur(){input.blur();},
  snapshot(){if(!collector.hidden)return {title:'Seed collector practice',status:'Practise with your memory seed. Put the collector away to return to the test stone.',answer:'',enabled:[]};const enabled=[];if(canType())enabled.push(...[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ',' ',"'"].map(k=>'key:'+k),'shift','delete','clear','submit','type');if(canAdvance())enabled.push('submit','type');for(const [r,k] of Object.entries(runeKinds))if(!clueButtons[k].disabled)enabled.push('rune:'+r);if(!busy)enabled.push('leave');if(player)enabled.push('stop');return {title:$('question-title').textContent,status:status.textContent,answer:mode==='practice-show'?spelling(question?.word||''):input.value,typing:document.activeElement===input,enabled,lit:shifted?'shift':focusedAction()||Object.entries(runeKinds).find(([r,k])=>clueButtons[k].classList.contains('listening'))?.map((x,i)=>i===0?'rune:'+x:x)[0]};},
  activate(action){if(!active||!collector.hidden)return;if(action==='type'){if(canAdvance()){submit.click();return;}if(canType())input.focus({preventScroll:true});else if(!$('question-retry').hidden)$('question-retry').click();return;}if(action.startsWith('rune:')){clueButtons[runeKinds[action.slice(5)]]?.click();return;}if(action.startsWith('key:')){const index=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ',' ',"'"].indexOf(action.slice(4));$('question-keys').children[index]?.click();return;}const button=$(controlsByAction[action]);if(button&&!button.hidden)button.click();},
  open(id){if(active&&id===attemptId)return;hideCollector();epoch++;stopAudio();mode='test';result=null;aligned=false;attemptId=id;active=true;host.hidden=false;document.body.classList.add('answering');focus();$('question-title').focus();void load();},dispose(){observer.disconnect();epoch++;active=false;stopAudio();memory.dispose();document.removeEventListener('visibilitychange',hidden);hideCollector();collector.remove();host.remove();}};
+}
+
+// Share the station's normal admission checks. Closing practice never spends hexes.
+export function createRetestButton(){
+ const button=document.createElement('button');
+ button.type='button';button.id='hall-retest';button.hidden=true;
+ document.body.append(button);
+ return function sync(question,admission,ready,near){
+  const practice=question?.practicing;
+  const visible=ready&&question&&admission?.lastResultId&&!admission.prepared&&
+   (practice||near)&&(admission.canPay||admission.busy);
+  if(!visible){if(!button.hidden)button.hidden=true;return;}
+  const parent=practice?document.querySelector('#hall-seedkeeper .keeper-heading'):document.body;
+  if(button.parentNode!==parent)parent.append(button);
+  if(button.hidden)button.hidden=false;
+  const disabled=question.working||admission.busy;
+  if(button.disabled!==disabled)button.disabled=disabled;
+  const label=admission.busy?'Checking seeds…':'Retake test · '+admission.fee;
+  if(button.textContent!==label)button.textContent=label;
+  button.onclick??=()=>{
+   if(button.hidden||button.disabled||!admission.canPay||question.working)return;
+   if(question.active)question.close();
+   void admission.scan();
+  };
+ };
 }

@@ -8,3 +8,13 @@
 #hall-seedkeeper .question-actions{display:flex;gap:6px;margin:7px 0}#hall-seedkeeper .question-actions button{flex:1}#hall-seedkeeper #question-clues{display:flex;gap:7px;margin:6px 0}#hall-seedkeeper #question-clues button{flex:1;color:#bcf6b5;background:#20382c}#hall-seedkeeper svg{width:26px;height:26px}#hall-seedkeeper #question-close{width:100%}#hall-seedkeeper #question-stop{margin:4px 0;width:100%}
 body.collector-practice #station-help,body.collector-practice #move,body.collector-practice nav,body.collector-practice #diagnostics{visibility:hidden}
 @media(max-width:700px){#hall-seedkeeper{right:7px;bottom:7px;width:calc(100vw - 14px);padding:10px 12px;max-height:97dvh}#hall-seedkeeper .card-well{padding-left:0;padding-right:0}#hall-seedkeeper #question-keys{gap:3px}}
+
+/* Keep both exits visible above the scrolling keyboard. */
+#hall-seedkeeper{scroll-padding-top:84px}
+#hall-seedkeeper .keeper-heading{position:sticky;top:-16px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#402a1e;padding:12px 16px;margin:-16px -20px 8px;font-size:15px;letter-spacing:1px}
+#hall-seedkeeper #question-close{width:auto;min-height:44px;padding:7px 10px}
+#hall-seedkeeper #hall-retest,body>#hall-retest{color:#30200f;background:linear-gradient(#ffefbb,#e9bd60);border:1px solid #ffdf8a;border-radius:10px;min-height:44px;padding:8px 12px;font:700 15px/1.2 system-ui;cursor:pointer;box-shadow:0 3px 10px #150e0c66}
+body>#hall-retest{position:fixed;z-index:39;top:72px;left:50%;transform:translateX(-50%);max-width:90vw}
+#hall-retest[hidden]{display:none}
+#hall-retest:focus-visible,#hall-seedkeeper #hall-retest:focus-visible{outline:3px solid #593618;outline-offset:-4px}
+@media(max-width:700px){#hall-seedkeeper .keeper-heading{top:-10px;margin:-10px -12px 8px;padding:8px 12px}#hall-seedkeeper .keeper-heading>div{display:none}#hall-seedkeeper #hall-retest{font-size:14px;flex:1}body>#hall-retest{top:52px;width:max-content}}
