@@ -9,7 +9,7 @@ import {faceFlowerPose,flowerFaceHeight} from './flower-conversation.mjs';
 import {createGardenLandscape,soilTexture} from './garden-landscape.mjs';
 import {createGardenStones} from './garden-stones.mjs';
 import {studyCameraPosition} from './garden-study-camera.mjs';
-import {createGardenBloom} from './garden-bloom.mjs';
+import {createGardenBloom} from './garden-bloom.mjs?v=bloom5';
 import {createGardenHabitats} from './garden-habitats.mjs';
 import {inHabitat,nurseryPositions} from './habitat-designs.mjs';
 import {createGardenTrails} from './garden-trails.mjs';
@@ -119,7 +119,7 @@ export async function createGroveWorld({canvas,onFailure,onDiscover=()=>{},onInt
   for(const [i,m]of models)if(!wanted.has(i)){scene.remove(m.group);m.dispose();models.delete(i);showPoster(i,bloom.visiblePortrait(i)&&i<total&&!studying&&(i===0||Math.hypot(habitats[i].x-player.x,habitats[i].z-player.z)<26));}
   // Spread background decoding across frames. A nearby pod always gets priority.
   let background=0;
-  for(const {i,d}of closest)if(!models.has(i)){
+  for(const {i,d}of closest)if(!models.has(i)&&!bloom.illustrated(i)){
    if(d>8&&background++>0)continue;const h=habitats[i],m=createGardenPlant(species[i],{awake:true,colour:colours[i]});m.group=new T.Group();m.group.position.set(h.x,heightAt(h.x,h.z),h.z);m.nursery=[];m.root.visible=bloom.progress(i)>0;m.root.scale.setScalar(1.7);m.group.add(m.root);m.group.visible=false;scene.add(m.group);models.set(i,m);m.ready.then(()=>{if(disposed||models.get(i)!==m)return;m.update(0,{motion:false});for(const [n,pos]of nurseryPositions(i).entries()){const baby=m.body.clone(true);const bx=pos.x-h.x,bz=pos.z-h.z;baby.position.set(bx,heightAt(h.x+bx,h.z+bz)-heightAt(h.x,h.z),bz);baby.scale.setScalar(.33+n*.09);baby.rotation.y=(n-1)*.6;baby.visible=bloom.progress(i)===1;m.nursery.push(baby);m.group.add(baby);}m.loaded=true;m.group.visible=!studying;posters[i].visible=false;wake();}).catch(()=>{if(models.get(i)===m){scene.remove(m.group);m.dispose();models.delete(i);}});}
  }
  const guide=flightGuide(canvas);
@@ -127,8 +127,11 @@ export async function createGroveWorld({canvas,onFailure,onDiscover=()=>{},onInt
  const limitPitch=value=>Math.max(-.7,Math.min(.7,value));
  function blocked(){return preparing||!!arrival||paused||studying||!enabled||document.hidden||!!document.querySelector('dialog[open]');}
  function persist(){if(arrival)return;onSave({arrivalSeen,elderCalled,found:[...found],wildlife:[...wildlife],position:{...player}});}
- function interact(){if(!blocked()&&nearClover()){askClover();return;}if(!blocked()&&activity){const ray=new T.Raycaster();ray.setFromCamera(new T.Vector2(0,0),camera);if(activity.use?.(ray,{centerAction:true}))return;}if(blocked()||nearest<0||!models.get(nearest)?.loaded||bloom.progress(nearest)<.98)return;keys.clear();player=faceFlowerPose(player,{...habitats[nearest],faceHeight:newPlantDetails[species[nearest]]?.faceHeight});if(document.pointerLockElement===canvas)document.exitPointerLock();onInteract(nearest);}
- function checkNearby(){nearest=-1;let d=5.8;habitats.slice(0,total).forEach((h,i)=>{const n=Math.hypot(h.x-player.x,h.z-player.z);if(n<d){d=n;nearest=i;}});if(nearest>=0&&bloom.progress(nearest)>=.98&&!found.includes(nearest)){found.push(nearest);onDiscover(nearest);persist();if(!atShed)onNotice('Discovered '+speciesNames[species[nearest]]+' in '+habitats[nearest].name+'.');}const b=document.getElementById('explore-interact');if(b&&nearClover()){b.hidden=false;b.disabled=false;b.textContent=getCollected().length===total?'Go to the test with Elder Clover · E':'Ask Elder Clover · E';}else if(b){b.hidden=nearest<0;b.disabled=nearest>=0&&(!models.get(nearest)?.loaded||bloom.progress(nearest)<.98);b.textContent=nearest<0?'': (b.disabled?(scannerReady()?'Stop here · Flower awakening…':'Sleeping pod · Seed Collector needed'):(getCollected().includes(nearest)?'Review ':'Study ')+speciesNames[species[nearest]].replace(/^Lumenfrond$/i,'Lumen Frond')+' · E');}canvas.dataset.nearest=String(nearest);}
+ function canStudy(i){
+  return i>=0&&bloom.progress(i)>=.98&&(models.get(i)?.loaded||bloom.illustrated(i));
+ }
+ function interact(){if(!blocked()&&nearClover()){askClover();return;}if(!blocked()&&activity){const ray=new T.Raycaster();ray.setFromCamera(new T.Vector2(0,0),camera);if(activity.use?.(ray,{centerAction:true}))return;}if(blocked()||!canStudy(nearest))return;keys.clear();player=faceFlowerPose(player,{...habitats[nearest],faceHeight:newPlantDetails[species[nearest]]?.faceHeight});if(document.pointerLockElement===canvas)document.exitPointerLock();onInteract(nearest);}
+ function checkNearby(){nearest=-1;let d=5.8;habitats.slice(0,total).forEach((h,i)=>{const n=Math.hypot(h.x-player.x,h.z-player.z);if(n<d){d=n;nearest=i;}});if(nearest>=0&&bloom.progress(nearest)>=.98&&!found.includes(nearest)){found.push(nearest);onDiscover(nearest);persist();if(!atShed)onNotice('Discovered '+speciesNames[species[nearest]]+' in '+habitats[nearest].name+'.');}const b=document.getElementById('explore-interact');if(b&&nearClover()){b.hidden=false;b.disabled=false;b.textContent=getCollected().length===total?'Go to the test with Elder Clover · E':'Ask Elder Clover · E';}else if(b){b.hidden=nearest<0;b.disabled=nearest>=0&&!canStudy(nearest);b.textContent=nearest<0?'': (b.disabled?(scannerReady()?'Stop here · Flower awakening…':'Sleeping pod · Seed Collector needed'):(getCollected().includes(nearest)?'Review ':'Study ')+speciesNames[species[nearest]].replace(/^Lumenfrond$/i,'Lumen Frond')+' · E');}canvas.dataset.nearest=String(nearest);}
  function callElder(){if(elderCalled)return;elderCalled=true;elder.visible=true;elderFlight=reduced.matches?null:{elapsed:0};if(!elderFlight)elder.position.set(elderX,heightAt(elderX,elderZ),elderZ);wake();}
  function nextFlower(){
   const collected=getCollected(),unseen=nearestUnfound(player,[...found,...collected],total);
@@ -178,7 +181,7 @@ export async function createGroveWorld({canvas,onFailure,onDiscover=()=>{},onInt
     if(nearClover())askClover();
     else if(atShed)onNotice('Fly closer to Elder Clover by the shed, then press E.');
     else if(!activity&&Math.hypot(player.x-elder.position.x,player.z-elder.position.z)<7)pointToFlower();
-   }else{const m=models.get(nearest);if(m&&ray.intersectObject(m.root,true).length)interact();else if(e.pointerType==='mouse'&&!document.pointerLockElement)void mouseLook();}}drag=null;}
+   }else{const m=models.get(nearest);const target=m?.loaded?m.root:posters[nearest];if(target?.visible&&ray.intersectObject(target,true).length)interact();else if(e.pointerType==='mouse'&&!document.pointerLockElement)void mouseLook();}}drag=null;}
  function captureLost(){drag=null;}
  function lockChanged(){
   const locked=document.pointerLockElement===canvas;
@@ -207,7 +210,7 @@ export async function createGroveWorld({canvas,onFailure,onDiscover=()=>{},onInt
   if(reduced.matches){player.yaw=hintTarget;hintTarget=null;}
   onNotice('Fly to Clover outside his shed by the entrance arch. Click him or press E.');wake();
  },get navigation(){
-  return {position:{...player},clover:{x:elderX,z:elderZ},nearClover:nearClover(),nearest,ready:nearest>=0&&models.get(nearest)?.loaded&&bloom.progress(nearest)>=.98};
+  return {position:{...player},clover:{x:elderX,z:elderZ},nearClover:nearClover(),nearest,ready:canStudy(nearest)};
  },nextFlower,hint:pointToFlower,interact,replayArrival,home(){studying=false;studyIndex=-1;studyTarget=null;studyBlend=0;player={...spawn};hintTarget=null;callElder();stream();clear();onNotice('Back at Elder Clover’s welcome glade.');wake();},moveKey(code,pressed){if(pressed&&!blocked()){keys.add(code);hintTarget=null;}else keys.delete(code);wake();},mouseLook,dispose(){guide?.dispose();disposed=true;elderActor.dispose();arrivalBee?.dispose();bloom.dispose();arch.dispose();entryOverlay.remove();document.body.classList.remove('arriving');clear();cancelAnimationFrame(frame);if(document.pointerLockElement===canvas)document.exitPointerLock();document.removeEventListener('keydown',keydown);document.removeEventListener('keyup',keyup);window.removeEventListener('blur',clear);window.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',visibility);canvas.removeEventListener('pointerdown',down);canvas.removeEventListener('pointermove',move);canvas.removeEventListener('pointerup',up);canvas.removeEventListener('pointercancel',clear);canvas.removeEventListener('lostpointercapture',captureLost);document.removeEventListener('pointerlockchange',lockChanged);canvas.removeEventListener('webglcontextlost',loss);reduced.removeEventListener('change',wake);for(const m of models.values()){scene.remove(m.group);m.dispose();}disposePlant(scene);textures.forEach(t=>t.dispose());renderer.dispose();}};
 }
 
