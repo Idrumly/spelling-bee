@@ -247,7 +247,7 @@ function arrangeGrove(){
  document.body.style.setProperty('--grove-pan',Math.sin(groveIndex*2*Math.PI/total)*25+'px');world?.show(groveIndex,total,false);
 }
 function turnGrove(delta){if(!profile||profile.round.length<2)return;groveIndex+=delta;arrangeGrove();}
-function renderGarden(){closePortrait();stop();review=null;current=null;memory=false;document.body.classList.remove('studying','world-study');$('encounter').hidden=true;$('garden').hidden=false;$('plant-path').replaceChildren();profile.round.forEach((w,i)=>{const b=document.createElement('button');b.className='plant-choice'+(profile.collection[w]?' collected':'');const label=document.createElement('span');label.textContent=flowerName(i)+(profile.collection[w]?' · seed collected':'');b.append(label);b.onclick=()=>{if(Date.now()<suppressPlantClickUntil)return;if(i!==groveIndex){groveIndex=i;arrangeGrove();}else openFlower(w,false);};$('plant-path').append(b);});arrangeGrove();updateHud();}
+function renderGarden(){closePortrait();stop();review=null;current=null;mode='study';memory=false;document.body.classList.remove('studying','world-study');$('encounter').hidden=true;$('garden').hidden=false;$('plant-path').replaceChildren();profile.round.forEach((w,i)=>{const b=document.createElement('button');b.className='plant-choice'+(profile.collection[w]?' collected':'');const label=document.createElement('span');label.textContent=flowerName(i)+(profile.collection[w]?' · seed collected':'');b.append(label);b.onclick=()=>{if(Date.now()<suppressPlantClickUntil)return;if(i!==groveIndex){groveIndex=i;arrangeGrove();}else openFlower(w,false);};$('plant-path').append(b);});arrangeGrove();updateHud();}
 $('turn-left').onclick=()=>turnGrove(-1);$('turn-right').onclick=()=>turnGrove(1);
 $('plant-path').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();turnGrove(e.key==='ArrowLeft'?-1:1);$('plant-path').focus();}});
 $('plant-path').addEventListener('pointerdown',e=>{if(e.pointerType==='touch')swipeStart={x:e.clientX,y:e.clientY};});
@@ -292,7 +292,10 @@ async function collectSeed(){
  flowerReaction('seed');
  const collectingWord=current,result=settleStudy(profile,current,current,Date.now(),requiredClues(word()));
  if(!result.profile.collection[current])return;
- profile=result.profile;save();mode='collecting';deck(false);showCaption('');$('continue-garden').hidden=true;
+ profile=result.profile;save();
+ // Drain even if an earlier batch is already in flight. Clover checks again before departure.
+ if(central&&testReady())void central.whenSaved().catch(()=>{});
+ mode='collecting';deck(false);showCaption('');$('continue-garden').hidden=true;
  const flight=keeperView?.collect($('seed-pouch'));updatePetals();$('keeper-status').textContent='Seed travelling to your pouch…';tell('A new memory for your pouch!');
  await flight;
  if(current!==collectingWord||mode!=='collecting')return;
@@ -312,7 +315,7 @@ const shift=document.createElement('button');shift.type='button';
 function setShift(on){shifted=on;shift.setAttribute('aria-pressed',String(on));shift.textContent=on?'⇧ ✓':'⇧ Shift'}
 setShift(false);shift.onclick=()=>setShift(!shifted);$('keyboard').lastElementChild.prepend(shift);
 document.addEventListener('keydown',e=>{
- if(mode!=='recall'||e.metaKey||e.ctrlKey||e.altKey||e.isComposing||document.querySelector('dialog[open]')||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+ if(!current||mode!=='recall'||e.metaKey||e.ctrlKey||e.altKey||e.isComposing||document.querySelector('dialog[open]')||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
  const letter=/^[a-z '-]$/i.test(e.key);
  if(!letter&&e.key!=='Backspace'&&e.key!=='Enter')return;
  if(e.key==='Enter'&&e.target.closest('button')&&!$('keyboard').contains(e.target))return;
@@ -368,36 +371,51 @@ $('checklist-open').onclick=()=>{refreshChecklist();openDialog('checklist');};
  $('mouse-look').onclick=()=>afterPanel('menu',()=>world?.mouseLook());$('home-glade').onclick=()=>{$('menu').addEventListener('close',()=>{renderGarden();world?.home();$('grove-world').focus({preventScroll:true});},{once:true});$('menu').close();};for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',()=>{world?.setPaused(!!document.querySelector('dialog[open]'));soundscape.setPaused(!!document.querySelector('dialog[open]'));});for(const b of document.querySelectorAll('[data-move]')){b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);world?.moveKey(b.dataset.move,true);});for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,()=>world?.moveKey(b.dataset.move,false));}window.addEventListener('pagehide',()=>world?.dispose());
 $('replay-arrival').onclick=()=>{afterPanel('menu',()=>world?.replayArrival());};
 $('keeper-hear').onclick=()=>speak('hear');$('keeper-practice').onclick=()=>showWord();
-let checkingClover=false,travellingWithClover=false;
+let cloverCheck=null,travellingWithClover=false,offeredRound=null;
+function testReady(){return profile?.round.length===10&&profile.round.every(w=>profile.collection[w]);}
+function checkSeeds(){
+ if(!cloverCheck)cloverCheck=central.whenSaved().then(()=>hallJourney(beeId)).finally(()=>{cloverCheck=null;});
+ return cloverCheck;
+}
+// Offer once on arrival. After “Not yet”, clicking Clover or pressing E still works.
+setInterval(()=>{
+ if(!central||!world||current||document.hidden||world.arriving||!$('world-3d').checked||
+    document.querySelector('dialog[open]')||!testReady()||offeredRound===profile.roundNumber)return;
+ if(world.navigation.nearClover)void visitClover();
+},300);
 async function visitClover(){
- if(!profile||checkingClover||travellingWithClover)return;
- const complete=profile.round.length===10&&profile.round.every(w=>profile.collection[w]);
+ if(!profile||$('clover-journey').open||travellingWithClover)return;
+ const complete=testReady();
  if(!complete){
   if(world&&$('world-3d').checked){showTrail(world.hint());return;}
   const i=nextSeedIndex(profile.round,profile.collection,profile.exploration?.position||spawn,habitats);
   if(i>=0){groveIndex=i;arrangeGrove();$('garden-note').textContent='Elder Clover: '+flowerName(i)+' is waiting for you. Learn the word and bring its memory seed back to me.';$('plant-path').querySelector('.nearest')?.focus();}
   return;
  }
- checkingClover=true;$('clover-stay').disabled=false;$('clover-fee').textContent='';$('clover-help').textContent='';world?.callElder();openDialog('clover-journey');
- $('clover-message').textContent='Let me see the memories you have gathered…';$('clover-travel').disabled=true;$('clover-retry').hidden=true;
+ offeredRound=profile.roundNumber;$('clover-stay').disabled=false;$('clover-fee').textContent='';$('clover-help').textContent='';world?.callElder();openDialog('clover-journey');
+ $('clover-message').textContent='You have all ten seeds! Ready for your spelling test?';$('clover-travel').disabled=!central;$('clover-retry').hidden=true;
  try{
   if(!central)throw new Error('The Hall uses your saved teacher garden. Open the teacher garden to continue this journey.');
-  await central.whenSaved();const state=await hallJourney(beeId);
+  const state=await checkSeeds();
+  if(travellingWithClover||!$('clover-journey').open)return;
   if(!state.canTravel)throw new Error('Some seeds are not saved yet. Return to the garden, then ask me again.');
   $('clover-message').textContent='Ten memory seeds, gathered with care! Are you ready to be tested? Come with me to the old spelling room.';
   $('clover-fee').textContent='The competition costs '+honeyHexes(state.entryHalfHexes)+' HoneyHexes. Spell all '+state.wordCount+' words correctly to win '+honeyHexes(state.prizeHalfHexes)+' HoneyHexes.';
   $('clover-help').textContent=state.cloverCovers?'Oh, I have some spare hexes. Come along, young bee.':'The runes will help you remember the flowers’ clues. Take your time, young bee.';
   $('clover-travel').disabled=false;
- }catch(error){$('clover-message').textContent=error.message;$('clover-retry').hidden=false;}
- finally{checkingClover=false;}
+ }catch(error){
+  if(travellingWithClover||!$('clover-journey').open)return;
+  $('clover-message').textContent=error.message;$('clover-retry').hidden=false;$('clover-travel').disabled=true;
+ }
 }
 $('clover-retry').onclick=()=>{ $('clover-journey').close();void visitClover(); };
 $('clover-travel').onclick=async()=>{
- if(travellingWithClover||checkingClover||$('clover-travel').disabled)return;
+ if(travellingWithClover||$('clover-travel').disabled)return;
  travellingWithClover=true;
  $('clover-travel').disabled=true;$('clover-stay').disabled=true;$('clover-retry').hidden=true;
- $('clover-message').textContent='Come along, young bee. Let’s visit the spelling room.';
+ $('clover-message').textContent='Checking your saved seeds before we go to the spelling room…';
  try{
+  if(cloverCheck)await cloverCheck;
   await central.whenSaved();await hallJourney(beeId,'travel');
   location.assign('/spelling-bee/pilot/hall-shell.html?play=1&bee='+encodeURIComponent(beeId));
  }catch(error){travellingWithClover=false;$('clover-message').textContent=error.message;$('clover-travel').disabled=false;$('clover-stay').disabled=false;}

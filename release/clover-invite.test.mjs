@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+for(const prefix of ['','pilot/','sheets/'])test(prefix+'Clover invites on seed ten, reopens while saving and travels once',async()=>{
+ const src=fs.readFileSync('docs/'+prefix+'flower-garden.mjs','utf8');
+ const els={},$=id=>els[id]??={open:false,close(){this.open=false},addEventListener(){}};
+ const round=Array.from({length:10},(_,i)=>'seed'+i),collection=Object.fromEntries(round.slice(0,9).map(w=>[w,true]));
+ let tick,release,travel=0,checks=0,url;
+ const pending=new Promise(resolve=>release=resolve);
+ $('world-3d').checked=true;
+ const ctx={$,central:{whenSaved:()=>pending},profile:{round,collection,roundNumber:2},world:{navigation:{nearClover:true},callElder(){}},current:null,document:{querySelector:()=>$('clover-journey').open},setInterval:f=>tick=f,openDialog:id=>$(id).open=true,beeId:'test',location:{assign:u=>url=u},honeyHexes:String,hallJourney:async(_,action)=>{if(action==='travel')travel++;else checks++;return {canTravel:true}}};
+ vm.runInNewContext(src.slice(src.indexOf('let cloverCheck='),src.indexOf('void boot();')),ctx);
+ const dialog=$('clover-journey'),go=$('clover-travel');
+ tick();assert.equal(dialog.open,false);collection.seed9=true;tick();
+ assert.ok(dialog.open&&!go.disabled);
+ dialog.close();tick();assert.equal(dialog.open,false);
+ const reopen=ctx.visitClover();assert.ok(dialog.open);
+ const trip=go.onclick();await go.onclick();assert.equal(travel,0);
+ release();await Promise.all([trip,reopen]);
+ assert.equal(checks,1);assert.equal(travel,1);assert.ok(url.includes('/'+prefix+'hall-shell.html'));
+});
