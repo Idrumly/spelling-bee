@@ -11,10 +11,10 @@ const transmissions=[
  },
  {
   "id": "HH02",
-  "text": "Twenty flowers. Twenty little voices. Did you think I couldn’t hear them?",
+  "text": "Forty flowers. Forty little voices. Did you think I couldn’t hear them? You might want to think about the consequences of your actions.",
   "speaker": "firebee",
-  "seconds": 5.8,
-  "file": "./media/herald-2.mp3"
+  "seconds": 9,
+  "file": "./media/herald-forty.mp3"
  },
  {
   "id": "HH03",
@@ -45,9 +45,9 @@ const transmissions=[
   "file": "./media/herald-6.mp3"
  }
 ];
-// Separate pools prevent repeats even when a bee changes Chromebooks.
-export function transmission(late,random=Math.random){
- return transmissions[(late?3:0)+Math.floor(random()*3)];
+const byMilestone=new Map([20,40,60,80,120,140].map((n,i)=>[n,transmissions[i]]));
+export function transmission(milestone){
+ return byMilestone.get(milestone)??transmissions[0];
 }
 export function announcement(e){
  const species=e.species===0?'Lumen Frond':speciesNames[e.species];
@@ -108,7 +108,7 @@ export function installHerald({available,sound}){
  }
  function show(event){
   const signal=event.type==='interception';
-  const take=signal?transmission(event.late):null;
+  const take=signal?transmission(event.milestone):null;
   current=banner({...event,take});
   if(!$('garden-motion')?.checked)current.classList.add('still');
   document.body.classList.add('herald-showing');document.body.append(current);

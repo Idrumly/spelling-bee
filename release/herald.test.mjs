@@ -59,7 +59,7 @@ test('hidden tabs stop polling and failures back off independently',async t=>{
 test('only the discovering bee hears Sizzle and receives personal credit',()=>{
  const garden=n=>track(Array.from({length:n},(_,i)=>i+'-original'));
  const before=garden(19),after=garden(20);
- const delta={...discoveries(before,after,120,27),owner:'origin'};
+ const delta={...discoveries(before,after,120),owner:'origin'};
  const feed=advance(baseline('demo',[before]),[delta],123);
  const own=packet(feed,125,'origin'),peer=packet(feed,125,'peer');
  assert.deepEqual(own.events.map(e=>e.type).sort(),['interception','species']);
@@ -67,30 +67,36 @@ test('only the discovering bee hears Sizzle and receives personal credit',()=>{
  assert.deepEqual(peer.events.map(e=>e.type),['species']);
  assert.ok(!peer.events[0].mine);
  assert.ok(!JSON.stringify([own,peer]).includes('owner'));
- assert.equal(discoveries(after,after,124,27).warning,false);
- assert.equal(discoveries(garden(26),garden(27),125,27).warning,true);
- assert.equal(discoveries(garden(27),garden(28),126,27).warning,false);
+ assert.equal(own.events.find(e=>e.type==='interception').milestone,20);
 });
 
-test('journal milestones select separate captioned takes for both villains',async()=>{
+test('existing journals catch up once per newly earned seed, including duplicate colours',()=>{
+ const saved={flowers:Array.from({length:43},(_,i)=>i%32+'-'+(i>=32?'blue':'original')),seeds:48};
+ const next={...saved,seeds:49};
+ assert.equal(discoveries(saved,saved,1).milestone,0);
+ assert.equal(discoveries(saved,next,2).milestone,20);
+ assert.equal(discoveries(next,{...next,seeds:50},3,20).milestone,40);
+ assert.equal(discoveries(next,{...next,seeds:50},4,40).milestone,0);
+});
+
+test('distinct colour combinations unlock the right recording and caption in order',async()=>{
  const {announcement,transmission}=await import('../docs/herald-display.mjs');
- const ids=new Set();
- for(const late of [false,true]){
-  const n=late?26:19;
-  const garden=n=>track(Array.from({length:n},(_,i)=>i+'-original'));
-  const change={...discoveries(garden(n),garden(n+1),120,27),owner:'bee'};
-  const feed=advance(baseline('x',[garden(n)]),[change],121);
+ const garden=n=>track(Array.from({length:n},(_,i)=>i%32+'-'+['original','blue','violet','rose','gold'][Math.floor(i/32)]));
+ let last=0;
+ for(let n=1;n<=160;n++){
+  const before=garden(n-1),after=garden(n);
+  const change={...discoveries(before,after,120,last),owner:'bee'};
+  const index=[20,40,60,80,120,140].indexOf(n);
+  if(index<0){assert.equal(change.milestone,0);continue}
+  last=change.milestone;
+  const feed=advance(baseline('x',[before]),[change],121);
   const event=packet(feed,122,'bee').events.find(e=>e.type==='interception');
-  assert.equal(event.late,late);
-  const speakers=new Set();
-  for(const roll of [0,.5,.999]){
-   const take=transmission(event.late,()=>roll);
-   speakers.add(take.speaker);ids.add(take.id);
-   assert.equal(announcement({...event,take}).slice(1).join(''),take.text);
-   assert.doesNotMatch(take.text,/\[|\b(she|her|hers)\b/i);
-   if(late)assert.doesNotMatch(take.text,/Twenty/);
-  }
-  assert.equal(speakers.size,2);
+  assert.equal(event.milestone,n);
+  const take=transmission(n);
+  assert.equal(take.id,'HH0'+(index+1));
+  assert.equal(announcement({...event,take}).slice(1).join(''),take.text);
+  assert.doesNotMatch(take.text,/\[|\b(she|her|hers)\b/i);
+  if(n===20)assert.equal(take.speaker,'sizzle');
+  if(n===40)assert.match(take.text,/Forty flowers.*consequences of your actions\./);
  }
- assert.equal(ids.size,6);
 });

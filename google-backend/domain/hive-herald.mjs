@@ -10,12 +10,13 @@ export function collection(service,state){
  return {seeds:Object.keys(state.garden.collection).length,flowers};
 }
 const speciesOf=ids=>new Set(ids.map(id=>Number(id.split('-')[0])));
-// The per-bee draw is stable across retries and devices.
-export function discoveries(before,after,at,secondWarning=29){
- const previous=speciesOf(before.flowers).size,current=speciesOf(after.flowers).size;
- const warning=[20,secondWarning].some(n=>previous<n&&current>=n);
- const prior=new Set(before.flowers);
- return {at,warning,lateWarning:previous<secondWarning&&current>=secondWarning,seeds:after.seeds-before.seeds,flowers:after.flowers.filter(id=>!prior.has(id)),
+// Persist the last issued milestone with the seed save, including on a catch-up.
+// A bee without a marker gets just the first missed warning per new seed.
+export const warningMilestones=[20,40,60,80,120,140];
+export function discoveries(before,after,at,lastIssued=0){
+ const prior=new Set(before.flowers),current=new Set(after.flowers).size;
+ const milestone=after.seeds>before.seeds&&warningMilestones.find(n=>n>lastIssued&&current>=n);
+ return {at,milestone:milestone||0,seeds:after.seeds-before.seeds,flowers:after.flowers.filter(id=>!prior.has(id)),
   full:speciesOf(before.flowers).size<speciesCount&&speciesOf(after.flowers).size===speciesCount,
   complete:prior.size<combinationCount&&after.flowers.length===combinationCount};
 }
@@ -40,7 +41,7 @@ export function advance(feed,changes,now){
    else if(!found.has(code))emit('colour','rare',detail);
    found.add(code);species.add(i);
   }
-  if(change.warning&&change.owner)emit('interception','legendary',{late:!!change.lateWarning});
+  if(change.milestone&&change.owner)emit('interception','legendary',{milestone:change.milestone});
   if(change.full)emit('species-complete','legendary');
   if(change.complete)emit('journal-complete','mythic');
   for(let n=100*(Math.floor(total/100)+1);n<=total+change.seeds;n+=100)
