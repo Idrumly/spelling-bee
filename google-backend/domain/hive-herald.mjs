@@ -15,7 +15,7 @@ export function discoveries(before,after,at,secondWarning=29){
  const previous=speciesOf(before.flowers).size,current=speciesOf(after.flowers).size;
  const warning=[20,secondWarning].some(n=>previous<n&&current>=n);
  const prior=new Set(before.flowers);
- return {at,warning,seeds:after.seeds-before.seeds,flowers:after.flowers.filter(id=>!prior.has(id)),
+ return {at,warning,lateWarning:previous<secondWarning&&current>=secondWarning,seeds:after.seeds-before.seeds,flowers:after.flowers.filter(id=>!prior.has(id)),
   full:speciesOf(before.flowers).size<speciesCount&&speciesOf(after.flowers).size===speciesCount,
   complete:prior.size<combinationCount&&after.flowers.length===combinationCount};
 }
@@ -40,7 +40,7 @@ export function advance(feed,changes,now){
    else if(!found.has(code))emit('colour','rare',detail);
    found.add(code);species.add(i);
   }
-  if(change.warning&&change.owner)emit('interception','legendary');
+  if(change.warning&&change.owner)emit('interception','legendary',{late:!!change.lateWarning});
   if(change.full)emit('species-complete','legendary');
   if(change.complete)emit('journal-complete','mythic');
   for(let n=100*(Math.floor(total/100)+1);n<=total+change.seeds;n+=100)

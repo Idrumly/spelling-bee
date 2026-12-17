@@ -71,3 +71,26 @@ test('only the discovering bee hears Sizzle and receives personal credit',()=>{
  assert.equal(discoveries(garden(26),garden(27),125,27).warning,true);
  assert.equal(discoveries(garden(27),garden(28),126,27).warning,false);
 });
+
+test('journal milestones select separate captioned takes for both villains',async()=>{
+ const {announcement,transmission}=await import('../docs/herald-display.mjs');
+ const ids=new Set();
+ for(const late of [false,true]){
+  const n=late?26:19;
+  const garden=n=>track(Array.from({length:n},(_,i)=>i+'-original'));
+  const change={...discoveries(garden(n),garden(n+1),120,27),owner:'bee'};
+  const feed=advance(baseline('x',[garden(n)]),[change],121);
+  const event=packet(feed,122,'bee').events.find(e=>e.type==='interception');
+  assert.equal(event.late,late);
+  const speakers=new Set();
+  for(const roll of [0,.5,.999]){
+   const take=transmission(event.late,()=>roll);
+   speakers.add(take.speaker);ids.add(take.id);
+   assert.equal(announcement({...event,take}).slice(1).join(''),take.text);
+   assert.doesNotMatch(take.text,/\[|\b(she|her|hers)\b/i);
+   if(late)assert.doesNotMatch(take.text,/Twenty/);
+  }
+  assert.equal(speakers.size,2);
+ }
+ assert.equal(ids.size,6);
+});

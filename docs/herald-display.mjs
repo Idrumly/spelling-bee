@@ -1,7 +1,54 @@
 import {speciesNames} from './plant-catalog.mjs';
 import {flowerColour} from './flower-colours.mjs';
 
-export const warning='Lord FireBee is not pleased that there’s a Planet Ten bee learning to spell!';
+const transmissions=[
+ {
+  "id": "HH01",
+  "text": "Lord FireBee is not pleased that there’s a Planet Ten bee learning to spell!",
+  "speaker": "sizzle",
+  "seconds": 6.19,
+  "file": "./media/herald-1.mp3"
+ },
+ {
+  "id": "HH02",
+  "text": "Twenty flowers. Twenty little voices. Did you think I couldn’t hear them?",
+  "speaker": "firebee",
+  "seconds": 5.8,
+  "file": "./media/herald-2.mp3"
+ },
+ {
+  "id": "HH03",
+  "text": "He’s asked me to find the bee who keeps collecting those seeds. You haven’t seen them, have you?",
+  "speaker": "sizzle",
+  "seconds": 6.77,
+  "file": "./media/herald-3.mp3"
+ },
+ {
+  "id": "HH04",
+  "text": "Every time you open that journal, another flower lights up. And if you light up enough of them, I will have to burn down the garden and all who live there.",
+  "speaker": "firebee",
+  "seconds": 11.55,
+  "file": "./media/herald-4.mp3"
+ },
+ {
+  "id": "HH05",
+  "text": "My lord, they have nearly filled the journal! Oh. Wrong channel. You weren't supposed to hear that.",
+  "speaker": "sizzle",
+  "seconds": 7.89,
+  "file": "./media/herald-5.mp3"
+ },
+ {
+  "id": "HH06",
+  "text": "So few empty spaces left in that little book. Shall I tell you what happened to the last spelling champion?",
+  "speaker": "firebee",
+  "seconds": 8.44,
+  "file": "./media/herald-6.mp3"
+ }
+];
+// Separate pools prevent repeats even when a bee changes Chromebooks.
+export function transmission(late,random=Math.random){
+ return transmissions[(late?3:0)+Math.floor(random()*3)];
+}
 export function announcement(e){
  const species=e.species===0?'Lumen Frond':speciesNames[e.species];
  switch(e.type){
@@ -12,7 +59,7 @@ export function announcement(e){
   case 'species-complete':return ['bloom','One bee has discovered ','all 32 flowers','!'];
   case 'journal-complete':return ['bloom','A bee has collected ','all 160 varieties','!'];
   case 'title':return ['royal','A bee has earned the title “',e.title,'”!'];
-  case 'interception':return ['signal','Lord FireBee is ','not pleased',' that there’s a Planet Ten bee learning to spell!'];
+  case 'interception':return ['signal',(e.take||transmissions[0]).text,'',''];
  }
 }
 const element=(tag,css,text='')=>{const node=document.createElement(tag);node.className=css;node.textContent=text;return node};
@@ -24,7 +71,7 @@ export function banner(event){
  const strip=element('div','herald-strip');
  const fx=element('div','herald-fx');fx.setAttribute('aria-hidden','true');
  const icon=element('span','herald-icon');icon.setAttribute('aria-hidden','true');
- const title=element('div','herald-title',kind==='signal'?'Incoming transmission  ·  Sizzle-Fizzle':'Hive Herald');
+ const title=element('div','herald-title',kind==='signal'?'Incoming transmission  ·  '+(event.take?.speaker==='firebee'?'Lord FireBee':'Sizzle-Fizzle'):'Hive Herald');
  const text=element('div','herald-text',start);text.append(element('strong','',emphasis),end);
  const writing=element('div','herald-copy');writing.append(title,text);
  if(event.mine&&kind!=='signal')writing.append(element('div','herald-mine','All of Planet Ten has heard of your achievement!'));
@@ -60,18 +107,20 @@ export function installHerald({available,sound}){
   document.body.classList.remove('herald-showing');
  }
  function show(event){
-  current=banner(event);
+  const signal=event.type==='interception';
+  const take=signal?transmission(event.late):null;
+  current=banner({...event,take});
   if(!$('garden-motion')?.checked)current.classList.add('still');
   document.body.classList.add('herald-showing');document.body.append(current);
-  const signal=event.type==='interception';
   after=Date.now()+20000;
-  finish=Date.now()+(signal?9800:event.mine?9000:7200);
+  finish=Date.now()+(signal?Math.max(9800,take.seconds*1000+2400):event.mine?9000:7200);
   if(!sound.enabled||!sound.volume)return;
   if(signal){
    sound.setFocus('herald',true);
-   player=new Audio(new URL('./media/sizzle-warning.mp3',import.meta.url).href);
+   player=new Audio(new URL(take.file,import.meta.url).href);
    player.volume=Math.min(1,Math.sqrt(sound.volume)*1.55);
    const clip=player;
+   clip.onplaying=()=>{if(player===clip)finish=Math.max(finish,Date.now()+1000*(take.seconds-clip.currentTime)+1500)};
    timeout=setTimeout(()=>{if(player===clip&&allowed())clip.play().catch(()=>{})},600);
   }else sound.cue('herald-'+announcement(event)[0]);
  }
