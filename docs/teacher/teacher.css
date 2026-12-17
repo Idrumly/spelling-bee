@@ -43,3 +43,21 @@
 
 #pulse .bar [hidden],#pulse [hidden]{display:none}
 #pulse button[aria-pressed=true]{background:#16453c;color:white}
+
+#stickers{background:white;border:1px solid #b8cbc4;border-radius:16px;margin:0 0 14px;padding:0 18px;overflow:hidden}
+#stickers summary{margin:0 -18px;background:#16453c;color:white;cursor:pointer;padding:15px 20px;font-weight:700}
+#stickers summary span{color:#ffdf96;margin-left:12px;font-size:.9rem;font-weight:400}
+#stickers .bar{margin:15px 0}
+#handout{max-height:52vh;overflow:auto}
+#handout table{width:100%;border-spacing:0;font-size:.94rem}
+#handout th,#handout td{text-align:left;vertical-align:top;border-bottom:1px solid #dfe9e4;padding:10px 7px;overflow-wrap:anywhere}
+#handout thead th{position:sticky;top:0;background:#edf4ef}
+#handout th:first-child{width:22%}
+#handout th:last-child{width:25%}
+@media print{
+ body:has(#stickers[open]) :is(header,main>div:not(#desk),#gate,#desk>*:not(#stickers),#stickers>*:not(#handout)){display:none!important}
+ body:has(#stickers[open]),main,#stickers,#handout{background:white;color:black;max-height:none;overflow:visible;margin:0;padding:0;border:0;font:10pt/1.35 system-ui}
+ #handout th,#handout td{font-size:9pt;padding:5pt 2pt}
+ #handout thead th{position:static}
+ #handout tr{break-inside:avoid}
+}

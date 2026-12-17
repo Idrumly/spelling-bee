@@ -2,7 +2,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://planet-ten-pilot-794673031121.northamerica-northeast2.run.app; base-uri 'none'; form-action 'none'">
-<title>Planet Ten · Teacher dashboard</title><link rel="stylesheet" href="teacher.css"></head>
+<title>Planet Ten · Teacher dashboard</title><link rel="stylesheet" href="teacher.css?flowers=1"></head>
 <body><header><b>⬡ &nbsp; PLANET TEN</b><span>Teacher dashboard</span><button id="close" hidden>Close class</button></header>
 <main>
 <section id="gate"><small>SP’LLING BEE &nbsp; / &nbsp; TEACHER ACCESS</small>
@@ -13,6 +13,14 @@
 <div id="desk" hidden>
 <div class="bar"><h1 id="title"></h1><button id="refresh">Reload roster</button><button id="download">Save private class file</button></div>
 <div id="stats"></div>
+<details id="stickers">
+<summary>Flower stickers <span>Print a class handout list</span></summary>
+<div class="bar"><button id="pending" aria-pressed="true">New since handout</button><button id="everything" aria-pressed="false">All earned</button><button id="reload-flowers">Refresh flowers</button></div>
+<p class="note">One sticker per species. Later colours go in the journal checkboxes. Mark the list handed out to save your place on all devices.</p>
+<label id="skip-label" hidden><input type="checkbox" id="skip-unlabelled"> Leave bees without codes pending</label><p id="flower-status" role="status"></p>
+<div id="handout"></div>
+<div class="bar"><button id="print-flowers" disabled>Print list</button><button class="primary" id="issue" disabled>Mark list handed out</button></div>
+</details>
 <details id="pulse">
 <summary>Class playtest <span>View recent saves and check-ins</span></summary>
 <div class="bar"><label>Show <select id="pulse-filter"><option value="all">All bees</option><option value="check">Check in</option><option value="recent">Recent saves</option><option value="quiet">Quiet</option><option value="waiting">Not started</option></select></label>
@@ -45,4 +53,4 @@
 <footer><p id="timing"></p><button class="primary" id="publish">Publish changes</button></footer>
 </form><section id="progress" hidden></section>
 </article></div></div></main>
-<script type="module" src="teacher.mjs"></script></body></html>
+<script type="module" src="teacher.mjs?flowers=1"></script></body></html>

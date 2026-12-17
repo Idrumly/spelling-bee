@@ -1,3 +1,4 @@
+import {installStickers} from './stickers.mjs';
 import {spelling} from '../spelling-case.mjs';
 import {installPlaytest} from './playtest.mjs';
 const endpoint='https://planet-ten-pilot-794673031121.northamerica-northeast2.run.app/teacher';
@@ -90,7 +91,7 @@ $('refresh').onclick=refresh;$('search').oninput=$('view').onchange=rows;
 $('set').onclick=()=>{
  const label=$('label').value.toUpperCase();
  if(!/^[A-Z]{2}$/.test(label)||file.bees.some(b=>b.id!==bee.id&&b.label===label))return report('Use two letters that are free.');
- record(bee).label=label;labelsChanged=true;drawPlaytest();
+ record(bee).label=label;labelsChanged=true;drawPlaytest();drawStickers();
  $('view').value='all';$('search').value='';rows();report('Label updated. Save the private class file and use that copy next time.');
 };
 $('download').onclick=()=>{
@@ -147,3 +148,5 @@ const drawPlaytest=installPlaytest({api,label:b=>{
  const initials=record(b)?.label;
  return (initials?'('+initials+') · ':'')+(roster.bees.find(r=>r.id===b.id)?.name||b.id);
 }});
+
+const drawStickers=installStickers({api,label:id=>record({id})?.label,roster:()=>roster});
