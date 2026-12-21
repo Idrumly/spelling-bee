@@ -89,17 +89,17 @@ $('close').onclick=()=>location.reload();
 window.addEventListener('beforeunload',e=>{if(dirty||labelsChanged){e.preventDefault();e.returnValue=true}});
 $('refresh').onclick=refresh;$('search').oninput=$('view').onchange=rows;
 $('set').onclick=()=>{
- const label=$('label').value.toUpperCase();
+ const label=$('label').value.trim().toUpperCase();
  if(!/^[A-Z]{2}$/.test(label)||file.bees.some(b=>b.id!==bee.id&&b.label===label))return report('Use two letters that are free.');
- record(bee).label=label;labelsChanged=true;drawPlaytest();drawStickers();
- $('view').value='all';$('search').value='';rows();report('Label updated. Save the private class file and use that copy next time.');
+ $('label').value=label;record(bee).label=label;labelsChanged=true;drawPlaytest();drawStickers();
+ $('view').value='all';$('search').value='';rows();$('download').click();
 };
 $('download').onclick=()=>{
  const link=document.createElement('a');
  link.href=URL.createObjectURL(new Blob([JSON.stringify(file)],{type:'application/json'}));
  link.download='5F-teacher-key-'+Date.now()+'.json';link.click();
  setTimeout(()=>URL.revokeObjectURL(link.href),30000);labelsChanged=false;
- report('Keep the latest downloaded file private. Use it next time you open the dashboard.');
+ report('Download requested. Open '+link.download+' next time. If missing, click Save private class file.');
 };
 $('show').onclick=()=>{
  $('code').hidden=!$('code').hidden;$('code').textContent=$('code').hidden?'':record(bee).code;
