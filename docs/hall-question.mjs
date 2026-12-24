@@ -58,6 +58,7 @@ export function createHallQuestion({dais,focus,wake,paint,shot=()=>{},onComplete
  async function motion(){wake();const start=performance.now();while(dais.busy&&active&&performance.now()-start<6000)await new Promise(r=>setTimeout(r,40));paint();}
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
  function resultMessage(){return result.status==='perfect'?`Perfect! ${result.score} / ${result.wordCount}. You earned ${result.prizeHalfHexes/2} HoneyHexes. Your pouch holds ${result.balanceHalfHexes/2}. Touch ✓ to return to the garden.`:`${result.score} / ${result.wordCount}. No prize this time. Touch ✓ to practise missed words or choose Retake test.`;}
+ const capitalHint='You got all the letters right! Use Shift for the first letter. Keep the rest lowercase.';
  function practiceMessage(){return mode==='practice-show'?`Practice · ${practiceStreak} / 3. Study the card, then hide it and spell from memory.`:mode==='practice-done'?'Remembered three times! Continue or retake the test.':`Practice · ${practiceStreak} / 3. Spell it from memory, then touch ✓.`;}
  async function present(turn=false){
   const ticket=epoch;mode='test';question=null;heard=false;input.value='';setShift(false);controls();status.textContent=turn?'✓ Answer saved. Calling the next flower…':'Calling the next flower…';
@@ -82,7 +83,7 @@ export function createHallQuestion({dais,focus,wake,paint,shot=()=>{},onComplete
  async function practiceNext(){
   busy=true;stopAudio();controls();dais.lower(reduced());await motion();
   try{question=await request('practice',{position:result.missed[practiceIndex]});mode='practice-show';practiceStreak=0;input.value='';setShift(false);
-   showCollector();seedView?.dispose();seedView=createSeedkeeperView(collector.querySelector('#practice-seed'),question.word);seedView.sync(1,false,true);card.show(spelling(question.word));$('question-title').textContent=`Practice · ${practiceIndex+1} / ${result.missed.length}`;status.textContent=practiceMessage();
+   showCollector();seedView?.dispose();seedView=createSeedkeeperView(collector.querySelector('#practice-seed'),question.word);seedView.sync(1,false,true);card.show(spelling(question.word),0,question.capitalOnly?false:undefined,question.capitalOnly);$('question-title').textContent=`Practice · ${practiceIndex+1} / ${result.missed.length}`;status.textContent=question.capitalOnly?capitalHint:practiceMessage();
   }catch(e){hideCollector();mode='result';question=result;status.textContent=e.message;}
   finally{busy=false;controls();paint();if(!collector.hidden)submit.focus({preventScroll:true});}
  }
@@ -93,8 +94,8 @@ export function createHallQuestion({dais,focus,wake,paint,shot=()=>{},onComplete
   if(mode==='practice-done'){if(++practiceIndex<result.missed.length)await practiceNext();else close();return;}
   if(!canType()||!input.value.trim())return;
   if(mode==='practice-hide'){
-   const capital=caseOnly(input.value,question.word),correct=correctSpelling(input.value,question.word);practiceStreak=correct?practiceStreak+1:0;mode=practiceStreak===3?'practice-done':'practice-show';input.value='';setShift(false);status.textContent=correct?practiceMessage():capital?'Check the capital letter. Use Shift before you type it.':'Look again at the card. Your three-in-a-row practice begins again.';
-   if(practiceStreak===3){busy=true;controls();await card.finish(spelling(question.word),collector.querySelector('#practice-seed'));busy=false;}else card.show(spelling(question.word),practiceStreak,correct);controls();submit.focus({preventScroll:true});paint();return;
+   const capital=caseOnly(input.value,question.word),correct=correctSpelling(input.value,question.word);practiceStreak=correct?practiceStreak+1:0;mode=practiceStreak===3?'practice-done':'practice-show';input.value='';setShift(false);status.textContent=correct?practiceMessage():capital?capitalHint:'Look again at the card. Your three-in-a-row practice begins again.';
+   if(practiceStreak===3){busy=true;controls();await card.finish(spelling(question.word),collector.querySelector('#practice-seed'));busy=false;}else card.show(spelling(question.word),practiceStreak,correct,capital);controls();submit.focus({preventScroll:true});paint();return;
   }
   busy=true;stopAudio();controls();status.textContent='Saving your spelling…';let saved=false;
   try{await request('submit',{position:question.position,answer:input.value});saved=true;question.saved=true;status.textContent='✓ Answer saved';paint();dais.lower(reduced());await motion();await present(true);}

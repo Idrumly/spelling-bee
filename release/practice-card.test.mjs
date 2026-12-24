@@ -56,3 +56,11 @@ test('a missed spelling resets both the practice streak and the feedback on the 
  view.show('next');
  check(/Study/,0);
 });
+
+test('capital-only feedback clears for the next recall and other errors',t=>{
+ const {view,check}=practiceSurface(t);
+ view.show('December',0,false,true);check(/Almost! Check capitals/,0);
+ view.hide();check(/Spell it/,0);
+ view.show('December',0,false);check(/Incorrect/,0);
+ view.show('December',1,true);check(/Correct/,1);
+});

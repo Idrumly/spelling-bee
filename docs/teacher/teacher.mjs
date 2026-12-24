@@ -1,3 +1,4 @@
+import {installDifficulty} from './difficulty.mjs';
 import {installStickers} from './stickers.mjs';
 import {spelling} from '../spelling-case.mjs';
 import {installPlaytest} from './playtest.mjs';
@@ -68,7 +69,7 @@ async function refresh(){
  try{
   const data=await api('roster');
   if(!data.bees.length||!file.bees.every(r=>data.bees.some(b=>b.id===r.id&&b.name.endsWith(r.surname))))throw Error('The class file and live roster do not match.');
-  roster=data;$('title').textContent=data.label;
+  roster=data;refreshDifficulty();$('title').textContent=data.label;
   $('bank').replaceChildren(...data.bank.map(w=>new Option(spelling(w),spelling(w))));
   select(data.bees.find(b=>b.id===bee?.id)||data.bees.find(b=>record(b)?.label)||data.bees[0]);
   $('gate').hidden=true;$('desk').hidden=$('close').hidden=false;report('');
@@ -150,3 +151,5 @@ const drawPlaytest=installPlaytest({api,label:b=>{
 }});
 
 const drawStickers=installStickers({api,label:id=>record({id})?.label,roster:()=>roster});
+
+const refreshDifficulty=installDifficulty(api,$('stickers'));
