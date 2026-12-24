@@ -36,3 +36,6 @@ test('opening the test on a second device resumes after the last submitted answe
  assert.equal(service.handle(restored,'hall-question',{action:'current',attemptId}).position,4);
  assert.equal(restored.attempts.length,1);assert.equal(restored.garden.balance,balance);
 });
+test('newly finished tests carry the adaptive rule for replay',()=>{
+ const f=fixture();collect(f);complete(f);assert.equal(f.state.attempts.at(-1).challengeRule,2);
+});
