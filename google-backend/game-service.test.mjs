@@ -39,3 +39,19 @@ test('opening the test on a second device resumes after the last submitted answe
 test('newly finished tests carry the adaptive rule for replay',()=>{
  const f=fixture();collect(f);complete(f);assert.equal(f.state.attempts.at(-1).challengeRule,2);
 });
+
+test('sentence prompt follows a twice-missed word across shuffles without revealing answers',()=>{
+ const f=fixture();collect(f);
+ const [hard,once]=f.state.garden.round;
+ for(let round=1;round<=4;round++){
+  const id=f.call('hall-entrance',{action:'scan'}).attempt.id;
+  const attempt=f.state.attempts.find(a=>a.id===id);
+  for(const [position,{word}] of attempt.words.entries()){
+   const q=f.call('hall-question',{action:'current',attemptId:id});
+   assert.equal(!!q.suggestClue,round>=3&&word===hard);
+   assert.equal(q.word,undefined);
+   assert.equal(q.submitted,undefined);
+   f.call('hall-question',{action:'submit',attemptId:id,position,answer:word===hard||(round===1&&word===once)?'wrong':word});
+  }
+ }
+});

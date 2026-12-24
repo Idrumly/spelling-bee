@@ -88,7 +88,14 @@ export function createGameService({words,now=Date.now,uuid,random=Math.random,la
   }
   if(route==='hall-question'){
    const a=attempt(s,d.attemptId);if(d.action!=='practice'&&a.status==='reserved')requireLibrary(s);
-   if(d.action==='current'||d.action==='first'){finish(s,a);if(a.status!=='reserved')return result(s,a);const position=a.words.findIndex(w=>w.submitted===null);return {attemptId:a.id,position,wordCount:a.words.length,complete:false,...audio(s,a,a.words[position])};}
+   if(d.action==='current'||d.action==='first'){finish(s,a);if(a.status!=='reserved')return result(s,a);const position=a.words.findIndex(w=>w.submitted===null);
+    const current=a.words[position];
+    const needsClue=a.number>=3&&s.attempts.filter(old=>
+     old.gardenId===a.gardenId&&old.number<a.number&&old.status==='needs-practice'&&
+     old.words.some(w=>w.word===current.word&&w.correct===false)
+    ).length>=2;
+    return {attemptId:a.id,position,wordCount:a.words.length,complete:false,...audio(s,a,current),...(needsClue?{suggestClue:true}:{})};
+   }
    if(d.action==='practice'){const w=a.words[d.position];if(a.status!=='needs-practice'||!w||w.correct||s.attempts.some(x=>x.gardenId===a.gardenId&&x.status==='reserved'))fail('Practice missed words between tests.');return {practice:true,capitalOnly:caseOnly(w.submitted,bank.get(w.word)?.displayWord||w.word),position:d.position,wordCount:a.words.length,word:spelling(bank.get(w.word)?.displayWord||w.word),...audio(s,a,w)};}
    if(d.action!=='submit'&&d.action!=='submit-first')fail('Unknown test action.',400);
    const position=d.action==='submit-first'?0:d.position,w=a.words[position];if(!Number.isSafeInteger(position)||!w||typeof d.answer!=='string'||!d.answer.trim()||d.answer.length>120)fail('Enter your spelling.',400);
