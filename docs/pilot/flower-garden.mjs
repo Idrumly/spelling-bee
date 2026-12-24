@@ -18,6 +18,7 @@ import {recordedQuestions} from '/spelling-bee/bee-flower-recordings.mjs';
 import {beeAvatar} from '/spelling-bee/bee-avatar.mjs';
 import {defaultLook} from '/spelling-bee/bee-playground-rules.mjs';
 import {createHeroAlphabet} from '/spelling-bee/hero-alphabet.mjs';
+import {sentenceHint} from '/spelling-bee/sentence-hint.mjs';
 import {feedbackFor} from '/spelling-bee/bee-tutor.mjs';
 import {emptyStudy,prize,ready,finishPetal,recallAttempt,settleStudy,restoreGarden,nextGarden,normalizeAnswer,studied,requiredClues,tutorialGarden,inheritTutorialSeed} from '/spelling-bee/flower-study.mjs';
 import {plants,flowerArt,icon,tattooSites} from '/spelling-bee/flower-art.mjs?v=seeds-2';
@@ -285,7 +286,13 @@ async function submit(){if(mode!=='recall'||!answer.trim())return;stop();const c
   }
   tell('Practice complete! Touch the memory seed to tuck it into your pouch.');}
  else if(correct){showWord(true);tell(study().streak+' remembered. Look again, then hide and spell. Your practice continues automatically.');}
- else {const capital=caseOnly(attempt,target()),tip=capital?{comparison:'You got all the letters right!',tip:'Use Shift for the first letter. Keep the rest lowercase.'}:feedbackFor(spelling(current),attempt);showWord(false,capital);clearTimeout(peekTimer);peekTimer=null;hideDeadline=0;tell(tip.comparison+' '+tip.tip+' Take your time. Hide the word when you are ready to try again.');}
+ else {const capital=caseOnly(attempt,target()),tip=capital?{comparison:'You got all the letters right!',tip:'Use Shift for the first letter. Keep the rest lowercase.'}:feedbackFor(spelling(current),attempt);showWord(false,capital);clearTimeout(peekTimer);peekTimer=null;hideDeadline=0;const hint=!capital&&(word().audio?.sentence?.url||word().sentence)&&sentenceHint(current);
+ if(hint){
+  tell('Tap ');
+  const replay=document.createElement('button');replay.type='button';replay.textContent='Sentence';
+  replay.onclick=()=>{if(mode==='peek'){deck(false);void speak('sentence');}};
+  $('message').append(replay,hint.slice('Tap Sentence'.length));
+ }else tell(tip.comparison+' '+tip.tip+' Take your time. Hide the word when you are ready to try again.');}
  updatePetals();if(ready(study()))$('collect-seed').focus();
 }
 async function collectSeed(){

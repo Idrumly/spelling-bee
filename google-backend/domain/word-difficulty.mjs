@@ -14,10 +14,18 @@ function near(a,b){
 export function wordDifficulty(words,saves){
  const bank=new Map(words.map(w=>[w.word.toLowerCase(),w])),rows=new Map();
  let tests=0,players=0;
+ const sets={first:0,second:0,later:0,open:0};
  for(const s of saves){
   const attempts=s.attempts.filter(a=>['perfect','needs-practice'].includes(a.status));
   if(attempts.length)players++;
   tests+=attempts.length;
+  // Each player's garden is one test set, regardless of the number of retakes.
+  const gardens=new Map();
+  for(const a of attempts){
+   const best=gardens.get(a.gardenId)??Infinity;
+   gardens.set(a.gardenId,a.status==='perfect'?Math.min(best,a.number):best);
+  }
+  for(const n of gardens.values())sets[n===Infinity?'open':n===1?'first':n===2?'second':'later']++;
   const first=new Set(),seen=new Set();
   for(const a of attempts)for(const w of a.words){
    const key=w.word.toLowerCase(),entry=bank.get(key);
@@ -38,7 +46,7 @@ export function wordDifficulty(words,saves){
    r.variants.set(t,(r.variants.get(t)||0)+1);
   }
  }
- return {players,tests,rows:Array.from(rows.values(),({variants,...r})=>{
+ return {players,tests,sets,rows:Array.from(rows.values(),({variants,...r})=>{
   const common=[...variants].filter(([,n])=>n>=2).sort((a,b)=>b[1]-a[1]).slice(0,3);
   const frequent=r.missed>=2&&r.missed/r.tested>=0.4;
   return {...r,common,frequent,flagged:frequent||r.retries>=3||r.capitals>0||common.length>0};

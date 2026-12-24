@@ -13,3 +13,5 @@
 #difficulty .difficulty-flag{background:#fff0c9;color:#723708;font-weight:700}
 #difficulty p{font-size:.92rem;margin:12px 0 0}
 #difficulty [role=status]{margin-bottom:12px;font-weight:600}
+
+.pass-summary:not(:empty){margin-bottom:16px;background:#e6f1eb;padding:12px;border-radius:8px;font-weight:600;line-height:1.8}

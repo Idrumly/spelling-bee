@@ -3,6 +3,7 @@ export function installDifficulty(api,anchor){
  panel.id='difficulty';
  panel.innerHTML=`<summary>Word difficulty <span>First tries, retakes &amp; capitals</span></summary>
  <div class="difficulty-body">
+ <div class="pass-summary"></div>
  <div class="difficulty-tools">
  <label>Show<select id="difficulty-filter">
  <option value="flagged">Flagged words</option><option value="frequent">Frequent first misses</option>
@@ -47,7 +48,17 @@ export function installDifficulty(api,anchor){
  async function load(){
   if(!panel.open||refresh.disabled)return;
   refresh.disabled=true;report=null;body.replaceChildren();status.textContent='Checking completed tests…';
-  try{report=await api('difficulty');draw();}
+  const summary=find('.pass-summary');
+  summary.textContent='';
+  try{
+   report=await api('difficulty');
+   if(report.sets){
+    const {first,second,later,open}=report.sets,passed=first+second+later;
+    const share=n=>n+' ('+Math.round(n*100/passed)+'%)';
+    summary.textContent=(passed?'Of '+passed+' sets passed · First try '+share(first)+' · Second try '+share(second)+' · Third or later '+share(later):'No sets passed yet')+' · Still open '+open;
+   }
+   draw();
+  }
   catch{status.textContent='Could not load the word report. Try Refresh report.';}
   finally{refresh.disabled=false;}
  }
