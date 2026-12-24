@@ -10,7 +10,7 @@ test('garden ownership, immutable round and server-owned rewards',()=>{const f=f
 test('duplicate writes do not duplicate prizes and stale writes cannot overwrite',()=>{const f=fixture();collect(f);const data={action:'save',channel:'garden',revision:f.state.revision,value:{...f.state.garden,balance:99999},writeId:'same'};f.call('player-progress',data,'long-request-id-001');f.call('player-progress',data,'long-request-id-001');assert.equal(f.state.garden.balance,80);assert.throws(()=>f.call('player-progress',{...data,writeId:'stale'}),/another tab/);assert.throws(()=>f.call('player-progress',{...data,value:{}},'long-request-id-001'),/reused/);});
 test('scanner fee, perfect prize and next garden happen once',()=>{const f=fixture();collect(f);const s=f.call('hall-entrance',{action:'scan'},'scanner-request-001');f.call('hall-entrance',{action:'scan'},'scanner-request-001');f.call('hall-entrance',{action:'scan'});assert.equal(f.state.garden.balance,70);const done=complete(f);assert.equal(done.score,10);assert.equal(done.prizeHalfHexes,60);assert.equal(done.balanceHalfHexes,130);f.call('hall-question',{action:'current',attemptId:s.attempt.id});assert.equal(f.state.garden.balance,130);f.call('player-progress',{action:'next-garden',attemptId:s.attempt.id});assert.equal(f.state.garden.roundNumber,2);assert.ok(f.state.garden.round.every(w=>!f.state.gardens[0].words.includes(w)));});
 test('failed answers retain all ten words, no prize and practice shows only missed words',()=>{const f=fixture();collect(f);const done=complete(f,true);assert.equal(done.status,'needs-practice');assert.equal(done.prizeHalfHexes,0);assert.deepEqual(done.missed,[0]);assert.ok(f.call('hall-question',{action:'practice',attemptId:done.attemptId,position:0}).word);assert.throws(()=>f.call('hall-question',{action:'practice',attemptId:done.attemptId,position:1}),/between tests/);const old=f.state.attempts[0].words.map(w=>w.word).sort();const retry=f.call('hall-entrance',{action:'scan'});assert.deepEqual(f.state.attempts.find(a=>a.id===retry.attempt.id).words.map(w=>w.word).sort(),old);});
-test('question response has no spelling or clue text; first submitted answer wins',()=>{const f=fixture();collect(f);const scan=f.call('hall-entrance',{action:'scan'}),id=scan.attempt.id;const q=f.call('hall-question',{action:'current',attemptId:id});assert.deepEqual(Object.keys(q).sort(),['attemptId','audio','colour','complete','position','species','wordCount'].sort());f.call('hall-question',{action:'submit',attemptId:id,position:0,answer:'wrong'});f.call('hall-question',{action:'submit',attemptId:id,position:0,answer:f.state.attempts[0].words[0].word});assert.equal(f.state.attempts[0].words[0].correct,false);});
+test('question response has no spelling or clue text; first submitted answer wins',()=>{const f=fixture();collect(f);const scan=f.call('hall-entrance',{action:'scan'}),id=scan.attempt.id;const q=f.call('hall-question',{action:'current',attemptId:id});assert.deepEqual(Object.keys(q).sort(),['attemptId','audio','colour','complete','position','species','wordCount','trackClues'].sort());f.call('hall-question',{action:'submit',attemptId:id,position:0,answer:'wrong'});f.call('hall-question',{action:'submit',attemptId:id,position:0,answer:f.state.attempts[0].words[0].word});assert.equal(f.state.attempts[0].words[0].correct,false);});
 test('30 mastered words open the hall but the library movie must finish before another scan',()=>{const f=fixture();for(let i=0;i<3;i++){collect(f);const result=complete(f);f.call('player-progress',{action:'next-garden',attemptId:result.attemptId});}assert.equal(f.service.milestones(f.state).completedWords,30);collect(f);assert.throws(()=>f.call('hall-entrance',{action:'scan'}),/library/);f.call('library-memory',{action:'start'});assert.throws(()=>f.call('library-memory',{action:'complete'}),/finish/);f.tick();f.call('library-memory',{action:'complete'});assert.ok(f.call('hall-entrance',{action:'scan'}).attempt);});
 test('opening checkpoint saves do not invalidate an in-progress garden save',()=>{const f=fixture();f.call('aux',{action:'save',channel:'opening',revision:0,value:{stage:'weeds',weeds:[0]}});assert.equal(f.state.revision,0);assert.equal(f.state.auxRevision,1);collect(f);assert.equal(f.state.aux.opening.stage,'weeds');});
 
@@ -44,6 +44,11 @@ test('sentence prompt follows a twice-missed word across shuffles without reveal
  const f=fixture();collect(f);
  const [hard,once]=f.state.garden.round;
  for(let round=1;round<=4;round++){
+  if(round>=3){
+   const last=f.state.attempts.at(-1),position=last.words.findIndex(w=>w.word===hard);
+   assert.throws(()=>f.call('hall-entrance',{action:'scan'}),/Ritual/);
+   for(let turn=0;turn<3;turn++)f.call('hall-question',{action:'recall',position,turn,attemptId:last.id,sentence:true,answer:hard});
+  }
   const id=f.call('hall-entrance',{action:'scan'}).attempt.id;
   const attempt=f.state.attempts.find(a=>a.id===id);
   for(const [position,{word}] of attempt.words.entries()){
@@ -54,4 +59,32 @@ test('sentence prompt follows a twice-missed word across shuffles without reveal
    f.call('hall-question',{action:'submit',attemptId:id,position,answer:word===hard||(round===1&&word===once)?'wrong':word});
   }
  }
+});
+
+test('ritual saves partial streaks, resets only one word and charges only at scan',()=>{
+ const f=fixture();collect(f);complete(f,true);
+ const id=f.call('hall-entrance',{action:'scan'}).attempt.id;
+ const words=f.state.attempts.at(-1).words.map(w=>w.word);
+ const call=(action,data={})=>f.call('hall-question',{action,attemptId:id,...data});
+ words.forEach((word,position)=>call('submit',{position,answer:position<2?'wrong':word,clues:position?[]:['flowerPrompt','sentence','sentence','fake']}));
+ assert.deepEqual(f.state.attempts.at(-1).words[0].clues,['sentence']);
+ assert.equal(call('current').usedClues,true);
+ assert.deepEqual(call('current').required,[0,1]);
+ const ledger=structuredClone(f.state.ledger),seeds=structuredClone(f.state.garden.collection);
+ const recall=(position,turn,answer=words[position])=>call('recall',{position,turn,answer,sentence:true});
+ assert.throws(()=>call('recall',{position:0,turn:0,answer:words[0]}),/sentence/);
+ assert.throws(()=>recall(2,0),/practice/);
+ assert.equal(recall(0,0).streak,1);
+ assert.equal(recall(0,0).streak,1);
+ assert.equal(recall(0,1).streak,2);
+ assert.equal(call('practice',{position:0}).streak,2);
+ assert.equal(recall(0,2,'oops').streak,0);
+ for(let i=3;i<6;i++)recall(0,i);
+ assert.deepEqual(call('current').required,[1]);
+ assert.throws(()=>f.call('hall-entrance',{action:'scan'}),/Ritual/);
+ for(let i=0;i<3;i++)recall(1,i);
+ assert.deepEqual(call('current').required,[]);
+ assert.deepEqual(f.state.ledger,ledger);
+ assert.deepEqual(f.state.garden.collection,seeds);
+ assert.equal(f.call('hall-entrance',{action:'scan'}).attempt.number,3);
 });

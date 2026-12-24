@@ -15,3 +15,5 @@
 #difficulty [role=status]{margin-bottom:12px;font-weight:600}
 
 .pass-summary:not(:empty){margin-bottom:16px;background:#e6f1eb;padding:12px;border-radius:8px;font-weight:600;line-height:1.8}
+
+.memory-summary:not(:empty){padding:0 8px 18px}.memory-summary p:last-child{color:#50675d}

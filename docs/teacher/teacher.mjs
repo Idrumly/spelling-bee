@@ -1,4 +1,4 @@
-import {installDifficulty} from './difficulty.mjs?sets=1';
+import {installDifficulty} from './difficulty.mjs?memory=1';
 import {installStickers} from './stickers.mjs';
 import {spelling} from '../spelling-case.mjs';
 import {installPlaytest} from './playtest.mjs';

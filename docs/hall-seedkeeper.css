@@ -18,3 +18,12 @@ body>#hall-retest{position:fixed;z-index:39;top:72px;left:50%;transform:translat
 #hall-retest[hidden]{display:none}
 #hall-retest:focus-visible,#hall-seedkeeper #hall-retest:focus-visible{outline:3px solid #593618;outline-offset:-4px}
 @media(max-width:700px){#hall-seedkeeper .keeper-heading{top:-10px;margin:-10px -12px 8px;padding:8px 12px}#hall-seedkeeper .keeper-heading>div{display:none}#hall-seedkeeper #hall-retest{font-size:14px;flex:1}body>#hall-retest{top:52px;width:max-content}}
+
+#ritual-coach{box-sizing:border-box;width:min(92vw,490px);padding:clamp(18px,4vw,30px);background:linear-gradient(150deg,#183f39,#101e25);color:#fff7df;border:2px solid #dcb879;border-radius:22px;box-shadow:0 20px 70px #0009;font:18px/1.45 system-ui}
+#ritual-coach::backdrop{background:#081516ac}
+#ritual-coach small{letter-spacing:.17em;color:#ffda84;font-weight:bold}
+#ritual-coach h2{margin:.3em 0;font:1.6em Georgia}
+#ritual-coach strong{display:block;padding:12px;background:#08151666;border-radius:10px;font-size:16px}
+#ritual-coach footer{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+#ritual-coach button{cursor:pointer;padding:12px;border-radius:12px;border:1px solid #ddbb78;background:transparent;color:white;font:600 16px system-ui}
+#ritual-coach button:first-child{color:#322308;background:#ffda84}

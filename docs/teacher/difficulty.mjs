@@ -3,7 +3,7 @@ export function installDifficulty(api,anchor){
  panel.id='difficulty';
  panel.innerHTML=`<summary>Word difficulty <span>First tries, retakes &amp; capitals</span></summary>
  <div class="difficulty-body">
- <div class="pass-summary"></div>
+ <div class="pass-summary"></div><div class="memory-summary"></div>
  <div class="difficulty-tools">
  <label>Show<select id="difficulty-filter">
  <option value="flagged">Flagged words</option><option value="frequent">Frequent first misses</option>
@@ -49,13 +49,27 @@ export function installDifficulty(api,anchor){
   if(!panel.open||refresh.disabled)return;
   refresh.disabled=true;report=null;body.replaceChildren();status.textContent='Checking completed tests…';
   const summary=find('.pass-summary');
-  summary.textContent='';
+  summary.textContent='';find('.memory-summary').textContent='';
   try{
    report=await api('difficulty');
    if(report.sets){
     const {first,second,later,open}=report.sets,passed=first+second+later;
     const share=n=>n+' ('+Math.round(n*100/passed)+'%)';
     summary.textContent=(passed?'Of '+passed+' sets passed · First try '+share(first)+' · Second try '+share(second)+' · Third or later '+share(later):'No sets passed yet')+' · Still open '+open;
+   }
+   if(report.memory){
+    const m=report.memory,total=m.withClue+m.withoutClue;
+    const passed=report.sets.first+report.sets.second+report.sets.later;
+    const rate=(n,d)=>d?Math.round(n*100/d)+'% ('+n+'/'+d+')':'—';
+    const info=find('.memory-summary');
+    const lines=[
+     'Average attempts per passed set · '+(passed?(m.attemptsToPass/passed).toFixed(2):'—'),
+     total?'Memory clues used · '+rate(m.withClue,total)+' of answers':'Memory clues · Waiting for new test answers',
+     'Correct with a clue · '+rate(m.withCorrect,m.withClue)+'   /   without · '+rate(m.withoutCorrect,m.withoutClue),
+     'Optional practice completed · '+rate(m.studied,m.optional)+' of first-test misses',
+     'Clue tracking starts with updated tests. Only completed clue recordings count. Students may choose more help on harder words.'
+    ];
+    for(const line of lines){const p=document.createElement('p');p.textContent=line;info.append(p);}
    }
    draw();
   }

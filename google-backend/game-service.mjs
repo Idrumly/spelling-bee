@@ -35,13 +35,17 @@ export function createGameService({words,now=Date.now,uuid,random=Math.random,la
  function changed(s,id){s.revision++;s.writeId=id||uuid();}
  function inspect(s){const g=s.gardens.at(-1),seeds=g.words.map((word,index)=>({word,index,collected:!!s.garden.collection[word]})),b=balance(s),fee=g.rules.entryHalfHexes,cover=g.level===1&&g.rules.cloverSubsidy&&b<fee;
   return {...milestones(s),gardenId:g.id,level:g.level,seeds,collected:seeds.filter(w=>w.collected).length,required:seeds.length,canTravel:seeds.every(w=>w.collected),balanceHalfHexes:b,entryHalfHexes:fee,prizeHalfHexes:g.rules.prizeHalfHexes,cloverCovers:!!cover,canAfford:b>=fee||!!cover,wordCount:g.rules.newCount+g.rules.reviewCount,restorationWins:s.attempts.filter(a=>a.status==='perfect').length};}
+ function pending(a){
+  if(!a?.ritual||a.status!=='needs-practice'||a.number<2)return [];
+  return a.words.flatMap((w,i)=>!w.correct&&w.streak!==3?[i]:[]);
+ }
  function status(s){const {seeds,...info}=inspect(s),attempts=s.attempts.filter(a=>a.gardenId===info.gardenId),active=attempts.find(a=>a.status==='reserved'),last=attempts.filter(a=>a.status!=='reserved').at(-1);
-  return {...info,libraryActivated:!!s.library.completedAt,complete:attempts.some(a=>a.status==='perfect'),lastResult:last?{id:last.id,status:last.status,score:last.score}:null,attempt:active?{id:active.id,number:active.number,wordCount:active.words.length,status:'prepared'}:null};}
+  return {...info,libraryActivated:!!s.library.completedAt,complete:attempts.some(a=>a.status==='perfect'),lastResult:last?{id:last.id,required:pending(last).length,status:last.status,score:last.score}:null,attempt:active?{id:active.id,number:active.number,wordCount:active.words.length,status:'prepared'}:null};}
  function requireLibrary(s){if(milestones(s).hallUnlocked&&!s.library.completedAt)fail('The testing stone is dormant. Explore the Word Warden’s library first.');}
  function attempt(s,id){const a=s.attempts.find(a=>a.id===id);if(!a)fail('Choose a saved test.');return a;}
  function appearance(s,a,w){const gi=s.gardens.findIndex(g=>g.id===a.gardenId),g=s.gardens[gi],index=g.words.indexOf(w.word);return {species:speciesForRound(g.words.map(key),g.catalogSize??30)[Math.max(0,index)],colour:colours(s)[gi][Math.max(0,index)]};}
  function audio(s,a,w){return {...appearance(s,a,w),audio:clone(w.audio)};}
- function result(s,a){return {attemptId:a.id,complete:true,status:a.status,score:a.score,wordCount:a.words.length,prizeHalfHexes:s.ledger.find(e=>e.id==='prize:'+a.id)?.amount||0,balanceHalfHexes:balance(s),missed:a.words.flatMap((w,i)=>w.correct?[]:[i])};}
+ function result(s,a){return {number:a.ritual?a.number:undefined,required:pending(a),usedClues:a.words.some(w=>w.clues?.length),attemptId:a.id,complete:true,status:a.status,score:a.score,wordCount:a.words.length,prizeHalfHexes:s.ledger.find(e=>e.id==='prize:'+a.id)?.amount||0,balanceHalfHexes:balance(s),missed:a.words.flatMap((w,i)=>w.correct?[]:[i])};}
  function finish(s,a){if(a.status!=='reserved'||a.words.some(w=>w.submitted===null))return;a.score=a.words.filter(w=>w.correct).length;a.status=a.score===a.words.length?'perfect':'needs-practice';a.completedAt=now();a.challengeRule=2;if(a.status==='perfect')award(s,'prize:'+a.id,s.gardens.find(g=>g.id===a.gardenId).rules.prizeHalfHexes,'Perfect spelling test');changed(s);}
  function journal(s){const entries=speciesSlugs.map((slug,index)=>({slug,index,name:speciesNames[index],words:[],colours:[]})),palettes=colours(s);s.gardens.forEach((g,r)=>{const species=speciesForRound(g.words.map(key),g.catalogSize??30);g.words.forEach((w,i)=>{if(!s.garden.collection[w])return;const e=entries[species[i]];if(!e.words.includes(w))e.words.push(w);if(!e.colours.includes(palettes[r][i]))e.colours.push(palettes[r][i]);});});return {entries};}
  function handle(s,route,d={}){
@@ -80,9 +84,9 @@ export function createGameService({words,now=Date.now,uuid,random=Math.random,la
    if(d.action==='inspect')return inspect(s);if(d.action==='status')return status(s);
    if(!['travel','scan'].includes(d.action))fail('Unknown Hall action.',400);
    const info=inspect(s);if(!info.canTravel)fail('Collect every seed in this garden, then return to Elder Clover.');if(d.action==='travel')return info;
-   requireLibrary(s);const prior=status(s);if(prior.attempt||prior.complete)return prior;if(!info.canAfford)fail('Return to the garden to earn more HoneyHexes.');
+   requireLibrary(s);const prior=status(s);if(prior.attempt||prior.complete)return prior;if(prior.lastResult?.required)fail('Finish the Ritual of Three at the spelling stone before your next test.');if(!info.canAfford)fail('Return to the garden to earn more HoneyHexes.');
    const g=s.gardens.at(-1),past=s.attempts.filter(a=>a.gardenId===g.id),selected=selectCompetitionWords({garden:g.words.map(key),available:keys,progress:[],reviewCount:g.rules.reviewCount},random);
-   const a={id:uuid(),gardenId:g.id,number:past.length+1,createdAt:now(),status:'reserved',score:0,words:selected.map(({key:k})=>{const w=bank.get(k.slice(4));return {word:w.word,submitted:null,correct:null,audio:Object.fromEntries(['flowerPrompt','sentence','definition','partOfSpeech','wordHistory'].filter(kind=>w.audio?.[kind]?.url).map(kind=>[kind,w.audio[kind].url]))};})};
+   const a={ritual:true,id:uuid(),gardenId:g.id,number:past.length+1,createdAt:now(),status:'reserved',score:0,words:selected.map(({key:k})=>{const w=bank.get(k.slice(4));return {word:w.word,submitted:null,correct:null,audio:Object.fromEntries(['flowerPrompt','sentence','definition','partOfSpeech','wordHistory'].filter(kind=>w.audio?.[kind]?.url).map(kind=>[kind,w.audio[kind].url]))};})};
    if(a.words.some(w=>!w.audio.flowerPrompt))fail('A question recording is missing. Your teacher needs to finish it.');
    s.attempts.push(a);if(info.cloverCovers)award(s,'clover:'+a.id,info.entryHalfHexes,'Elder Clover admission gift');award(s,'entry:'+a.id,-info.entryHalfHexes,'Seed scanner admission');changed(s);return status(s);
   }
@@ -94,12 +98,26 @@ export function createGameService({words,now=Date.now,uuid,random=Math.random,la
      old.gardenId===a.gardenId&&old.number<a.number&&old.status==='needs-practice'&&
      old.words.some(w=>w.word===current.word&&w.correct===false)
     ).length>=2;
-    return {attemptId:a.id,position,wordCount:a.words.length,complete:false,...audio(s,a,current),...(needsClue?{suggestClue:true}:{})};
+    return {...(a.ritual?{trackClues:true}:{}),attemptId:a.id,position,wordCount:a.words.length,complete:false,...audio(s,a,current),...(needsClue?{suggestClue:true}:{})};
    }
-   if(d.action==='practice'){const w=a.words[d.position];if(a.status!=='needs-practice'||!w||w.correct||s.attempts.some(x=>x.gardenId===a.gardenId&&x.status==='reserved'))fail('Practice missed words between tests.');return {practice:true,capitalOnly:caseOnly(w.submitted,bank.get(w.word)?.displayWord||w.word),position:d.position,wordCount:a.words.length,word:spelling(bank.get(w.word)?.displayWord||w.word),...audio(s,a,w)};}
+   if(d.action==='recall'){
+    const w=a.words[d.position];
+    if(!Number.isInteger(d.position)||!a.ritual||a!==s.attempts.at(-1)||a.status!=='needs-practice'||!w||w.correct)
+     fail('Open practice for your latest test.');
+    const snapshot=()=>({streak:w.streak||0,turn:w.turn||0,remaining:pending(a).length});
+    if(w.streak===3||d.turn!==(w.turn||0))return snapshot();
+    if(w.audio.sentence&&d.sentence!==true&&d.readSentence!==true&&a.number>=2)fail('Use the sentence clue first.');
+    if(typeof d.answer!=='string'||!d.answer.trim()||d.answer.length>120)fail('Enter your spelling.');
+    w.streak=correctSpelling(d.answer,bank.get(w.word)?.displayWord||w.word)?(w.streak||0)+1:0;
+    w.turn=(w.turn||0)+1;
+    if(d.sentence===true||d.readSentence===true)w.studiedSentence=true;
+    changed(s);return snapshot();
+   }
+   if(d.action==='practice'){const w=a.words[d.position];if(a.status!=='needs-practice'||!w||w.correct||s.attempts.some(x=>x.gardenId===a.gardenId&&x.status==='reserved'))fail('Practice missed words between tests.');return {practice:true,ritual:!!a.ritual,turn:w.turn||0,streak:w.streak||0,studiedSentence:!!w.studiedSentence,sentence:bank.get(w.word)?.sentence,capitalOnly:caseOnly(w.submitted,bank.get(w.word)?.displayWord||w.word),position:d.position,wordCount:a.words.length,word:spelling(bank.get(w.word)?.displayWord||w.word),...audio(s,a,w)};}
    if(d.action!=='submit'&&d.action!=='submit-first')fail('Unknown test action.',400);
    const position=d.action==='submit-first'?0:d.position,w=a.words[position];if(!Number.isSafeInteger(position)||!w||typeof d.answer!=='string'||!d.answer.trim()||d.answer.length>120)fail('Enter your spelling.',400);
    if(w.submitted!==null)return {saved:true,position};if(a.status!=='reserved'||a.words.findIndex(w=>w.submitted===null)!==position)fail('Answer the current flower first.');
+   if(a.ritual&&Array.isArray(d.clues))w.clues=['sentence','definition','partOfSpeech','wordHistory'].filter(k=>w.audio[k]&&d.clues.includes(k));
    w.submitted=d.answer;w.correct=correctSpelling(d.answer,bank.get(w.word)?.displayWord||w.word);finish(s,a);return {saved:true,position};
   }
   if(route==='library-memory'){
