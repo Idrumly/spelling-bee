@@ -15,10 +15,10 @@ import {collectorScript,collectorStages,collectorNext,collectorAction,shedPlace}
 import {cloverByLumen,cloverRest,reunionScript,reunionStages,reunionNext,cloverPhase,canMeetClover,backAtLumen,openingPosition} from '/spelling-bee/tutorial-reunion.mjs?v=clover-2';
 import {createWeedChatter} from '/spelling-bee/weed-chatter.mjs';
 import {habitats,spawn} from '/spelling-bee/garden-exploration.mjs';
-import {createGroveWorld} from '/spelling-bee/exploration-world.mjs?v=clover-2';
+import {createGroveWorld} from '/spelling-bee/exploration-world.mjs?v=moonbloom-3';
 import {openingProps} from '/spelling-bee/tutorial-opening-props.mjs';
 import {restoreOpening,pullWeed,dialogue} from '/spelling-bee/tutorial-opening-state.mjs';
-import {createGardenSoundscape} from '/spelling-bee/garden-soundscape.mjs';
+import {createGardenSoundscape} from '/spelling-bee/garden-soundscape.mjs?v=moonbloom-3';
 const openingHosted=new URLSearchParams(location.search).get('opening-host')==='1'&&window.parent!==window;
 const $=id=>document.getElementById(id),key='planetTen.sheets.opening-preview.v1:'+ (new URLSearchParams(location.search).get('bee')||'preview');let saved=null;try{if(!tutorialReplay)saved=JSON.parse(localStorage.getItem(key));}catch{}let state=restoreOpening(saved),world,target=null,clips=[],reunionRows=[],collectorRows=[],runeRows=[],started=false;
 const conversation=conversationControls({advance,skip:skipConversation});

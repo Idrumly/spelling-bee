@@ -1,7 +1,9 @@
-import {gardenPoint} from './garden-layout.mjs';
+import {gardenPoint,entranceZ} from './garden-layout.mjs';
 // Authored routes stay independent of rendering and saved flower progress.
 const points=a=>a.map(([x,z])=>gardenPoint({x,z}));
 export const gardenRoutes=[
+ {name:'Archway approach',width:2.35,points:[{x:0,z:53}, {x:0,z:entranceZ},gardenPoint({x:0,z:23})]},
+ {name:'Clover’s path',width:2.15,points:[{x:0,z:32},{x:3.5,z:33.3},{x:6.6,z:35.6},{x:7,z:39.1}]},
  {name:'Moonbloom circuit',width:2.2,main:true,points:points([[0,23],[-5,9],[-12,10],[-23,9],[-26,-2],[-25,-16],[-16,-22],[-3,-27],[8,-25],[20,-22],[26,-13],[23,-5],[20,6],[17,15],[8,19],[0,23]])},
  {name:'Welcome path',width:1.6,points:points([[-5,9],[-3,8],[2,5],[7,0],[7,-8],[6,-18],[8,-25]])},
  {name:'Moonwater walk',width:1.5,points:points([[-23,9],[-20,1],[-16,-5],[-11,-9],[-5,-10],[7,-8]])},
