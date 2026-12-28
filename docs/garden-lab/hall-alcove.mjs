@@ -85,6 +85,24 @@ export function createAlcove(m){
   const side=i%2?1:-1,x=side*(5.45+(i%3)*.19),z=-18.7+(i*1.37)%22;
   for(let j=0;j<5;j++){const o=add(leaf,i%5===0?dry:green,x,-.03,z);o.rotation.y=j*Math.PI*.4+i;o.scale.setScalar(.55+(i%6)*.14);o.rotation.z=Math.sin(i+j)*.2;}
  }
+ // Old reading lamp and the remains of a timber dado.
+ const lantern=new T.MeshBasicMaterial({color:'#ffe297'});
+ const brass=new T.MeshStandardMaterial({color:'#99632d',metalness:.64,roughness:.43});
+ const facet=new T.CylinderGeometry(1,1,1,6);
+ const lamp=(y,r,h,m)=>add(facet,m,-3.78,y,-4.43,r,h,r);
+ lamp(1.49,.24,.11,brass);lamp(1.81,.17,.55,lantern);lamp(2.1,.22,.09,brass);lamp(2.2,.11,.11,brass);
+ for(let i=0;i<6;i++)block(brass,-3.78+.18*Math.cos(i*Math.PI/3),1.81,-4.43+.18*Math.sin(i*Math.PI/3),.025,.55,.025);
+ for(const side of [-1,1]){
+  for(const [z,length] of side<0?[[-7.5,25]]:[[-17,6],[-1,12]]){
+   for(const y of [.5,1.7,5.9])block(wood,side*6.13,y,z,.18,.13,length);
+   for(let i=0;i<length;i++)block(wood,side*6.17,1.09,z-length/2+i+.5,.09,1.12,.97);
+  }
+  for(const z of [-17,-6.2,1.7]){
+   block(wood,side*6.,3.5,z,.35,7,.39);
+   timber([side*5.96,4.8,z],[side*4.0,6.96,z],.28);
+   for(const y of [.45,1.69,4.7,5.86])block(brass,side*6,y,z,.42,.075,.46);
+  }
+ }
  const threads=[],webMat=new T.LineBasicMaterial({color:'#d9cbbb',transparent:true,opacity:.28});
  for(const side of [-1,1]){
   const origin=new T.Vector3(side*6.15,6.8,-19.65),ends=[];

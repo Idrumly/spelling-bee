@@ -16,6 +16,7 @@ window.fetch=async(input,options={})=>{
   if(route==='garden')return Response.json({scope,words:content.words,sources:{}});
   const state=JSON.parse(localStorage.getItem(key)||'null')||service.fresh(bee);
   const result=service.handle(state,route,{...d,bee});
+  if(route==='hall-entrance'&&d.action==='status'&&params.get('room')==='vestibule')result.hallUnlocked=false;
   localStorage.setItem(key,JSON.stringify(state));
   return Response.json({...result,restorationWins:window.labWins});
  }catch(e){console.error(route,e.message);return Response.json({error:e.message},{status:e.status||500})}

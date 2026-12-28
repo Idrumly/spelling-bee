@@ -6,9 +6,14 @@ main{margin:5vh 7vw;width:min(86vw,490px);text-shadow:0 1px 4px #120a26}small{co
 <p>Follow Clover’s trail from the first weeds to the six rune stones, or explore the garden with a practice bee.</p>
 <label for="age">Garden restoration</label><select id="age"><option value="0">Before restoration</option><option value="50">Halfway restored</option><option value="100">Fully restored</option></select>
 <button id="start">Start the tutorial</button><button id="explore">Explore with ten words</button>
-<details><summary>Jump to a quest</summary><div><button data-stage="weeds">Pull weeds</button><button data-stage="shed-search">Clover’s hut</button><button data-stage="runes-next">Rune stones</button><button data-stage="first-word-ready">First word</button></div><button id="reset">Reset this practice bee</button><footer>Jumping replaces the tutorial checkpoint on this browser.</footer></details>
+<details><summary>Preview the spelling halls</summary>
+<div><button id="vestibule">Old vestibule</button><button id="grand">Grand Hall</button></div>
+<footer>Use the Grand Hall’s appearance menu to compare restoration stages. These visits are for exploring the rooms.</footer></details>
+<details><summary>Jump to a garden quest</summary><div><button data-stage="weeds">Pull weeds</button><button data-stage="shed-search">Clover’s hut</button><button data-stage="runes-next">Rune stones</button><button data-stage="first-word-ready">First word</button></div><button id="reset">Reset this practice bee</button><footer>Jumping replaces the tutorial checkpoint on this browser.</footer></details>
 <footer>Saved here only. No bee code or class progress involved. Use the browser’s Back button to return.</footer></main>
 <script>
+document.querySelector('#vestibule').onclick=()=>location.href='hall-shell.html?play=1&room=vestibule';
+document.querySelector('#grand').onclick=()=>location.href='hall-shell.html?restoration=1';
 const key='planetTen.opening-preview.v1:moonbloom-lab',age=document.querySelector('#age');
 age.value=localStorage.getItem('gardenLabAge')||'0';
 function go(page){localStorage.setItem('gardenLabAge',age.value);location.href=page+'.html?source=teacher&bee=moonbloom-lab'}
