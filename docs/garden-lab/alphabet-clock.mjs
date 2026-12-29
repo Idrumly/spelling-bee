@@ -2,7 +2,30 @@ import * as T from 'three';
 
 
 const tau=2*Math.PI;
-// A celestial alphabet clock. The dial is independent of the spelling word.
+// One inscription per physical socket. There is no alphabet or translation key.
+const inscriptions=[
+ 'M0 -29 L21 -10 0 7 -21 -10 Z M0 7 V27 M-13 13 L0 25 13 13',
+ 'M-23 19 Q-24 -17 0 -26 Q24 -17 23 19 M-11 3 L0 22 11 3 M0 -25 V-11',
+ 'M-19 -23 L0 -10 19 -23 M0 -10 V8 L-14 21 0 29 14 21 0 8 M-20 -7 V6',
+ 'M-24 0 Q0 -34 24 0 Q0 34 -24 0 Z M0 -27 V-10 L8 0 0 10 -8 0 0 -10 M0 17 V28',
+ 'M-21 -18 L-8 -27 5 -18 V6 L18 15 5 26 -8 15 M-21 -18 V3 L-9 -5 M18 -9 V5',
+ 'M0 -29 V28 M-25 -15 Q0 -15 0 10 Q0 -15 25 -15 M-17 6 L0 18 17 6',
+ 'M-21 -11 L0 -27 21 -11 V12 L0 27 -21 12 Z M-21 -11 L0 4 10 -4 M0 4 V26',
+ 'M-20 -25 V-9 Q-20 8 0 8 Q20 8 20 -9 V-25 M0 -18 V27 M-11 19 L0 27 11 19',
+ 'M-25 1 L-10 -19 5 1 -10 21 Z M-10 1 H10 L22 -16 M10 1 L22 18',
+ 'M0 -28 L18 -9 0 10 -18 -9 Z M-25 6 Q0 39 25 6 M0 10 V28',
+ 'M-22 -17 Q0 -2 22 -17 M0 -28 V-9 L-17 12 0 25 17 12 0 -9 M0 7 V12',
+ 'M-24 -5 L-7 -21 7 -5 -7 11 Z M7 -5 L21 9 7 24 M-7 11 V27 M21 -21 V-12',
+ 'M-22 20 L0 -26 22 20 M-24 0 Q0 28 24 0 M0 12 V28',
+ 'M-21 -22 L0 -6 21 -22 M-21 -5 L0 11 21 -5 M0 -6 V27 M-9 22 H9',
+ 'M-20 22 V-10 L0 -26 20 -10 V6 L0 21 -9 12 0 3 9 12 M0 -26 V-10',
+ 'M0 -28 L-21 -5 0 14 21 -5 Z M-25 -5 H-10 M10 -5 H25 M-12 26 L0 14 12 26',
+ 'M-22 -15 Q-15 6 0 4 Q15 6 22 -15 M0 4 V27 M-9 -19 L0 -28 9 -19 0 -10 Z M-16 12 V20',
+ 'M-21 -18 L0 -27 21 -18 0 -8 Z M0 -8 V26 M-18 3 L0 16 18 3 M-18 3 V15',
+ 'M-24 10 L-11 -10 0 7 11 -10 24 10 M-11 -10 L0 -25 11 -10 M0 7 L-10 22 H10 Z',
+ 'M-22 -21 Q-26 4 0 24 Q26 4 22 -21 M0 -27 V9 M-10 -13 L0 -3 10 -13'
+];
+
 export function alphabetClock(root,rotor,gold){
  const geometries=new Set(),materials=[],textures=[];
  function enamel(color,metalness=.48,roughness=.32){
@@ -109,11 +132,15 @@ export function alphabetClock(root,rotor,gold){
   c.beginPath();c.arc(0,0,512,0,tau);c.arc(0,0,402,0,tau,true);
   c.fillStyle='#11223a';c.fill();
   for(const radius of [406,413,493,499])line(c,radius,'#bd8a42',3);
-  c.font='bold 56px Georgia';c.textAlign='center';c.textBaseline='middle';
-  for(let i=0;i<26;i++){
-   c.fillStyle='#ffe2a1';c.shadowColor='#ffa942';c.shadowBlur=8;c.fillText(String.fromCharCode(65+i),0,-451);
-   c.shadowBlur=0;c.rotate(Math.PI/26);c.fillStyle='#b7985a';c.fillRect(-1.4,-489,2.8,71);
-   c.fillStyle='#fce5a7';c.fillRect(-4,-455,8,8);c.rotate(Math.PI/26);
+  const halfStep=Math.PI/inscriptions.length;
+  for(const path of inscriptions){
+   c.save();c.translate(0,-451);
+   c.lineCap='round';c.lineJoin='round';c.lineWidth=5.4;
+   c.strokeStyle='#ffe6a9';c.shadowColor='#ffab47';c.shadowBlur=6;
+   c.stroke(new Path2D(path));c.restore();
+   c.rotate(halfStep);
+   c.fillStyle='#b7985a';c.fillRect(-1.4,-489,2.8,71);
+   c.fillStyle='#fce5a7';c.fillRect(-4,-455,8,8);c.rotate(halfStep);
   }
  });
  const frame=new T.Group();
@@ -177,7 +204,7 @@ export function alphabetClock(root,rotor,gold){
  return {
   sync(angle,amount){
    const power=reduced?Number(amount>0):amount;
-   dial.rotation.z=-angle*20/26;
+   dial.rotation.z=-angle;
    sky.rotation.z=angle*.5;
    dial.material.color.setScalar(.32+.68*power);
    sky.material.color.setScalar(.46+.54*power);
