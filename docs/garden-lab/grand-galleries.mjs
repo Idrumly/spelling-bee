@@ -1,3 +1,4 @@
+import {galleryDetails} from './gallery-details.mjs';
 import * as T from 'three';
 import {createDome} from './hall-dome.mjs';
 
@@ -15,8 +16,9 @@ export function flightHeight(x,z){
  return landing*lift*T.MathUtils.smoothstep(z,-21,-17);
 }
 
-export function galleries(root,m,add,block){
- const column=new T.CylinderGeometry(.96,1,1,16),post=new T.CylinderGeometry(1,1,1,6);
+export function galleries(root,m,add,block,repaint){
+ const detail=galleryDetails(repaint);
+ const column=new T.CylinderGeometry(.96,1,1,16);
  const arch=new T.TorusGeometry(1,.053,6,28,Math.PI);
  const bar=new T.BoxGeometry(1,1,1);
  const rod=(mat,a,b,w,h=w)=>{
@@ -47,10 +49,11 @@ export function galleries(root,m,add,block){
  const panel=new T.PlaneGeometry(1,1);
  const edge=(z,y)=>9.25+.78*Math.cos((z-12)*Math.PI/8)+(y===landing?.05:.38);
  for(const s of [-1,1]){
-  block(m.purple,s*13.9,14.6,0,.5,12,48);
+  if(s<0)block(m.purple,s*13.9,14.6,0,.5,12,48);
+  else for(const z of [-16,20])block(m.purple,13.9,14.6,z,.5,12,z<0?16:8);
   for(const y of [landing,14.9]){
    for(let z=-20;z<24;z+=8){
-    add(panel,books,s*13.59,y+2.97,z,7.6,5.9,1).rotation.y=-s*Math.PI/2;
+    if(s<0||z<-8||z>16)add(panel,books,s*13.59,y+2.97,z,7.6,5.9,1).rotation.y=-s*Math.PI/2;
     const vault=add(arch,m.stone,s*10.52,y+3.3,z,3.95,2.52,3.2);
     vault.rotation.y=Math.PI/2;
    }
@@ -59,17 +62,16 @@ export function galleries(root,m,add,block){
     const z=i*.5-24,a=edge(z,y),b=edge(z+.5,y),x=(a+b)*.5;
     block(m.purple,s*(x+14)*.5,y-.31,z+.25,14-x,.6,.51);
     if(y===landing&&z>=0&&z<9)continue;
-    for(const h of [-.55,-.08,1.12])rod(m.gold,[s*a,y+h,z],[s*b,y+h,z+.5],.115,.095);
-    add(post,m.gold,s*a,y+.53,z,.044,1.12,.044);
-    if(i%4===0)block(m.stone,s*a,y+.55,z,.17,1.14,.17);
+    for(const h of [-.55,-.08])rod(m.gold,[s*a,y+h,z],[s*b,y+h,z+.5],.115,.095);
+    detail.rail([s*a,y,z],[s*b,y,z+.5],i%4===0,false);
    }
   }
   for(let i=0;i<32;i++){
    const a=i*Math.PI/32,b=(i+1)*Math.PI/32;
    const rim=(t,y)=>[s*(9.94-4.47*Math.sin(t)),landing+y,4+4.47*Math.cos(t)];
    if(i<5||i>26||(i>=12&&i<20))continue;
-   rod(m.gold,rim(a,1.05),rim(b,1.05),.095);
-   add(post,m.gold,...rim(a,.53),.047,1.06,.047);
+   detail.rail(rim(a,0),rim(b,0),[5,9,20,24].includes(i),i===9||i===20);
+   if(i===11||i===26)detail.endPost(rim(b,0));
   }
   for(let z=-24;z<=24;z+=8)pillar(s*9.4,z,0,7.92,.59);
   // Each staircase sweeps through half a turn, rising to the reading gallery.
@@ -78,9 +80,10 @@ export function galleries(root,m,add,block){
    const t=i/42,u=(i+1)/42,mid=(t+u)*.5;
    const tread=add(bar,m.stone,...point(mid,4,-.17),.42,.48,2.54);
    tread.rotation.y=-s*Math.PI*mid;
+   detail.step(point,mid,s,i);
    for(const r of [2.78,5.22]){
-    for(const h of [-.3,.08,1.14])rod(m.gold,point(t,r,h),point(u,r,h),.092);
-    add(post,m.gold,...point(t,r,.55),.049,1.18,.049);
+    rod(m.gold,point(t,r,-.3),point(u,r,-.3),.092);
+    detail.rail(point(t,r,0),point(u,r,0),i%7===0,i===35||i===0);
    }
   }
   block(m.stone,s*9,landing-.24,7.4,4,.47,1.45);
@@ -90,7 +93,7 @@ export function galleries(root,m,add,block){
   add(column,m.stone,s*9.94,landing-.05,4,4.53,.1,4.58);
  }
  for(const z of [-24,24]){
-  block(m.purple,0,15,z,28,13,.52);
+  block(m.purple,0,14.9,z,28,13.2,.52);
   for(let x=-12;x<=12;x+=6)pillar(x,z*.981,8.5,12.4,.46);
   for(let x=-9;x<=9;x+=6){
    add(arch,m.gold,x,15.8,z*.978,3,4.2,3);
@@ -126,4 +129,5 @@ export function galleries(root,m,add,block){
 
   add(hoop,m.gold,0,y,-18,r,4.8,r).rotation.x=Math.PI/2;
  }
+ return detail.build();
 }

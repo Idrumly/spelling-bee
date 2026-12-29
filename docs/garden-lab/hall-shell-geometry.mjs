@@ -47,8 +47,8 @@ export function createHall(m,repaint){
  const plane=new T.PlaneGeometry(1,1),lightMat=new T.MeshBasicMaterial({map:m.sunlight,transparent:true,depthWrite:false,blending:T.AdditiveBlending});
  // A roof light marks the future dais; the wax walls cast no window patterns.
  const patch=add(plane,lightMat,0,.045,-16,8,8,1);patch.rotation.x=-Math.PI/2;
- galleries(root,m,add,block);
+ const gallery=galleries(root,m,add,block,repaint);
  const mesh=instanceBays(root,1),bees=columnBees();
- const banner=proclamation();const mosaic=firstMemorySeed(m.stone,repaint);mesh.add(bees.root,banner.root,mosaic.root);
- return {source:root,mesh,bees,banner,mosaic,dispose(){mosaic.dispose();bees.dispose();banner.dispose()}};
+ const banner=proclamation();const mosaic=firstMemorySeed(m.stone,repaint);mesh.add(gallery.root,bees.root,banner.root,mosaic.root);
+ return {source:root,mesh,bees,banner,mosaic,gallery,dispose(){gallery.dispose();mosaic.dispose();bees.dispose();banner.dispose()}};
 }
