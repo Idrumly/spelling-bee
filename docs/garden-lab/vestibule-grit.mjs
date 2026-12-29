@@ -124,6 +124,7 @@ export function stoneMotion(root){
    }
   },
   impact(){play('lock');if(source)source.player.playbackRate.value=.58},
+  get audioContext(){return ctx},
   unlock,quiet(){muted=true;quiet()},setVolume(v){volume=v;if(level)level.gain.setTargetAtTime(v,ctx.currentTime,.025)},
   get active(){return dust.visible},
   update(dt,state,pixels){

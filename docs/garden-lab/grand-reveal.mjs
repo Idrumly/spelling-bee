@@ -5,7 +5,51 @@ import {createLibrary} from './hall-library.mjs';
 import {hallDaylight} from './hall-daylight.mjs';
 import {createHallFinish} from './hall-finish.mjs';
 import {forgottenScholars} from './gallery-copybook.mjs';
-import {CLOVER} from './library-memory.mjs';
+
+// The recordings already include the workshop speed and pitch adjustments.
+const lines=[
+ ['library','The Word Warden’s Library…',.78,1.9,1.78],
+ ['memory','It has indeed been a long time since it was used.',.95,1.5,3.79],
+ ['aside','A very long time indeed.',.09,1.7,3.05]
+];
+function cloverVoice(ctx,notice,music){
+ const controller=new AbortController(),{signal}=controller;
+ const recordings=Promise.all(lines.map(async ([name])=>{
+  if(!ctx)return null;
+  try{
+   const response=await fetch(new URL('./assets/garden/sounds/reveal-'+name+'.mp3',import.meta.url),{signal});
+   if(response.ok)return await ctx.decodeAudioData(await response.arrayBuffer());
+  }catch{/* Keep the caption on screen for the original take length. */}
+  return null;
+ }));
+ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ let source;
+ return {
+  stop(){controller.abort();source?.stop()},
+  async play(){
+   music(.12);
+   const buffers=await Promise.race([recordings,wait(2500)]);
+   for(const [i,[,text,volume,pause,duration]] of lines.entries()){
+    if(signal.aborted)return;
+    if(i===2)music(.025);
+    notice.textContent='Elder Clover  “'+text+'”';notice.hidden=false;
+    const buffer=buffers?.[i];
+    if(buffer&&ctx.state==='running'){
+     source=ctx.createBufferSource();
+     const gain=ctx.createGain();
+     source.buffer=buffer;gain.gain.value=volume;
+     source.connect(gain).connect(ctx.destination);
+     const ended=new Promise(resolve=>{source.onended=resolve});
+     source.start();
+     await Promise.race([ended,wait(buffer.duration*1000+1000)]);
+     source.stop();source.disconnect();gain.disconnect();source=null;
+    }else await wait(duration*1000);
+    await wait(300);notice.hidden=true;
+    await wait(pause*1000-300);
+   }
+  }
+ };
+}
 
 const ease=T.MathUtils.smoothstep;
 export function revealHall(scene,materials,wall,grit,dais,reduced){
@@ -34,7 +78,7 @@ export function revealHall(scene,materials,wall,grit,dais,reduced){
  `;
  const cloud=document.createElement('div'),notice=document.createElement('div');
  cloud.className='reveal-layer collapse-dust';notice.className='reveal-layer reveal-words';
- notice.hidden=true;notice.setAttribute('role','status');notice.textContent='Elder Clover  “'+CLOVER+'”';
+ notice.hidden=true;notice.setAttribute('role','status');
  document.head.append(style);document.body.append(cloud,notice);document.body.classList.add('revealing');
  // Split the mortar with progressively longer forks of icy light.
  const cracks=new T.Group();wall.add(cracks);
@@ -52,6 +96,7 @@ export function revealHall(scene,materials,wall,grit,dais,reduced){
  chips.frustumCulled=false;wall.add(chips);
  const debris=Array.from({length:36},()=>[rand()*5-2.5,rand()*2+.2,rand()*.083+.024]);
  const music=gain=>window.dispatchEvent(new CustomEvent('hall-score',{detail:gain}));
+ const voice=cloverVoice(grit.audioContext,notice,music);
  music(0);
  if(!reduced)dais.turnTo((dais.state.index+3)%dais.state.count,false,false,3.85);
  // Line the far entrance up with the opening while the blocks come down.
@@ -102,12 +147,14 @@ export function revealHall(scene,materials,wall,grit,dais,reduced){
  }
  return {
   frame,get scene(){return cut?next:scene},
-  end(){
-   document.body.classList.remove('revealing');cloud.remove();notice.hidden=false;music(1);
-   setTimeout(()=>notice.remove(),6100);
+  async end(){
+   cloud.remove();
+   try{await voice.play()}finally{
+   document.body.classList.remove('revealing');notice.remove();music(1);
+   }
   },
   dispose(){
-   style.remove();cloud.remove();notice.remove();document.body.classList.remove('revealing');
+   voice.stop();style.remove();cloud.remove();notice.remove();document.body.classList.remove('revealing');
    cracks.children.forEach(o=>o.geometry.dispose());blue.dispose();chipMat.dispose();chipGeo.dispose();chips.dispose();
    station.dispose();desks.dispose();light.dispose();finish.dispose();library.dispose();hall.dispose();
    hall.mesh.traverse(o=>{if(o.isInstancedMesh)o.dispose();o.geometry?.dispose()});

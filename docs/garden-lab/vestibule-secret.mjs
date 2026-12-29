@@ -29,7 +29,7 @@ export function secretWall({scene,materials,m,stage,wake,grit,dais:platform}){
  dustGeo.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(points),3));
  const dust=new T.Points(dustGeo,particles);dust.frustumCulled=false;group.add(dust);
  let film;
- let elapsed=0,resolve,age=0,reduced=false;
+ let speaking=false,elapsed=0,resolve,age=0,reduced=false;
  function layout(t){
   const final=stage===3,crack=stage===2?T.MathUtils.smoothstep(t,.25,1):final?1:0;
   fault.visible=stage>0&&!final;
@@ -60,7 +60,7 @@ export function secretWall({scene,materials,m,stage,wake,grit,dais:platform}){
  layout(4);
  return {
   get scene(){return film?.scene||scene},
-  get active(){return !!resolve},
+  get active(){return speaking||!!resolve},
   get stage(){return stage},
   async show(next){
    if(resolve||next<=stage||next>3)return;
@@ -81,7 +81,11 @@ export function secretWall({scene,materials,m,stage,wake,grit,dais:platform}){
    layout(reduced?5:final?(elapsed-12)*.79:elapsed);
    if(final)film.frame(reduced?34:elapsed,camera);
    else{camera.position.set(0,4.55,-9);camera.rotation.set(.005,0,0,'YXZ')}
-   if(elapsed>=run){const done=resolve;resolve=null;dust.visible=false;film?.end();done()}
+   if(elapsed>=run){const done=resolve;resolve=null;dust.visible=false;
+    if(!film){done();return}
+    speaking=true;
+    film.end().finally(()=>{speaking=false;done()});
+   }
   },
   dispose(){
    for(const o of [fault,backing]){o.geometry.dispose();o.material.dispose()}
