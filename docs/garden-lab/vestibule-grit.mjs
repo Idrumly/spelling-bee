@@ -62,7 +62,32 @@ export function stoneMotion(root){
  const dust=new T.Points(geometry,mat);dust.visible=false;dust.frustumCulled=false;root.add(dust);
  const bits=new T.InstancedMesh(new T.DodecahedronGeometry(1),new T.MeshStandardMaterial({color:'#907861',roughness:1}),40);
  bits.visible=false;bits.frustumCulled=false;root.add(bits);
+ // Each rotation shakes a handful of chips from the upper lip. Freeze
+ // their final transforms in the same batch, bounded for long sessions.
+ const shards=new T.InstancedMesh(bits.geometry,bits.material,240);
+ shards.count=0;shards.frustumCulled=false;root.add(shards);
  const pose=new T.Object3D();
+ let completed=0,fall=1,first=0;
+ function chipFall(dt,state){
+  if(state.turns!==completed){
+   first=(completed%20)*12;completed=state.turns;fall=0;
+   shards.count=Math.max(shards.count,first+12);
+  }
+  if(fall>=1)return;
+  fall=state.instant?1:Math.min(1,fall+dt);
+  for(let i=0;i<12;i++){
+   const t=Math.max(0,fall-i*.013);
+   const a=.18+.55*Math.sin(completed*1.84)+i*.045+.06*Math.sin(i*21);
+   const r=2.99+Math.min(1,t/.82)*(.75+.56*Math.cos(i*16+completed)**2);
+   const size=.041+.086*Math.sin(i*47+completed)**4;
+   const y=Math.max(size*.32,2.19+.14*t-5.8*t*t,.18*Math.sin(Math.PI*Math.min(1,Math.max(0,t-.61)*5)));
+   pose.position.set(Math.sin(a)*r,y,Math.cos(a)*r);
+   pose.rotation.set(t*7,i+t*4,a);
+   pose.scale.set(size*1.4,size*.61,size);
+   pose.updateMatrix();shards.setMatrixAt(first+i,pose.matrix);
+  }
+  shards.instanceMatrix.needsUpdate=true;
+ }
  let turning=false,muted=false,ctx,source,level,volume=.48;
  const sounds={};
  const files=['granite','lock'].map(name=>[name,fetch(new URL('./assets/garden/sounds/'+name+'.mp3',import.meta.url)).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)]);
@@ -96,6 +121,11 @@ export function stoneMotion(root){
    const moving=state.phase==='turning';
    if(moving&&!turning){quiet();muted=false;elapsed.value=0;dust.visible=true}
    if(moving&&!muted&&!source&&state.turnSeconds<1.25&&sounds.granite)play('granite');
+   chipFall(dt,state);
+   if(moving&&source&&source.player.loop){
+    const rate=state.strain?.42+.09*Math.sin(state.turnSeconds*66):.97;
+    source.player.playbackRate.setTargetAtTime(rate,ctx.currentTime,.045);
+   }
    if(turning&&!moving){elapsed.value=1.4;if(!muted)play('lock')}
    turning=moving;
    if(!dust.visible)return;
@@ -114,6 +144,6 @@ export function stoneMotion(root){
    }
    bits.instanceMatrix.needsUpdate=true;
   },
-  dispose(){quiet();void ctx?.close();geometry.dispose();mat.dispose();bits.geometry.dispose();bits.material.dispose();bits.dispose()}
+  dispose(){quiet();void ctx?.close();geometry.dispose();mat.dispose();bits.geometry.dispose();bits.material.dispose();bits.dispose();shards.dispose()}
  };
 }

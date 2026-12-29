@@ -1,3 +1,4 @@
+import {patina,chippedDrum,obstruction,travel} from './worn-rotor.mjs';
 import {flowerColour} from './flower-colours.mjs';
 import {speciesSlugs} from './plant-catalog.mjs';
 import * as T from 'three';
@@ -14,9 +15,17 @@ export function createDais(m,{platformScale=1,platformHeight=1,positionZ=-16}={}
  const mesh=(parent,g,mat,x=0,y=0,z=0)=>{ownGeometries.add(g);const o=new T.Mesh(g,mat);o.position.set(x,y,z);parent.add(o);return o;};
  const rounded=(radius,bottom,top)=>new T.LatheGeometry([new T.Vector2(0,bottom),new T.Vector2(radius-.06,bottom),new T.Vector2(radius,bottom+.05),new T.Vector2(radius,top-.06),new T.Vector2(radius-.05,top),new T.Vector2(0,top)],96);
  mesh(fixed,rounded(5.65,.01,.23),stone);mesh(fixed,rounded(5.3,.23,.46),stone);mesh(fixed,rounded(4.97,.46,.72),stone);
- mesh(rotorSource,rounded(4.8,.77,1.45),stone);
+ const old=platformScale<1;
+ mesh(rotorSource,old?chippedDrum():rounded(4.8,.77,1.45),stone);
  const band=(parent,r,y,t=.035)=>{const o=mesh(parent,new T.TorusGeometry(r,t,8,96),gold,0,y);o.rotation.x=Math.PI/2;};
- band(fixed,5.6,.21,.025);band(fixed,5.26,.44,.025);band(rotorSource,4.78,.81);band(rotorSource,4.77,1.43);
+ band(fixed,5.6,.21,.025);band(fixed,5.26,.44,.025);band(rotorSource,4.78,.81);if(!old)band(rotorSource,4.77,1.43);
+ else {
+  gold.color.set('#b09460');gold.roughness=.76;
+  for(let i=0;i<10;i++){
+   const trim=mesh(rotorSource,new T.TorusGeometry(4.744,.031,6,18,Math.PI*.143),gold,0,1.422);
+   trim.rotation.set(Math.PI/2,0,i*Math.PI/5-.025);
+  }
+ }
  // Worn stone bee-and-laurel relief on the drum, using one repeated rounded shape.
  const relief=new T.SphereGeometry(1,12,8);
  const carve=(x,y,z,sx,sy,sz,angle=0)=>{const o=mesh(rotorSource,relief,stone,x,y,z);o.scale.set(sx,sy,sz);o.rotation.z=angle;};
@@ -48,7 +57,10 @@ export function createDais(m,{platformScale=1,platformHeight=1,positionZ=-16}={}
   const groove=new T.BoxGeometry(.025,.196,.41);
   // A broken dark abrasion band follows the stone as the cylinder turns.
   stone.roughness=.93;
+  const scars=patina();ownTextures.push(scars);
   stone.onBeforeCompile=shader=>{
+   shader.uniforms.scars={value:scars};
+   shader.fragmentShader='uniform sampler2D scars;\n'+shader.fragmentShader;
    shader.vertexShader='varying vec3 stoneLocal;\n'+shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n stoneLocal=position;');
    shader.fragmentShader='varying vec3 stoneLocal;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
     #include <color_fragment>
@@ -57,6 +69,14 @@ export function createDais(m,{platformScale=1,platformHeight=1,positionZ=-16}={}
     float worn=(1.-smoothstep(.82,1.06,edge))*smoothstep(.74,.78,stoneLocal.y);
     float scratches=.5+.5*sin(180.*edge+sin(arc*5.));
     diffuseColor.rgb*=mix(vec3(.82,.79,.73),vec3(.25,.22,.17),worn*(.7+.3*scratches));
+    vec4 damage=texture2D(scars,vec2(arc/6.2831853,(stoneLocal.y-.77)/.68));
+    if(stoneLocal.y>.76 && length(stoneLocal.xz)>4.51)
+     diffuseColor.rgb=mix(diffuseColor.rgb,damage.rgb,damage.a);
+    if(stoneLocal.y<.73 && length(stoneLocal.xz)>4.88){
+     float tier=floor(stoneLocal.y/.23);
+     vec4 flakes=texture2D(scars,vec2(arc/4.18879+tier*.27,fract(stoneLocal.y/.23)*.58+.18+(length(stoneLocal.xz)-5.65+tier*.34)*.8));
+     diffuseColor.rgb=mix(diffuseColor.rgb,flakes.rgb,flakes.a*(.42+.28*cos(arc*7.+tier)));
+    }
    `);
   };
   for(let tier=0;tier<3;tier++)for(let i=0;i<24;i++){
@@ -91,16 +111,29 @@ export function createDais(m,{platformScale=1,platformHeight=1,positionZ=-16}={}
  const result=await Promise.race([pending,new Promise(resolve=>{timer=setTimeout(()=>{if(ticket===loadTicket)loadTicket++;resolve(false);},15000);})]);clearTimeout(timer);return result;}
  const load=loadFlower(0);
  let count=10,indexValue=0,phase='idle',elapsed=0,startAngle=0,endAngle=0,nextIndex=0,dismiss=false,turnOnly=false;
+ const plug=old?obstruction(rotor,ownMaterials,ownGeometries):()=>[];
+ let sockets=[],blocked=[],stop=0,turnDuration=1.4,turns=0,instant=false;
+ function plan(){
+  instant=false;startAngle=rotor.rotation.y;elapsed=0;
+  const from=sockets[indexValue],steps=(sockets[nextIndex]-from+20)%20;
+  stop=0;
+  for(let i=1;i<steps;i++)if(blocked.includes((from+i)%20)){stop=i/steps;break;}
+  turnDuration=stop?2.32:1.4;
+  endAngle=startAngle-steps*Math.PI/10;
+  return steps;
+ }
  function setCount(value){count=[10,15,20].includes(value)?value:10;indexValue=0;rotor.rotation.y=0;phase='idle';holo.scale.setScalar(1);holo.visible=true;ring.visible=true;beam.visible=true;
-  for(let i=0;i<20;i++){const a=i*Math.PI*2/20;matrix.makeScale(i<count?0:1,1,i<count?0:1);matrix.setPosition(Math.sin(a)*4.1,1.53,Math.cos(a)*4.1);caps.setMatrixAt(i,matrix);}caps.instanceMatrix.needsUpdate=true;caps.computeBoundingSphere();}
- function next(reduced=false){if(phase!=='idle')return false;turnOnly=false;dismiss=false;nextIndex=(indexValue+1)%count;startAngle=rotor.rotation.y;const steps=nextIndex>indexValue?nextIndex-indexValue:20-indexValue+nextIndex;endAngle=startAngle-steps*Math.PI*2/20;elapsed=0;
-  if(reduced){rotor.rotation.y=endAngle;indexValue=nextIndex;return true;}phase='lowering';return true;}
- function update(dt){beam.visible=holo.visible;beamMat.opacity=.13*holo.scale.x;if(phase==='idle')return;elapsed+=dt;const duration=phase==='turning'?1.4:.65,t=Math.min(1,elapsed/duration),ease=t*t*(3-2*t);
+  blocked=plug(count);
+  sockets=Array.from({length:20},(_,i)=>i).filter(i=>!blocked.includes(i)).slice(0,count);
+  for(let i=0;i<20;i++){const a=i*Math.PI*2/20,cap=sockets.includes(i)||blocked.includes(i)?0:1;matrix.makeScale(cap,1,cap);matrix.setPosition(Math.sin(a)*4.1,1.53,Math.cos(a)*4.1);caps.setMatrixAt(i,matrix);}caps.instanceMatrix.needsUpdate=true;caps.computeBoundingSphere();}
+ function next(reduced=false){if(phase!=='idle')return false;turnOnly=false;dismiss=false;nextIndex=(indexValue+1)%count;plan();
+  if(reduced){instant=true;turns++;rotor.rotation.y=endAngle;indexValue=nextIndex;return true;}phase='lowering';return true;}
+ function update(dt){beam.visible=holo.visible;beamMat.opacity=.13*holo.scale.x;if(phase==='idle')return;elapsed+=dt;const duration=phase==='turning'?turnDuration:.65,t=Math.min(1,elapsed/duration),ease=t*t*(3-2*t);
   if(phase==='lowering')holo.scale.setScalar(Math.max(.001,1-ease));
-  if(phase==='turning')rotor.rotation.y=T.MathUtils.lerp(startAngle,endAngle,ease);
+  if(phase==='turning')rotor.rotation.y=T.MathUtils.lerp(startAngle,endAngle,old?travel(t,stop):ease);
   if(phase==='rising')holo.scale.setScalar(Math.max(.001,ease));
-  if(t===1){elapsed=0;if(phase==='lowering'){phase=dismiss?'idle':'turning';holo.visible=false;ring.visible=false;beam.visible=false;}else if(phase==='turning'){phase=turnOnly?'idle':'rising';indexValue=nextIndex;holo.visible=!turnOnly;ring.visible=!turnOnly;}else phase='idle';}
+  if(t===1){elapsed=0;if(phase==='lowering'){phase=dismiss?'idle':'turning';holo.visible=false;ring.visible=false;beam.visible=false;}else if(phase==='turning'){turns++;phase=turnOnly?'idle':'rising';indexValue=nextIndex;holo.visible=!turnOnly;ring.visible=!turnOnly;}else phase='idle';}
  }
  setCount(10);
- return {root,load,next,update,setCount,celebrationPose(bow,visible){holo.visible=visible;ring.visible=visible;beam.visible=visible;holo.scale.setScalar(1);holo.rotation.x=bow;holoMat.emissiveIntensity=visible?.65:.35;},turnTo(position,reduced=false){if(phase!=='idle'||!Number.isSafeInteger(position)||position<0||position>=count)return false;holo.visible=false;ring.visible=false;turnOnly=true;nextIndex=position;startAngle=rotor.rotation.y;const steps=(position-indexValue+20)%20;endAngle=startAngle-steps*Math.PI*2/20;elapsed=0;if(reduced||!steps){rotor.rotation.y=endAngle;indexValue=position;return true;}phase='turning';return true;},async setFlower(species,colour='original'){await load;holo.visible=false;ring.visible=false;return loadFlower(species,colour);},rise(reduced=false){elapsed=0;holo.visible=true;ring.visible=true;holo.scale.setScalar(reduced?1:.001);phase=reduced?'idle':'rising';},lower(reduced=false){dismiss=true;elapsed=0;if(reduced){holo.visible=false;ring.visible=false;phase='idle';}else phase='lowering';},setProjectionVisible(value){holo.visible=value;ring.visible=value;beam.visible=value;},get busy(){return phase!=='idle';},get state(){return {phase,turnSeconds:elapsed,index:indexValue,count,angle:rotor.rotation.y,sockets:20,loadedFlower:ready};},dispose(){disposed=true;ownGeometries.forEach(g=>g.dispose());ownTextures.forEach(t=>t.dispose());ownMaterials.forEach(m=>m.dispose());root.traverse(o=>{if(o.isInstancedMesh)o.dispose();});}};
+ return {root,load,next,update,setCount,celebrationPose(bow,visible){holo.visible=visible;ring.visible=visible;beam.visible=visible;holo.scale.setScalar(1);holo.rotation.x=bow;holoMat.emissiveIntensity=visible?.65:.35;},turnTo(position,reduced=false,align=false){if(phase!=='idle'||!Number.isSafeInteger(position)||position<0||position>=count)return false;holo.visible=false;ring.visible=false;turnOnly=true;nextIndex=position;const steps=plan();if(reduced||!steps){if(steps&&!align){instant=true;turns++;}rotor.rotation.y=endAngle;indexValue=position;return true;}phase='turning';return true;},async setFlower(species,colour='original'){await load;holo.visible=false;ring.visible=false;return loadFlower(species,colour);},rise(reduced=false){elapsed=0;holo.visible=true;ring.visible=true;holo.scale.setScalar(reduced?1:.001);phase=reduced?'idle':'rising';},lower(reduced=false){dismiss=true;elapsed=0;if(reduced){holo.visible=false;ring.visible=false;phase='idle';}else phase='lowering';},setProjectionVisible(value){holo.visible=value;ring.visible=value;beam.visible=value;},get busy(){return phase!=='idle';},get state(){return {phase,turnSeconds:phase==='turning'?elapsed*1.4/turnDuration:elapsed,turns,instant,socket:sockets[indexValue],blocked,strain:phase==='turning'&&stop&&elapsed/turnDuration>.31&&elapsed/turnDuration<.59?1:0,index:indexValue,count,angle:rotor.rotation.y,sockets:20,loadedFlower:ready};},dispose(){disposed=true;ownGeometries.forEach(g=>g.dispose());ownTextures.forEach(t=>t.dispose());ownMaterials.forEach(m=>m.dispose());root.traverse(o=>{if(o.isInstancedMesh)o.dispose();});}};
 }
