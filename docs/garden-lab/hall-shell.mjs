@@ -58,6 +58,8 @@ function tick(now){frame=0;const dt=Math.min(.05,last?(now-last)/1000:0);last=no
  moveShot(now);dais?.update(dt);if(grit)grit.update(dt,dais.state,renderer.domElement.height);scanner?.update(dt);celebration?.update(dt);
  if(memory?.active||question?.typing||question?.practicing||celebration?.active)keys.clear();memory?.inspect(camera);if(!memory?.locked&&pendingQuestion&&scanner.phase==='ready'&&admission?.prepared){pendingQuestion=false;question.open(admission.attemptId);}
  const f=(keys.has('w')?1:0)-(keys.has('s')?1:0),s=(keys.has('d')?1:0)-(keys.has('a')?1:0),len=Math.hypot(f,s)||1;
+ if((f||s)&&document.body.classList.contains('reading-decree'))view('dais');
+ if(!document.body.classList.contains('reading-decree')){
  if(f||s)watchingDais=false;camera.position.x+=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*dt*4/len;
  camera.position.z+=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*dt*4/len;
  camera.position.x=T.MathUtils.clamp(camera.position.x,-8.3,8.3);camera.position.z=T.MathUtils.clamp(camera.position.z,-17.5,22.5);
@@ -69,6 +71,7 @@ function tick(now){frame=0;const dt=Math.min(.05,last?(now-last)/1000:0);last=no
   camera.position.y=T.MathUtils.damp(camera.position.y,target,12,dt);
  }
  library?.constrain(camera.position);entryStand?.constrain(camera.position);if(question?.typing&&camera.position.distanceTo(entryStand.root.position)>9)question.blur();
+ }
  if(keys.has('arrowleft'))yaw+=dt;if(keys.has('arrowright'))yaw-=dt;
  if(keys.has('arrowup'))pitch=Math.min(1.15,pitch+dt*.7);if(keys.has('arrowdown'))pitch=Math.max(-.7,pitch-dt*.7);
  if(secret){
@@ -80,7 +83,8 @@ function tick(now){frame=0;const dt=Math.min(.05,last?(now-last)/1000:0);last=no
 }
 function view(name){watchingDais=false;pan=null;keys.clear();stopTest('View changed.');camera.position.set(name==='end'?6.2:0,HOVER_HEIGHT,name==='entrance'?21.5:name==='middle'?0:-20);yaw=name==='end'?Math.PI:0;pitch=-.07;if(!alcove){
   camera.fov=name==='entrance'?76:62;camera.updateProjectionMatrix();
-  if(name==='decree'){camera.position.set(0,4.05,-14.6);yaw=pitch=0;camera.fov=Math.max(54,2*Math.atan(.36/camera.aspect)*180/Math.PI);camera.updateProjectionMatrix()}
+  if(!liveScan)document.body.classList.toggle('reading-decree',name==='decree');
+  if(name==='decree'){camera.position.set(0,4.05,-18.6);yaw=pitch=0;camera.fov=2*Math.atan(Math.max(1.07,.81/camera.aspect))*180/Math.PI;camera.updateProjectionMatrix()}
   if(name==='capital'){camera.position.set(-4.98,6.18,2.04);yaw=1.14;pitch=.15;camera.fov=Math.max(43,2*Math.atan(.49/camera.aspect)*180/Math.PI);camera.updateProjectionMatrix()}
   if(name==='entrance'){camera.position.z=17;pitch=.405}
   if(name==='middle'){camera.position.set(0,7,15);pitch=-.76}
