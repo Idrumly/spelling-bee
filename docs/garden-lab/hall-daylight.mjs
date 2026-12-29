@@ -1,15 +1,18 @@
+import {hallAir} from './hall-air.mjs';
 import * as T from 'three';
 
 // The projected light is evaluated on existing surfaces, so there is no
 // second render pass, shadow map or per-window point light.
 export function hallDaylight(scene,hall,old){
- const repair={value:0},owned=new Set();
+ const clock={value:0},repair={value:0},owned=new Set();
  scene.environmentIntensity=old?.32:.44;
  scene.fog=new T.FogExp2(old?'#545372':'#5a435d',old?.015:.008);
  for(const l of scene.children){
   if(l.isHemisphereLight){l.intensity=old?1.02:.91;l.color.set('#b7cbff');l.groundColor.set('#72506c')}
   if(l.isDirectionalLight)l.intensity*=old?.68:.65;
  }
+ const spill=hall.source.userData.spill;
+ const clearAir=old?null:hallAir(scene,repair,clock);
  hall.mesh.traverse(o=>{
   const m=o.material;
   if(!m?.isMeshStandardMaterial||owned.has(m))return;
@@ -54,7 +57,18 @@ export function hallDaylight(scene,hall,old){
   shaft(.8,7.25,-7.7,3,-2.5,.45,.09);
  }else for(let z=-20;z<=20;z+=8)for(const side of [-1,1]){
   shaft(side*2.3,7.1,z+2,side*8,-2,.18,2.2);
-  shaft(side*2.3,7.1,z+1,side*8,-2,.12,.44);
+  if((z===4)===(side>0))shaft(side*2.3,7.1,z+1,side*8,-2,.12,.44);
+ }
+ if(!old){
+  // Narrow gaps in the gallery tracery, and moonlight through the high lantern.
+  for(const z of [-4,4,12]){
+   shaft(-5,14,z+4.9,18.5,-4.9,.56,2.04);
+   shaft(-5,14,z+4.25,18.5,-4.9,.09,.25);
+   shaft(-5,14,z+5.6,18.5,-4.9,.12,.47);
+  }
+  for(const [x,z,w] of [[-3,2,2.48],[-4,2,.28],[-1,4,.81],[3,-1,1.5],[2.4,-1,.24]]){
+   shaft(x,21,z,3,-6,w,w*.4);
+  }
  }
  beam.setAttribute('position',new T.Float32BufferAttribute(pos,3));
  beam.setAttribute('uv',new T.Float32BufferAttribute(uv,2));beam.setIndex(indices);
@@ -64,12 +78,24 @@ export function hallDaylight(scene,hall,old){
   fragmentShader:`varying vec2 st;uniform float lightAge; uniform bool oldRoom;
   void main(){
    float a=1.-st.x*st.x;
+   if(!oldRoom)a*=.86+.14*cos(15.*st.x);
    a=a*a*smoothstep(0.,.38,st.y)*(1.-smoothstep(.76,1.,st.y))*smoothstep(1.,5.,1./gl_FragCoord.w);
-   gl_FragColor=oldRoom?vec4(.64,.8,1.,.16*a):vec4(1.,.64,.24,a*(.025+.105*lightAge));
+   gl_FragColor=oldRoom?vec4(.64,.8,1.,.16*a):vec4(mix(vec3(.38,.61,1.),vec3(1.,.68,.28),lightAge),a*(.15-.033*lightAge));
    #include <colorspace_fragment>
   }`});
  const rays=new T.Mesh(beam,mat);scene.add(rays);
- return {set(t){repair.value=t},dispose(){beam.dispose();mat.dispose()}};
+ return {
+  set(t){repair.value=t},
+  drift(seconds){
+   clock.value=seconds;
+   if(spill){
+    spill.map.offset.set(.028*Math.sin(seconds*.18),.021*Math.cos(seconds*.13));
+    spill.map.rotation=.036*Math.sin(seconds*.12);
+    spill.map.center.set(.5,.5);
+   }
+  },
+  dispose(){clearAir?.();scene.remove(rays);beam.dispose();mat.dispose()}
+ };
 }
 
 const vestibule=`
@@ -98,7 +124,17 @@ const grand=`
  float mural=1.-smoothstep(5.9,7.1,length(p.xz-vec2(0.,3.5)));
  float amber=windowMask*floorMask*honey*(1.-.83*mural);
  float cornice=smoothstep(6.4,8.4,p.y);
- outgoingLight*=mix(vec3(.42,.41,.63),vec3(.76,.72,.91),age)*(.98-.34*cornice);
+ outgoingLight*=mix(vec3(.42,.41,.63),vec3(.76,.72,.91),age)*(.98-.24*cornice);
+ // Project the gallery piers diagonally across the landings and stair turns.
+ float deck=smoothstep(5.4,8.4,p.y)*(1.-smoothstep(10.,13.,p.y));
+ float slat=abs(mod(p.z+.27*(p.x-13.5)-.38*p.y+4.,8.)-4.);
+ float shade=smoothstep(.28,.88,slat);
+ float moon=deck*shade*(1.-smoothstep(8.,13.,x));
+ vec3 tint=mix(vec3(.42,.71,1.42),vec3(1.65,.91,.34),age);
+ outgoingLight*=1.-deck*.42*(1.-shade);
+ outgoingLight+=tint*(diffuseColor.rgb+.053)*moon*(.135+.27*windowMask);
+ float shaft=1.-smoothstep(1.,4.8,length((p.xz-vec2(-2.5,2.5))*vec2(1.,.68)));
+ outgoingLight+=tint*floorMask*shaft*(diffuseColor.rgb*.46+.028);
  outgoingLight+=diffuseColor.rgb*vec3(1.,.56,.16)*((.31+1.78*age)*amber+(.24+age)*stage);
  outgoingLight+=vec3(1.,.47,.09)*(.04+.18*age)*amber;
 `;

@@ -40,7 +40,8 @@ export function createDome(m){
  });
  const sky=add(new T.SphereGeometry(R+.4,48,20,0,Math.PI*2,0,Math.PI/2),new T.MeshBasicMaterial({map:skyMap,side:T.BackSide,toneMapped:false}),0,base-.05);
  sky.scale.y=(H+.6)/(R+.4);
- const pool=add(new T.PlaneGeometry(10,13),glass.spill,0,(.081-4.2)/2,6);
+ const pool=add(new T.PlaneGeometry(10,11),glass.spill,0,(.109-4.2)/2,5);
+ root.userData.spill=glass.spill;
  pool.rotation.x=-Math.PI/2;
  // Fill the rectangular ceiling bay around the circular opening with cream stone.
  const frame=new T.Shape();frame.moveTo(-7.5,-8);frame.lineTo(7.5,-8);frame.lineTo(7.5,8);frame.lineTo(-7.5,8);frame.closePath();

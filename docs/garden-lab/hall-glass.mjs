@@ -212,7 +212,7 @@ export function stainedGlass(m){
   p.filter='blur(2px) saturate(170%) brightness(120%)';p.drawImage(glass,0,0,512,512);p.filter='none';
   p.globalCompositeOperation='destination-in';
   const fade=p.createRadialGradient(256,256,0,256,256,256);
-  fade.addColorStop(0,value===1?'#fff':'#fff0');fade.addColorStop(.44,value===1?'#fff':'#fff0');
+  fade.addColorStop(0,value===1?'#fff3':'#fff0');fade.addColorStop(.44,value===1?'#fff3':'#fff0');
   fade.addColorStop(.61,'#fffd');fade.addColorStop(.86,'#fffa');fade.addColorStop(1,'#fff0');
   p.fillStyle=fade;p.fillRect(0,0,512,512);p.globalCompositeOperation='source-over';
   p.globalCompositeOperation='destination-out';
@@ -222,7 +222,7 @@ export function stainedGlass(m){
    cloud.addColorStop(0,'#0007');cloud.addColorStop(1,'#0000');p.fillStyle=cloud;p.fillRect(x-56,y-56,112,112);
   }
   p.globalCompositeOperation='source-over';
-  light.needsUpdate=true;spill.opacity=.17+.42*value;
+  light.needsUpdate=true;spill.opacity=.14+.27*value;
  }
  set(0);
  return {set,surface,spill};
