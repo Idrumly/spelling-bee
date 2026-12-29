@@ -1,3 +1,4 @@
+import {proclamation} from './hall-proclamation.mjs';
 import {columnBees} from './hall-bees.mjs';
 import * as T from 'three';
 import {galleries} from './grand-galleries.mjs';
@@ -47,6 +48,6 @@ export function createHall(m){
  const patch=add(plane,lightMat,0,.045,-16,8,8,1);patch.rotation.x=-Math.PI/2;
  galleries(root,m,add,block);
  const mesh=instanceBays(root,1),bees=columnBees();
- mesh.add(bees.root);
- return {source:root,mesh,bees,dispose:bees.dispose};
+ const banner=proclamation();mesh.add(bees.root,banner.root);
+ return {source:root,mesh,bees,banner,dispose(){bees.dispose();banner.dispose()}};
 }

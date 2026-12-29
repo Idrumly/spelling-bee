@@ -76,6 +76,7 @@ export function secretWall({scene,materials,m,stage,wake,grit}){
    return new Promise(done=>{resolve=done;layout(reduced?5:0);wake()});
   },
   update(dt,dais,camera){
+   if(grand&&!reduced)grand.banner.flutter(performance.now()/1000);
    age+=dt;
    lamp.intensity=4.8+.28*Math.sin(age*8)-2.8*Math.max(0,Math.sin(age*2.47))**42;
    projection.intensity=dais.projecting?2.6+.45*Math.sin(age*13)-1.3*Math.max(0,Math.cos(age*4))**24:0;
