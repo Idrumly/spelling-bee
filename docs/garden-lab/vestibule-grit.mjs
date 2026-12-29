@@ -115,6 +115,15 @@ export function stoneMotion(root){
   player.start();
  }
  return {
+  rumble(stage){
+   unlock();play(stage===3?'granite':'lock');
+   if(source){
+    source.player.playbackRate.value=stage===3?.54:.67;
+    source.player.loop=false;
+    source.gain.gain.value=stage===3?.92:.42;
+   }
+  },
+  impact(){play('lock');if(source)source.player.playbackRate.value=.58},
   unlock,quiet(){muted=true;quiet()},setVolume(v){volume=v;if(level)level.gain.setTargetAtTime(v,ctx.currentTime,.025)},
   get active(){return dust.visible},
   update(dt,state,pixels){

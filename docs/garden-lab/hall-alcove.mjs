@@ -1,3 +1,4 @@
+import {scholarsDebris} from './forgotten-scholars.mjs';
 import {caveIn} from './vestibule-grit.mjs';
 import * as T from 'three';
 import {instanceBays} from './hall-bay-geometry.mjs';
@@ -38,9 +39,10 @@ export function createAlcove(m){
   // Rough foundation stones exposed where the whitewash has worn away.
   for(let i=0;i<25;i++){const o=block(rubble,side*6.19,.16+(i%3)*.07,-19+i*.95,.18,.3+(i%4)*.06,.65+(i%3)*.08);o.rotation.y=(i%3-1)*.08;}
  }
- block(stone,0,3.65,-20,13,7.3,.5);
- // The concealing wall stays solid: only an incomplete old moulding hints at its age.
- block(stone,-3.4,5.85,-19.68,3.8,.13,.13);block(stone,2.3,5.85,-19.68,2.5,.13,.13);
+ for(const side of [-1,1])block(stone,side*4.75,3.65,-20,3.5,7.3,.5);
+ block(stone,0,7.025,-20,6,.55,.5);
+
+
  block(stone,-5.15,3.3,-19.67,.16,5.1,.14);
  // A plain plank door returns toward the grand exterior.
  block(stone,0,3.65,5,13,7.3,.5);
@@ -111,6 +113,7 @@ export function createAlcove(m){
   for(const e of ends)threads.push(origin,e);
   for(const t of [.25,.5,.75,1])for(let i=1;i<ends.length;i++)threads.push(origin.clone().lerp(ends[i-1],t),origin.clone().lerp(ends[i],t));
  }
- const mesh=instanceBays(root,1),web=new T.LineSegments(new T.BufferGeometry().setFromPoints(threads),webMat);mesh.add(web);
- return {source:root,mesh,dispose(){web.geometry.dispose();webMat.dispose();skyTexture.dispose();},constrain(position){position.x=T.MathUtils.clamp(position.x,-5.35,5.35);position.z=T.MathUtils.clamp(position.z,-19,3.8);if(position.x<-3.1&&position.z>-5.3&&position.z<-2.2)position.x=-3.1;if(position.x>4.15&&position.z>-14&&position.z<-7)position.x=4.15;}};
+ const relics=scholarsDebris({m,add,block,leaf,column,brass,green});
+ const mesh=instanceBays(root,1),web=new T.LineSegments(new T.BufferGeometry().setFromPoints(threads),webMat);mesh.add(web,relics.split);
+ return {source:root,mesh,dispose(){relics.dispose();web.geometry.dispose();webMat.dispose();skyTexture.dispose();},constrain(position){position.x=T.MathUtils.clamp(position.x,-5.35,5.35);position.z=T.MathUtils.clamp(position.z,-19,3.8);if(position.x<-3.1&&position.z>-5.3&&position.z<-2.2)position.x=-3.1;if(position.x>4.15&&position.z>-14&&position.z<-7)position.x=4.15;}};
 }
