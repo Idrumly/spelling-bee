@@ -275,5 +275,5 @@ export function createLibrary(m,studyLight,repaint){
   }
  }
  set(0);
- return {root,set,stamp,bookCount,constrain(position){if(position.y>landing && position.x < -8.65 && position.z>1.8 && position.z<6.2)position.x=-8.65;},dispose(){disposed=true;root.traverse(o=>o.isInstancedMesh&&o.dispose());geometries.forEach(g=>g.dispose());owned.forEach(v=>v.dispose());textures.forEach(t=>t.dispose());}};
+ return {surfaces:{woodMap,feather,silk,jade},root,set,stamp,bookCount,constrain(position){if(position.y>landing && position.x < -8.65 && position.z>1.8 && position.z<6.2)position.x=-8.65;},dispose(){disposed=true;root.traverse(o=>o.isInstancedMesh&&o.dispose());geometries.forEach(g=>g.dispose());owned.forEach(v=>v.dispose());textures.forEach(t=>t.dispose());}};
 }
