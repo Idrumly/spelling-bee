@@ -41,6 +41,30 @@ export function createDais(m,{platformScale=1,platformHeight=1,positionZ=-16}={}
  const bezel=new T.ExtrudeGeometry(shape,{depth:.09,bevelEnabled:true,bevelSegments:1,steps:1,bevelSize:.015,bevelThickness:.015,curveSegments:16});
  const well=new T.CylinderGeometry(.31,.28,.07,24);
  for(let i=0;i<SOCKET_COUNT;i++){const a=i*Math.PI*2/SOCKET_COUNT,x=Math.sin(a)*4.1,z=Math.cos(a)*4.1;const rim=mesh(rotorSource,bezel,gold,x,1.5,z);rim.rotation.x=-Math.PI/2;mesh(rotorSource,well,teal,x,1.48,z);}
+ if(platformScale<1){
+  // The dark joint under the rotor and radial cuts on the stationary steps.
+  const joint=new T.MeshStandardMaterial({color:'#342b27',roughness:1});ownMaterials.push(joint);
+  mesh(fixed,new T.CylinderGeometry(4.72,4.78,.06,64),joint,0,.746,0);
+  const groove=new T.BoxGeometry(.025,.196,.41);
+  // A broken dark abrasion band follows the stone as the cylinder turns.
+  stone.roughness=.93;
+  stone.onBeforeCompile=shader=>{
+   shader.vertexShader='varying vec3 stoneLocal;\n'+shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n stoneLocal=position;');
+   shader.fragmentShader='varying vec3 stoneLocal;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+    #include <color_fragment>
+    float arc=atan(stoneLocal.x,stoneLocal.z);
+    float edge=stoneLocal.y+.018*sin(arc*31.)+.009*sin(arc*94.);
+    float worn=(1.-smoothstep(.82,1.06,edge))*smoothstep(.74,.78,stoneLocal.y);
+    float scratches=.5+.5*sin(180.*edge+sin(arc*5.));
+    diffuseColor.rgb*=mix(vec3(.82,.79,.73),vec3(.25,.22,.17),worn*(.7+.3*scratches));
+   `);
+  };
+  for(let tier=0;tier<3;tier++)for(let i=0;i<24;i++){
+   const a=i*Math.PI/12+.095*tier,r=5.45-.34*tier;
+   const seam=mesh(fixed,groove,joint,Math.sin(a)*r,.12+tier*.23,Math.cos(a)*r);
+   seam.rotation.y=a;
+  }
+ }
  const rotor=instanceBays(rotorSource,1),foundation=instanceBays(fixed,1);foundation.scale.set(platformScale,platformHeight,platformScale);rotor.scale.set(platformScale,platformHeight,platformScale);root.add(foundation,rotor);
  const caps=new T.InstancedMesh(new T.CylinderGeometry(.295,.295,.015,24),dormant,20);ownGeometries.add(caps.geometry);rotor.add(caps);const matrix=new T.Matrix4();
  // Fixed front index never turns with the rotating table.
@@ -78,5 +102,5 @@ export function createDais(m,{platformScale=1,platformHeight=1,positionZ=-16}={}
   if(t===1){elapsed=0;if(phase==='lowering'){phase=dismiss?'idle':'turning';holo.visible=false;ring.visible=false;beam.visible=false;}else if(phase==='turning'){phase=turnOnly?'idle':'rising';indexValue=nextIndex;holo.visible=!turnOnly;ring.visible=!turnOnly;}else phase='idle';}
  }
  setCount(10);
- return {root,load,next,update,setCount,celebrationPose(bow,visible){holo.visible=visible;ring.visible=visible;beam.visible=visible;holo.scale.setScalar(1);holo.rotation.x=bow;holoMat.emissiveIntensity=visible?.65:.35;},turnTo(position,reduced=false){if(phase!=='idle'||!Number.isSafeInteger(position)||position<0||position>=count)return false;holo.visible=false;ring.visible=false;turnOnly=true;nextIndex=position;startAngle=rotor.rotation.y;const steps=(position-indexValue+20)%20;endAngle=startAngle-steps*Math.PI*2/20;elapsed=0;if(reduced||!steps){rotor.rotation.y=endAngle;indexValue=position;return true;}phase='turning';return true;},async setFlower(species,colour='original'){await load;holo.visible=false;ring.visible=false;return loadFlower(species,colour);},rise(reduced=false){elapsed=0;holo.visible=true;ring.visible=true;holo.scale.setScalar(reduced?1:.001);phase=reduced?'idle':'rising';},lower(reduced=false){dismiss=true;elapsed=0;if(reduced){holo.visible=false;ring.visible=false;phase='idle';}else phase='lowering';},setProjectionVisible(value){holo.visible=value;ring.visible=value;beam.visible=value;},get busy(){return phase!=='idle';},get state(){return {phase,index:indexValue,count,angle:rotor.rotation.y,sockets:20,loadedFlower:ready};},dispose(){disposed=true;ownGeometries.forEach(g=>g.dispose());ownTextures.forEach(t=>t.dispose());ownMaterials.forEach(m=>m.dispose());root.traverse(o=>{if(o.isInstancedMesh)o.dispose();});}};
+ return {root,load,next,update,setCount,celebrationPose(bow,visible){holo.visible=visible;ring.visible=visible;beam.visible=visible;holo.scale.setScalar(1);holo.rotation.x=bow;holoMat.emissiveIntensity=visible?.65:.35;},turnTo(position,reduced=false){if(phase!=='idle'||!Number.isSafeInteger(position)||position<0||position>=count)return false;holo.visible=false;ring.visible=false;turnOnly=true;nextIndex=position;startAngle=rotor.rotation.y;const steps=(position-indexValue+20)%20;endAngle=startAngle-steps*Math.PI*2/20;elapsed=0;if(reduced||!steps){rotor.rotation.y=endAngle;indexValue=position;return true;}phase='turning';return true;},async setFlower(species,colour='original'){await load;holo.visible=false;ring.visible=false;return loadFlower(species,colour);},rise(reduced=false){elapsed=0;holo.visible=true;ring.visible=true;holo.scale.setScalar(reduced?1:.001);phase=reduced?'idle':'rising';},lower(reduced=false){dismiss=true;elapsed=0;if(reduced){holo.visible=false;ring.visible=false;phase='idle';}else phase='lowering';},setProjectionVisible(value){holo.visible=value;ring.visible=value;beam.visible=value;},get busy(){return phase!=='idle';},get state(){return {phase,turnSeconds:elapsed,index:indexValue,count,angle:rotor.rotation.y,sockets:20,loadedFlower:ready};},dispose(){disposed=true;ownGeometries.forEach(g=>g.dispose());ownTextures.forEach(t=>t.dispose());ownMaterials.forEach(m=>m.dispose());root.traverse(o=>{if(o.isInstancedMesh)o.dispose();});}};
 }

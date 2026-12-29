@@ -1,3 +1,4 @@
+import {caveIn} from './vestibule-grit.mjs';
 import * as T from 'three';
 import {instanceBays} from './hall-bay-geometry.mjs';
 
@@ -74,7 +75,7 @@ export function createAlcove(m){
  for(let i=0;i<4;i++){const book=block(i%2?rubble:wood,-4.6,1.48+i*.12,-4.5,.85,.1,.6);book.rotation.y=i*.12;}
  add(column,wood,-4.3,.7,-2.9,.45,.13,.45);block(wood,-4.3,.34,-2.9,.22,.65,.22);
  // A few settled fragments and fine corner webs, kept out of the walking aisle.
- const chip=new T.DodecahedronGeometry(1,0);
+ const chip=new T.DodecahedronGeometry(1,0);caveIn(add,chip,stone,rubble);
  for(let i=0;i<20;i++){const side=i%2?1:-1,o=add(chip,rubble,side*(5.2+(i%3)*.2),.1,-18+(i*3.17)%21,.12+(i%3)*.06,.1,.18);o.rotation.set(i,.3*i,.7*i);}
  for(let i=0;i<24;i++){const o=add(chip,i%4?rubble:stone,4.95+(i%4)*.27,.12+(i%3)*.08,-13.7+(i*1.31)%6.8,.22+(i%3)*.08,.13+(i%3)*.06,.32);o.rotation.set(i,i*.8,.2*i);}
  for(let i=0;i<5;i++){const o=block(wood,4.9+(i%2)*.4,.13,-11+i*.55,.09,.07,.8);o.rotation.y=i*.8;}
