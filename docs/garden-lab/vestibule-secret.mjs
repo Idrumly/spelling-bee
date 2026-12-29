@@ -85,8 +85,9 @@ export function secretWall({scene,materials,m,stage,wake,grit}){
    layout(reduced?5:elapsed);
    if(final&&elapsed>1.64&&!clunk&&!reduced){grit.impact();clunk=true}
    const pan=final?(reduced?1:T.MathUtils.smoothstep(elapsed,1.6,5.5)):0;
-   camera.position.set(0,4.55-.42*pan,-9-14.5*pan);
-   camera.rotation.set(.005+.31*pan,0,0,'YXZ');
+   camera.position.set(0,4.55-.42*pan,-9-18.54*pan);
+   if(final){camera.fov=62+14*pan;camera.updateProjectionMatrix()}
+   camera.rotation.set(.005+.4*pan,0,0,'YXZ');
    if(elapsed>=run){const done=resolve;resolve=null;dust.visible=false;done()}
   },
   dispose(){

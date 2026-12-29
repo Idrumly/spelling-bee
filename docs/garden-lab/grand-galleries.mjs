@@ -99,6 +99,7 @@ export function galleries(root,m,add,block){
  }
  // A high coffered roof fitted tightly round the central lantern.
  const dome=createDome(m);dome.scale.set(1.5,2,1.5);dome.position.set(0,4.2,-4);root.add(dome);
+ root.userData.restoreGlass=dome.userData.restoreGlass;
  for(const s of [-1,1])block(m.purple,s*12.625,21.1,-4,2.75,.24,24);
  for(const z of [-20,14,18,22]){
   const depth=z===-20?8:4;
