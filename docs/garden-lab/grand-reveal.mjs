@@ -1,3 +1,4 @@
+import {lastTurn} from './last-turn.mjs';
 import {createDais} from './hall-dais.mjs';
 import * as T from 'three';
 import {createHall} from './hall-shell-geometry.mjs';
@@ -24,14 +25,24 @@ function cloverVoice(ctx,notice,music){
  }));
  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  let source;
+ function fade(from,to,ms){
+  const start=performance.now();
+  function tick(){
+   if(signal.aborted)return;
+   const u=ease(performance.now()-start,0,ms);
+   music(from+(to-from)*u);
+   if(u<1)requestAnimationFrame(tick);
+  }
+  tick();
+ }
  return {
   stop(){controller.abort();source?.stop()},
   async play(){
-   music(.12);
+   music(.12);await wait(900);
    const buffers=await Promise.race([recordings,wait(2500)]);
    for(const [i,[,text,volume,pause,duration]] of lines.entries()){
     if(signal.aborted)return;
-    if(i===2)music(.025);
+
     notice.textContent='Elder Clover  “'+text+'”';notice.hidden=false;
     const buffer=buffers?.[i];
     if(buffer&&ctx.state==='running'){
@@ -44,9 +55,11 @@ function cloverVoice(ctx,notice,music){
      await Promise.race([ended,wait(buffer.duration*1000+1000)]);
      source.stop();source.disconnect();gain.disconnect();source=null;
     }else await wait(duration*1000);
+    if(i===1)fade(.12,.025,1450);
     await wait(300);notice.hidden=true;
     await wait(pause*1000-300);
    }
+   fade(.025,1,4800);
   }
  };
 }
@@ -96,6 +109,7 @@ export function revealHall(scene,materials,wall,grit,dais,reduced){
  chips.frustumCulled=false;wall.add(chips);
  const debris=Array.from({length:36},()=>[rand()*5-2.5,rand()*2+.2,rand()*.083+.024]);
  const music=gain=>window.dispatchEvent(new CustomEvent('hall-score',{detail:gain}));
+ const failure=reduced?null:lastTurn(dais,grit);
  const voice=cloverVoice(grit.audioContext,notice,music);
  music(0);
  if(!reduced)dais.turnTo((dais.state.index+3)%dais.state.count,false,false,3.85);
@@ -104,6 +118,7 @@ export function revealHall(scene,materials,wall,grit,dais,reduced){
  beyond.add(hall.mesh,station.root,library.root);beyond.visible=false;
  let cut=false,cue=0;
  function frame(t,camera){
+  failure?.frame(t);
   if(!cut&&t>=16.5){
    cut=true;next.add(hall.mesh,station.root,library.root);scene.remove(beyond);
   }
@@ -131,10 +146,11 @@ export function revealHall(scene,materials,wall,grit,dais,reduced){
    }
   }
   cloud.style.opacity=String(ease(t,13.1,16.15)*(1-ease(t,17,21.7)));
-  const push=ease(t,2.8,7.3),approach=ease(t,7,13),shake=.027*breach*(1-ease(t,13,15));
+  const push=ease(t,5,8.1),approach=ease(t,7,13),shake=.027*breach*(1-ease(t,13,15));
   if(!cut){
-   camera.position.set(3.26*(1-push)+shake*Math.sin(42*t),3.25+1.35*push+.05*breach,-8.45-1.9*push-2.1*approach);
-   camera.rotation.set(-.235+.23*push+shake*Math.cos(36*t),.49*(1-push),0,'YXZ');
+   const look=ease(t,.1,2.7)*(1-push),kick=.055*ease(t,2.65,2.74)*(1-ease(t,2.74,3.18));
+   camera.position.set(3.26*(1-push)+shake*Math.sin(42*t),3.25+1.35*push+.05*breach+1.68*look,-8.45-1.9*push-2.1*approach);
+   camera.rotation.set(-.235+.23*push-.22*look+(shake+kick)*Math.cos(36*t),.49*(1-push)-.09*look,0,'YXZ');
   }else{
    camera.position.set(-5.27*study,3.8+1.6*rise+7.12*study,22.7-7*rise-4.3*tilt-5.18*study);
    camera.rotation.set(-.15+.32*rise+.65*tilt-1.03*study,1.21*study,0,'YXZ');
@@ -142,7 +158,7 @@ export function revealHall(scene,materials,wall,grit,dais,reduced){
   }
   camera.fov=Math.min(115,Math.max(62+16*rise-22*study,2*Math.atan((.5+.21*rise-.13*study)/camera.aspect)*180/Math.PI));
   camera.updateProjectionMatrix();
-  if(!reduced)music((.12+1.48*ease(t,20,28))*(1-.6*study)*ease(t,17,20));
+  if(!reduced)music((.12+1.48*ease(t,20,28))*(1-.925*ease(t,28,34))*ease(t,17,20));
   document.body.dataset.reveal=String(Math.floor(t));
  }
  return {
@@ -150,11 +166,11 @@ export function revealHall(scene,materials,wall,grit,dais,reduced){
   async end(){
    cloud.remove();
    try{await voice.play()}finally{
-   document.body.classList.remove('revealing');notice.remove();music(1);
+   document.body.classList.remove('revealing');notice.remove();
    }
   },
   dispose(){
-   voice.stop();style.remove();cloud.remove();notice.remove();document.body.classList.remove('revealing');
+   failure?.dispose();voice.stop();style.remove();cloud.remove();notice.remove();document.body.classList.remove('revealing');
    cracks.children.forEach(o=>o.geometry.dispose());blue.dispose();chipMat.dispose();chipGeo.dispose();chips.dispose();
    station.dispose();desks.dispose();light.dispose();finish.dispose();library.dispose();hall.dispose();
    hall.mesh.traverse(o=>{if(o.isInstancedMesh)o.dispose();o.geometry?.dispose()});

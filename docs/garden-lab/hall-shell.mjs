@@ -67,7 +67,7 @@ function tick(now){frame=0;const dt=Math.min(.05,last?(now-last)/1000:0);last=no
  if(previewReveal||secret?.active||memory?.active||question?.typing||question?.practicing||celebration?.active)keys.clear();memory?.inspect(camera);if(!memory?.locked&&pendingQuestion&&scanner.phase==='ready'&&admission?.prepared){pendingQuestion=false;question.open(admission.attemptId);}
  const f=(keys.has('w')?1:0)-(keys.has('s')?1:0),s=(keys.has('d')?1:0)-(keys.has('a')?1:0),len=Math.hypot(f,s)||1;
  if((f||s)&&document.body.classList.contains('reading-decree'))view('dais');
- if(!document.body.classList.contains('reading-decree')){
+ if(!secret?.inHall&&!document.body.classList.contains('reading-decree')){
  if(f||s){watchingDais=false;document.body.classList.remove('reading-mosaic','reading-study');}camera.position.x+=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*dt*4/len;
  camera.position.z+=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*dt*4/len;
  camera.position.x=T.MathUtils.clamp(camera.position.x,-8.3,8.3);camera.position.z=T.MathUtils.clamp(camera.position.z,-17.5,22.5);
@@ -120,7 +120,7 @@ function resize(){if(!renderer)return;renderer.setPixelRatio(Math.min(devicePixe
 try{
  if(!liveScan){document.title='Grand Hall architectural study · Planet Ten';document.querySelector('header h1').textContent='The grand Hall.';document.querySelector('header small').textContent='PLANET TEN · ARCHITECTURAL STUDY';}
  try{const saved=localStorage.getItem('planet-ten-graphics');if(['1','1.5'].includes(saved))$('quality').value=saved;}catch{}
- renderer=new T.WebGLRenderer({canvas:$('scene'),antialias:true,powerPreference:'low-power'});renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
+ renderer=new T.WebGLRenderer({canvas:$('scene'),antialias:true,powerPreference:'low-power'});renderer.localClippingEnabled=alcove;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
  scene=new T.Scene();scene.background=new T.Color('#84748d');camera=new T.PerspectiveCamera(62,1,.1,110);materials=await bayMaterials(renderer);scene.environment=materials.environment.texture;scene.environmentIntensity=.7;
  scene.add(new T.HemisphereLight('#f2e6ff','#6e5460',1.6));const sun=new T.DirectionalLight('#ffe3b0',2.8);sun.position.set(0,14,-18);scene.add(sun);const fill=new T.DirectionalLight('#bdc9ff',.8);fill.position.set(9,6,-8);scene.add(fill);
  if(!alcove){

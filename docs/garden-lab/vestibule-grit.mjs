@@ -123,6 +123,20 @@ export function stoneMotion(root){
     source.gain.gain.value=stage===3?.92:.42;
    }
   },
+  burst(){
+   quiet();
+   if(ctx?.state!=='running'||document.hidden)return;
+   const noise=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.68),ctx.sampleRate);
+   const samples=noise.getChannelData(0);
+   for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
+   const pop=ctx.createBufferSource(),low=ctx.createBiquadFilter(),gain=ctx.createGain(),t=ctx.currentTime;
+   pop.buffer=noise;low.type='lowpass';
+   low.frequency.setValueAtTime(2600,t);low.frequency.exponentialRampToValueAtTime(110,t+.26);
+   gain.gain.setValueAtTime(.001,t);gain.gain.linearRampToValueAtTime(1.25,t+.009);
+   gain.gain.exponentialRampToValueAtTime(.001,t+.67);
+   pop.connect(low).connect(gain).connect(level);pop.start();
+   pop.onended=()=>{pop.disconnect();low.disconnect();gain.disconnect()};
+  },
   impact(){play('lock');if(source)source.player.playbackRate.value=.58},
   get audioContext(){return ctx},
   unlock,quiet(){muted=true;quiet()},setVolume(v){volume=v;if(level)level.gain.setTargetAtTime(v,ctx.currentTime,.025)},
