@@ -4,7 +4,7 @@ export function createLibraryMemory({library,materials,activated=false,demo=fals
  const group=new T.Group();group.position.set(1.05,2.36,2.55);library.root.add(group);
  const rim=new T.Mesh(new T.CylinderGeometry(.38,.41,.12,6),materials.gold);group.add(rim);
  const glow=new T.MeshStandardMaterial({color:'#a77a37',emissive:'#edb94d',emissiveIntensity:activated?.85:.12,roughness:.45,metalness:.5});
- const button=new T.Mesh(new T.CylinderGeometry(.3,.32,.12,6),glow);button.position.y=.09;group.add(button);
+ const button=new T.Mesh(new T.CylinderGeometry(.3,.32,.12,6),glow);button.position.y=.09;group.add(button);library.stamp(button);
  const path=new T.Mesh(new T.BoxGeometry(.025,.015,1.1),glow);path.position.set(0,-.02,-.7);group.add(path);
  const notice=document.createElement('p');notice.id='library-notice';notice.hidden=true;notice.setAttribute('role','status');document.body.append(notice);
  const panel=document.createElement('section');panel.id='library-memory';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label','A memory of the Word Warden’s library');

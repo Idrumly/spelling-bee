@@ -101,7 +101,7 @@ try{
  scene.add(new T.HemisphereLight('#f2e6ff','#6e5460',1.6));const sun=new T.DirectionalLight('#ffe3b0',2.8);sun.position.set(0,14,-18);scene.add(sun);const fill=new T.DirectionalLight('#bdc9ff',.8);fill.position.set(9,6,-8);scene.add(fill);
  if(!alcove){
  const studyLight=new T.PointLight('#ffc05e',30,8);studyLight.position.set(-9.6,landing+4,4);scene.add(studyLight);
- library=createLibrary(materials,studyLight);scene.add(library.root);document.body.dataset.libraryBooks=library.bookCount;}roomMaterials=alcove?hutchMaterials(materials):materials;hall=alcove?createAlcove(roomMaterials):createHall(materials,paint);scene.add(hall.mesh);daylight=hallDaylight(scene,hall,alcove);dais=createDais(roomMaterials,{platformScale:alcove?.62:1,platformHeight:alcove?1.6:1,positionZ:daisZ});scene.add(dais.root);
+ library=createLibrary(materials,studyLight,paint);scene.add(library.root);document.body.dataset.libraryBooks=library.bookCount;}roomMaterials=alcove?hutchMaterials(materials):materials;hall=alcove?createAlcove(roomMaterials):createHall(materials,paint);scene.add(hall.mesh);daylight=hallDaylight(scene,hall,alcove);dais=createDais(roomMaterials,{platformScale:alcove?.62:1,platformHeight:alcove?1.6:1,positionZ:daisZ});scene.add(dais.root);
  if(alcove){
   grit=stoneMotion(dais.root);
   const demoWall=new URLSearchParams(location.search).get('room')==='vestibule';
