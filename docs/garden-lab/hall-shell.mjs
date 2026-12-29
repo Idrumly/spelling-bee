@@ -26,7 +26,8 @@ import {createAlcove} from './hall-alcove.mjs';
 import {hutchMaterials} from './hall-hutch-materials.mjs';
 // Until the character-driven reveal exists, all playable tests stay in the vestibule.
 const entryState=liveScan?await hallJourney(new URLSearchParams(location.search).get('bee')||'preview','status').catch(()=>null):null;
-const alcove=liveScan&&!entryState?.hallUnlocked;
+const previewReveal=!liveScan&&new URLSearchParams(location.search).get('view')==='reveal';
+const alcove=previewReveal||(liveScan&&!entryState?.hallUnlocked);
 const daisZ=alcove?-14.5:-16,daisRadius=alcove?3.8:6;
 // A steady bee-height hover keeps the ceremonial tabletop in view.
 const HOVER_HEIGHT=3.2;
@@ -34,7 +35,7 @@ const $=id=>document.getElementById(id),keys=new Set();
 let scholars,memory,finish,celebration,renderer,scene,camera,materials,roomMaterials,hall,dais,scanner,library,question,entryStand,frame=0,last=0,drag=null,yaw=0,pitch=.1,dead=false,test=null,pendingQuestion=false;
 const syncRetest=createRetestButton();
 const reducedAir=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function paint(animating=false){if(dead||document.hidden||!renderer)return;camera.rotation.set(pitch,yaw,0,'YXZ');document.body.dataset.libraryLocked=String(!!memory?.locked);if(entryStand){syncRetest(question,admission,!memory?.locked&&!memory?.active&&!pendingQuestion&&!scanner?.busy&&!dais?.busy&&!celebration?.active,camera.position.distanceTo(entryStand.root.position)<10.5);const detail=question?.active?question.snapshot():{title:'The memory stone',status:admission?.summary||'Touch the coin slot to scan your seed pouch.',enabled:[]};entryStand.sync({...detail,...(memory?.locked?{title:'The dormant testing stone',status:'A faint line of honey light leads toward the library desk.',enabled:[]}:{}),prepared:!!admission?.prepared,fee:admission?.fee,status:memory?.locked?'A faint line of honey light leads toward the library desk.':['payment','scanning'].includes(entryStand.phase)?'Remembering the seeds in your pouch…':detail.status});}if(!alcove&&!reducedAir)daylight?.drift(performance.now()*.001);renderer.render(scene,camera);window.beeMetrics?.frame(animating===true);if(dais){document.body.dataset.dais=JSON.stringify(dais.state);$('turn').disabled=dais.busy||scanner?.busy;$('sockets').disabled=dais.busy||scanner?.busy;$('dais-status').textContent=dais.busy?({lowering:'Flower projection fading…',turning:'Turning to the next flower…',rising:'Flower awakening…'}[dais.state.phase]):`Flower ${dais.state.index+1} of ${dais.state.count} · Lumenfrond motion preview`;}if(scanner){$('scan').disabled=scanner.busy||dais?.busy||admission?.busy;document.body.dataset.scanner=scanner.phase;$('scan-status').textContent=({idle:'Scanner preview · no saved HoneyHexes are charged.',payment:'Preview: inserting 5 HoneyHexes…',scanning:'Scanning the memory-seed pouch…',ready:'Scan complete · flower projectors ready. Preview only.'})[scanner.phase];}if(liveScan&&admission){$('begin-question').hidden=!admission.prepared;$('begin-question').disabled=scanner.busy||dais.busy||admission.busy;$('scan-status').textContent=scanner.busy?'Scanning your memory seeds…':admission.summary;$('dais-status').textContent=admission.prepared?'Test prepared and saved':'Projectors awaiting the test';}const hint=document.getElementById('station-help');if(hint){const near=camera.position.distanceTo(entryStand.root.position)<10.5;const byLibrary=memory?.locked&&memory.near(camera);hint.hidden=watchingDais||(!near&&!byLibrary);const testState=question?.active?question.snapshot():null;
+function paint(animating=false){if(dead||document.hidden||!renderer)return;camera.rotation.set(pitch,yaw,0,'YXZ');document.body.dataset.libraryLocked=String(!!memory?.locked);if(entryStand){syncRetest(question,admission,!memory?.locked&&!memory?.active&&!pendingQuestion&&!scanner?.busy&&!dais?.busy&&!celebration?.active,camera.position.distanceTo(entryStand.root.position)<10.5);const detail=question?.active?question.snapshot():{title:'The memory stone',status:admission?.summary||'Touch the coin slot to scan your seed pouch.',enabled:[]};entryStand.sync({...detail,...(memory?.locked?{title:'The dormant testing stone',status:'A faint line of honey light leads toward the library desk.',enabled:[]}:{}),prepared:!!admission?.prepared,fee:admission?.fee,status:memory?.locked?'A faint line of honey light leads toward the library desk.':['payment','scanning'].includes(entryStand.phase)?'Remembering the seeds in your pouch…':detail.status});}if(!alcove&&!reducedAir)daylight?.drift(performance.now()*.001);renderer.render(secret?.scene||scene,camera);window.beeMetrics?.frame(animating===true);if(dais){document.body.dataset.dais=JSON.stringify(dais.state);$('turn').disabled=dais.busy||scanner?.busy;$('sockets').disabled=dais.busy||scanner?.busy;$('dais-status').textContent=dais.busy?({lowering:'Flower projection fading…',turning:'Turning to the next flower…',rising:'Flower awakening…'}[dais.state.phase]):`Flower ${dais.state.index+1} of ${dais.state.count} · Lumenfrond motion preview`;}if(scanner){$('scan').disabled=scanner.busy||dais?.busy||admission?.busy;document.body.dataset.scanner=scanner.phase;$('scan-status').textContent=({idle:'Scanner preview · no saved HoneyHexes are charged.',payment:'Preview: inserting 5 HoneyHexes…',scanning:'Scanning the memory-seed pouch…',ready:'Scan complete · flower projectors ready. Preview only.'})[scanner.phase];}if(liveScan&&admission){$('begin-question').hidden=!admission.prepared;$('begin-question').disabled=scanner.busy||dais.busy||admission.busy;$('scan-status').textContent=scanner.busy?'Scanning your memory seeds…':admission.summary;$('dais-status').textContent=admission.prepared?'Test prepared and saved':'Projectors awaiting the test';}const hint=document.getElementById('station-help');if(hint){const near=camera.position.distanceTo(entryStand.root.position)<10.5;const byLibrary=memory?.locked&&memory.near(camera);hint.hidden=watchingDais||(!near&&!byLibrary);const testState=question?.active?question.snapshot():null;
  hint.textContent=testState?.readyForAnswer?(testState.canSubmit?'Press Enter or tap ✓ Submit to send your answer':testState.typing?'Type the word, then press Enter':'Tap the spelling field to type or use the stone keys'):testState?.inTest?testState.status:byLibrary?'Touch the desk’s hexagon · E to use':memory?.locked&&near?'The stone is dormant. Explore the library desk.':question?.typing?'Type your spelling · Enter to submit · Esc to move':near?'Touch the stone · E to use · Click the spelling field to type · Esc to move':'';}const r=renderer.info;$('budget').textContent=`${r.render.calls} draw calls · ${r.render.triangles.toLocaleString()} triangles · ${r.memory.textures} textures`;}
 function stopTest(message){if(!test)return;test=null;$('measure').disabled=false;$('stats').textContent=message;}
 let pan=null;
@@ -56,10 +57,14 @@ function moveShot(now){
  if(t===1)pan=null;
 }
 function wake(){if(!frame&&!dead&&!document.hidden)frame=requestAnimationFrame(tick);}
+let lastFrame=0;
 function tick(now){frame=0;const dt=Math.min(.05,last?(now-last)/1000:0);last=now;
  if(test){if(test.last&&now-test.start>1000)test.samples.push(now-test.last);test.last=now;yaw=test.yaw+Math.sin((now-test.start)/1800)*.2;if(now-test.start>=10000){const a=test.samples.sort((a,b)=>a-b),mean=a.reduce((s,x)=>s+x,0)/a.length;stopTest(`${(1000/mean).toFixed(0)} observed FPS · ${a[Math.floor(a.length*.95)].toFixed(1)} ms 95th-percentile frame interval.\nHall and one flower hologram.`);}}
- moveShot(now);dais?.update(dt);if(grit)grit.update(dt,dais.state,renderer.domElement.height);scanner?.update(dt);celebration?.update(dt);
- if(memory?.active||question?.typing||question?.practicing||celebration?.active)keys.clear();memory?.inspect(camera);if(!memory?.locked&&pendingQuestion&&scanner.phase==='ready'&&admission?.prepared){pendingQuestion=false;question.open(admission.attemptId);}
+ const rolling=secret?.active&&secret.stage===3;
+ const step=rolling&&lastFrame?Math.min(1,(now-lastFrame)/1000):dt;
+ lastFrame=rolling?now:0;
+ moveShot(now);dais?.update(step);if(grit)grit.update(step,dais.state,renderer.domElement.height);scanner?.update(dt);celebration?.update(dt);
+ if(previewReveal||secret?.active||memory?.active||question?.typing||question?.practicing||celebration?.active)keys.clear();memory?.inspect(camera);if(!memory?.locked&&pendingQuestion&&scanner.phase==='ready'&&admission?.prepared){pendingQuestion=false;question.open(admission.attemptId);}
  const f=(keys.has('w')?1:0)-(keys.has('s')?1:0),s=(keys.has('d')?1:0)-(keys.has('a')?1:0),len=Math.hypot(f,s)||1;
  if((f||s)&&document.body.classList.contains('reading-decree'))view('dais');
  if(!document.body.classList.contains('reading-decree')){
@@ -79,8 +84,8 @@ function tick(now){frame=0;const dt=Math.min(.05,last?(now-last)/1000:0);last=no
  if(keys.has('arrowup'))pitch=Math.min(1.15,pitch+dt*.7);if(keys.has('arrowdown'))pitch=Math.max(-.7,pitch-dt*.7);
  if(secret){
   const revealing=secret.active;
-  secret.update(dt,dais.state,camera);
-  if(revealing){pitch=camera.rotation.x;yaw=0;keys.clear();pan=null}
+  secret.update(step,dais.state,camera);
+  if(revealing){pitch=camera.rotation.x;yaw=camera.rotation.y;keys.clear();pan=null}
  }
  paint(true);if(pan||secret?.active||keys.size||test||grit?.active||dais?.busy||scanner?.busy||celebration?.active)wake();else{last=0;window.beeMetrics?.idle?.();}
 }
@@ -124,7 +129,7 @@ try{
  if(alcove){
   grit=stoneMotion(dais.root);
   const demoWall=new URLSearchParams(location.search).get('room')==='vestibule';
-  secret=secretWall({scene,materials,m:roomMaterials,stage:demoWall?0:Math.min(2,Math.floor((entryState?.completedWords||0)/10)),wake,grit});
+  secret=secretWall({scene,materials,m:roomMaterials,stage:demoWall?0:Math.min(2,Math.floor((entryState?.completedWords||0)/10)),wake,grit,dais});
   // Keep the lamp alive without running continuous frames on idle devices.
   const flicker=setInterval(()=>{if(!dead&&!frame&&!document.hidden&&!secret.active&&document.hasFocus()){secret.update(.2,dais.state,camera);paint()}},200);
   window.addEventListener('pagehide',()=>{clearInterval(flicker);secret.dispose();grit.dispose()},{once:true});
@@ -136,6 +141,7 @@ try{
   volume.oninput=()=>grit.setVolume(Number(volume.value)/100);effects.append(volume);
   $('diagnostics').querySelector('label').after(effects);
  }entryStand=createEntryStand(roomMaterials);scene.add(entryStand.root);scanner=entryStand;dais.load.then(()=>{if(!dead)paint();});if(!alcove){finish=createHallFinish(materials,hall.source);scene.add(finish.root);scholars=scholarsLight(scene,{repaint:paint});const applyFinish=value=>{finish.set(value);library.set(value);hall.source.userData.restoreGlass(value);hall.bees.set(value);hall.banner.set(value);hall.mosaic.set(value);hall.gallery.set(value);desks.set(value);daylight.set(value);void scholars.set(Math.round(value*100));sun.intensity=1.7+value*1.1;scene.environmentIntensity=.48+value*.22;document.body.dataset.restoration=String(Math.round(value*100));paint();};applyFinish(liveScan?hallRestoration(entryState?.restorationWins||0).restored:([0,.25,.5,.75,1].find(t=>String(t)===new URLSearchParams(location.search).get('restoration'))??1));if(!liveScan){const label=document.createElement('label');label.className='hall-finish-choice';label.textContent='Hall appearance ';const select=document.createElement('select');select.setAttribute('aria-label','Hall appearance');select.innerHTML='<option value="0">Forgotten</option><option value="0.25">First repairs</option><option value="0.5">Half restored</option><option value="0.75">Nearly restored</option><option value="1">Glorious</option>';select.value=String(Number(document.body.dataset.restoration)/100);select.onchange=()=>applyFinish(Number(select.value));label.append(select);document.querySelector('header').append(label);
+ const movie=document.createElement('button');movie.textContent='Grand reveal';movie.onclick=()=>location.assign('?view=reveal');$('entrance').after(movie);
  const shelf=document.createElement('button');shelf.textContent='Keepsakes';shelf.id='keepsakes';shelf.onclick=()=>view('keepsakes');$('library').after(shelf);
  const gallery=document.createElement('button');gallery.textContent='Gallery';gallery.id='gallery';gallery.onclick=()=>view('gallery');shelf.after(gallery);
  const desksView=document.createElement('button');desksView.textContent='Scholars';desksView.id='scholars';desksView.onclick=()=>view('scholars');gallery.after(desksView);
@@ -180,7 +186,7 @@ try{
  const help=document.createElement('p');help.id='station-help';help.hidden=true;help.setAttribute('role','status');document.body.append(help);
  const ray=new T.Raycaster(),pointer=new T.Vector2();let tap=null;
  function hitAt(e){pointer.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);ray.setFromCamera(pointer,camera);const desk=memory?.hit(ray),stone=entryStand.hit(ray);return desk&&(!stone||desk.distance<stone.distance)?desk:stone;}
- function use(action){if(memory?.active)return;if(action==='library-memory'){void memory?.activate();return;}if(memory?.locked){view('library');return;}if(!action||['payment','scanning'].includes(scanner.phase)||admission?.busy)return;
+ function use(action){if(previewReveal||secret?.active||memory?.active)return;if(action==='library-memory'){void memory?.activate();return;}if(memory?.locked){view('library');return;}if(!action||['payment','scanning'].includes(scanner.phase)||admission?.busy)return;
   if(action==='scan')scan();
   else if(!question.active&&(admission?.prepared||admission?.lastResultId))question.open(admission.attemptId||admission.lastResultId);
   else if(question?.active)question.activate(action);
@@ -191,7 +197,19 @@ try{
  $('scene').addEventListener('pointermove',e=>{const hit=hitAt(e);$('scene').style.cursor=hit?.action&&hit.distance<=10.5?'pointer':'';});
  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&question?.typing){question.blur();$('scene').focus({preventScroll:true});paint();}if(e.key.toLowerCase()==='e'&&!question?.typing&&document.activeElement===$('scene')){if(memory?.locked&&memory.near(camera)){e.preventDefault();void memory.activate();return;}const d=camera.position.distanceTo(entryStand.root.position);if(d<10.5){e.preventDefault();use(admission?.prepared||admission?.lastResultId?'type':'scan');}}});
  $('turn').onclick=()=>{stopTest('Check stopped for the dais preview.');if(dais.next(matchMedia('(prefers-reduced-motion: reduce)').matches)){paint();wake();}};
- if(alcove&&new URLSearchParams(location.search).get('room')==='vestibule'){
+ if(previewReveal){
+  const start=document.createElement('button');start.textContent='Watch the Grand Reveal';
+  start.style.cssText='position:fixed;bottom:10%;left:50%;transform:translateX(-50%);z-index:2000;padding:16px 24px;background:#ffe1a0;color:#281525;border:2px solid #bd863a;border-radius:12px;font:bold 18px Georgia;white-space:nowrap';
+  const css=document.createElement('style');css.textContent='#watch-reveal[hidden]{display:none!important} body>:not(#scene):not(.reveal-layer):not(#loading):not(#watch-reveal){display:none!important}';
+  start.id='watch-reveal';document.head.append(css);document.body.append(start);
+  camera.position.set(3.26,3.25,-8.45);yaw=.49;pitch=-.235;dais.setProjectionVisible(false);paint();
+  start.onclick=async()=>{
+   if(secret.stage===3){location.reload();return}
+   start.hidden=true;grit.unlock();keys.clear();pan=null;drag=null;
+   await secret.show(3);start.textContent='Watch again';start.hidden=false;start.style.bottom='2%';
+  };
+ }
+ if(alcove&&!previewReveal&&new URLSearchParams(location.search).get('room')==='vestibule'){
   const demo=$('turn');demo.hidden=false;demo.textContent='Turn the dais';
   demo.style.display='inline-block';$('scanner').after(demo);
   const reveal=document.createElement('button');reveal.textContent='Preview wall';reveal.style.display='inline-block';demo.after(reveal);
@@ -217,10 +235,10 @@ try{
  $('sockets').onchange=()=>{dais.setCount(Number($('sockets').value));paint();};
  $('quality').onchange=()=>{stopTest('Graphics changed.');try{localStorage.setItem('planet-ten-graphics',$('quality').value);}catch{}resize();};
  $('measure').onclick=()=>{keys.clear();test={start:performance.now(),last:0,samples:[],yaw};$('measure').disabled=true;$('stats').textContent='Measuring a 10-second look around…';wake();};
- const canvas=$('scene');canvas.addEventListener('pointercancel',()=>tap=null);canvas.addEventListener('pointerdown',e=>{stopTest('Check stopped for camera control.');drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);canvas.focus({preventScroll:true});});canvas.addEventListener('pointermove',e=>{if(!drag)return;pan=null;yaw-=(e.clientX-drag.x)*.004;pitch=T.MathUtils.clamp(pitch-(e.clientY-drag.y)*.003,-.7,1.15);drag={x:e.clientX,y:e.clientY};paint();});for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,()=>drag=null);
+ const canvas=$('scene');canvas.addEventListener('pointercancel',()=>tap=null);canvas.addEventListener('pointerdown',e=>{if(previewReveal||secret?.active)return;stopTest('Check stopped for camera control.');drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);canvas.focus({preventScroll:true});});canvas.addEventListener('pointermove',e=>{if(!drag)return;pan=null;yaw-=(e.clientX-drag.x)*.004;pitch=T.MathUtils.clamp(pitch-(e.clientY-drag.y)*.003,-.7,1.15);drag={x:e.clientX,y:e.clientY};paint();});for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,()=>drag=null);
  const valid=new Set(['w','a','s','d','arrowleft','arrowright','arrowup','arrowdown']);window.addEventListener('keydown',e=>{if(memory?.active||question?.typing||question?.practicing||celebration?.active||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||!valid.has(e.key.toLowerCase()))return;e.preventDefault();stopTest('Check stopped for walking.');keys.add(e.key.toLowerCase());wake();});window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
  for(const b of document.querySelectorAll('[data-move]')){b.onpointerdown=e=>{if(memory?.active)return;stopTest('Check stopped for walking.');b.setPointerCapture(e.pointerId);keys.add(b.dataset.move);wake();};for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,()=>keys.delete(b.dataset.move));}
- function pause(){grit?.quiet();window.beeMetrics?.idle?.();keys.clear();drag=null;stopTest('Check stopped while the window was inactive.');cancelAnimationFrame(frame);frame=0;last=0;}
+ function pause(){lastFrame=0;grit?.quiet();window.beeMetrics?.idle?.();keys.clear();drag=null;stopTest('Check stopped while the window was inactive.');cancelAnimationFrame(frame);frame=0;last=0;}
  window.addEventListener('blur',pause);window.addEventListener('focus',()=>{paint();if(pan||secret?.active||grit?.active||dais?.busy||scanner?.busy||celebration?.active)wake();});document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else{paint();if(pan||secret?.active||grit?.active||dais?.busy||scanner?.busy)wake();}});window.addEventListener('resize',resize);
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();pause();dead=true;grit?.dispose();daylight?.dispose();scholars?.dispose();$('loading').hidden=false;$('loading').textContent='Graphics paused. Reload to reopen the Hall.';});
  window.addEventListener('pagehide',()=>{pause();dead=true;daylight?.dispose();scholars?.dispose();const gs=new Set(),ms=new Set();hall.source.traverse(o=>{if(o.geometry)gs.add(o.geometry);if(o.material)ms.add(o.material);});gs.forEach(g=>g.dispose());ms.forEach(m=>m.dispose());hall.mesh.traverse(o=>o.isInstancedMesh&&o.dispose());hall.dispose?.();memory?.dispose();finish?.dispose();roomMaterials?.dispose?.();dais?.dispose();entryStand?.dispose();desks?.dispose();library?.dispose();celebration?.dispose();question?.dispose();materials.textures.forEach(t=>t.dispose());materials.environment.dispose();renderer.dispose();});

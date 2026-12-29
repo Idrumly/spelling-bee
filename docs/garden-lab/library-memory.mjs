@@ -1,5 +1,5 @@
 import * as T from 'three';
-const CLOVER='The Word Warden’s Library! It has indeed been a long time since it was used.';
+export const CLOVER='The Word Warden’s Library! It has indeed been a long time since it was used.';
 export function createLibraryMemory({library,materials,activated=false,demo=false,bee,onChange,onBegin,onComplete}){
  const group=new T.Group();group.position.set(1.05,2.36,2.55);library.root.add(group);
  const rim=new T.Mesh(new T.CylinderGeometry(.38,.41,.12,6),materials.gold);group.add(rim);

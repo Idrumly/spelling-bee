@@ -1,8 +1,7 @@
-import {createLibrary} from './hall-library.mjs';
+import {revealHall} from './grand-reveal.mjs';
 import * as T from 'three';
-import {createHall} from './hall-shell-geometry.mjs';
 
-export function secretWall({scene,materials,m,stage,wake,grit}){
+export function secretWall({scene,materials,m,stage,wake,grit,dais:platform}){
  const group=new T.Group();scene.add(group);
  const box=new T.BoxGeometry(1,1,1),stone=new T.InstancedMesh(box,m.purple,72);
  stone.frustumCulled=false;group.add(stone);
@@ -29,25 +28,25 @@ export function secretWall({scene,materials,m,stage,wake,grit}){
  for(let i=0;i<340;i++)points.push(rand()*6-3,rand(),rand()*2);
  dustGeo.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(points),3));
  const dust=new T.Points(dustGeo,particles);dust.frustumCulled=false;group.add(dust);
- let library;
- let elapsed=0,resolve,grand,age=0,reduced=false,clunk=false;
+ let film;
+ let elapsed=0,resolve,age=0,reduced=false;
  function layout(t){
   const final=stage===3,crack=stage===2?T.MathUtils.smoothstep(t,.25,1):final?1:0;
   fault.visible=stage>0&&!final;
   fault.geometry.setDrawRange(0,Math.min(11,Math.floor(t*9)));
-  backing.visible=!final;
-  leak.visible=stage===2&&crack>0;glow.intensity=final?12+36*T.MathUtils.smoothstep(t,.6,2):crack*5;
+  backing.visible=!final||t<0;
+  leak.visible=stage===2&&crack>0;glow.intensity=final?2+37*T.MathUtils.smoothstep(t,-5,.7):crack*5;
   tiles.forEach(({x,y,z,delay,dx,dz,roll},i)=>{
    const drop=final?Math.max(0,t-delay):0;
    const f=Math.min(1,drop*drop*6/y);
    const shake=final&&!reduced&&t<delay?.026*Math.sin(t*49+i):0;
    const loose=i===52?crack:0;
-   pose.position.set(x+dx*f+shake+.105*loose,y*(1-f)+(.18+Math.abs(dx)*.22)*f,z+.18*loose+dz*f);
+   pose.position.set(x+dx*f+shake+.105*loose,y*(1-f)+(.18+Math.abs(dx)*.22)*f,z+.18*loose-dz*f);
    pose.rotation.set(roll*f+.13*loose,roll*f*.6,.14*loose+f*roll);
    pose.scale.set(.738,.738,.46);pose.updateMatrix();stone.setMatrixAt(i,pose.matrix);
   });
   stone.instanceMatrix.needsUpdate=true;
-  dust.visible=!!resolve&&!reduced&&t<2.9;
+  dust.visible=!!resolve&&!reduced&&t>=0&&t<2.9;
   if(dust.visible){
    particles.opacity=.72*(1-T.MathUtils.smoothstep(t,1.35,2.9));
    for(let i=0;i<points.length;i+=3){
@@ -60,43 +59,34 @@ export function secretWall({scene,materials,m,stage,wake,grit}){
  }
  layout(4);
  return {
+  get scene(){return film?.scene||scene},
   get active(){return !!resolve},
   get stage(){return stage},
   async show(next){
    if(resolve||next<=stage||next>3)return;
-   if(next===3){
-    grand=createHall(materials);grand.mesh.position.z=-44.54;group.add(grand.mesh);
-    library=createLibrary(materials);
-    library.root.position.z+=grand.mesh.position.z;
-    group.add(library.root);
-    const light=new T.PointLight('#ffbb55',35,9);light.position.set(-9.6,12.3,library.root.position.z);group.add(light);
-   }
-   stage=next;elapsed=0;clunk=false;reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-   if(!reduced)grit.rumble(stage);
-   return new Promise(done=>{resolve=done;layout(reduced?5:0);wake()});
+   stage=next;elapsed=0;reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+   if(stage===3){
+    glow.color.set(0x9fd5ff);backing.material.color.set(0xadc8ea);
+    film=revealHall(scene,materials,group,grit,platform,reduced);
+   }else if(!reduced)grit.rumble(stage);
+   return new Promise(done=>{resolve=done;layout(reduced?5:stage===3?-12:0);wake()});
   },
   update(dt,dais,camera){
-   if(grand&&!reduced)grand.banner.flutter(performance.now()/1000);
    age+=dt;
    lamp.intensity=4.8+.28*Math.sin(age*8)-2.8*Math.max(0,Math.sin(age*2.47))**42;
    projection.intensity=dais.projecting?2.6+.45*Math.sin(age*13)-1.3*Math.max(0,Math.cos(age*4))**24:0;
    if(!resolve)return;
    elapsed+=dt;
-   const final=stage===3,run=reduced?1.65:final?5.8:2.8;
-   layout(reduced?5:elapsed);
-   if(final&&elapsed>1.64&&!clunk&&!reduced){grit.impact();clunk=true}
-   const pan=final?(reduced?1:T.MathUtils.smoothstep(elapsed,1.6,5.5)):0;
-   camera.position.set(0,4.55-.42*pan,-9-18.54*pan);
-   if(final){camera.fov=62+14*pan;camera.updateProjectionMatrix()}
-   camera.rotation.set(.005+.4*pan,0,0,'YXZ');
-   if(elapsed>=run){const done=resolve;resolve=null;dust.visible=false;done()}
+   const final=stage===3,run=reduced?1.65:final?34:2.8;
+   layout(reduced?5:final?(elapsed-12)*.79:elapsed);
+   if(final)film.frame(reduced?34:elapsed,camera);
+   else{camera.position.set(0,4.55,-9);camera.rotation.set(.005,0,0,'YXZ')}
+   if(elapsed>=run){const done=resolve;resolve=null;dust.visible=false;film?.end();done()}
   },
   dispose(){
    for(const o of [fault,backing]){o.geometry.dispose();o.material.dispose()}
-   grand?.dispose();library?.dispose();box.dispose();stone.dispose();dustGeo.dispose();particles.dispose();leak.geometry.dispose();gleam.dispose();
-   const geometries=new Set();
-   grand?.mesh.traverse(o=>{if(o.isInstancedMesh){o.dispose();geometries.add(o.geometry)}});
-   geometries.forEach(g=>g.dispose());group.removeFromParent();
+   film?.dispose();box.dispose();stone.dispose();dustGeo.dispose();particles.dispose();leak.geometry.dispose();gleam.dispose();
+   group.removeFromParent();
   }
  };
 }
