@@ -68,6 +68,22 @@ export function createLibrary(m,studyLight,repaint){
   o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());return o;
  }
  const {gold,parchment,velvet}=studyDetails({add,material,texture,geometries,silk,wood,brass,plum,teal,dark,rod,block});
+ // An old school photograph, still faded after the library is restored.
+ const photo=new T.TextureLoader().load(new URL('./study-friends.webp',import.meta.url).href,()=>{if(!disposed)repaint?.()});
+ photo.colorSpace=T.SRGBColorSpace;photo.anisotropy=4;textures.push(photo);
+ const print=material({map:photo,roughness:.92,emissiveMap:photo,emissive:0xffffff});
+ const frame=new T.Group();source.add(frame);
+ frame.position.set(.55,4.125,.606);frame.rotation.set(-.135,.25,0,'YXZ');
+ block(wood,0,0,0,.778,.778,.067,frame);
+ block(brass,0,0,.034,.72,.72,.01,frame);
+ block(paper,0,0,.041,.69,.69,.008,frame);
+ add(plane,print,0,.009,.047,.634,.634,1,frame);
+ for(const side of [-1,1]){
+  block(wood,side*.37,0,.043,.042,.778,.035,frame);
+  block(wood,0,side*.37,.043,.7,.042,.035,frame);
+  for(const y of [-.365,.365])block(brass,side*.365,y,.063,.029,.029,.01,frame).rotation.z=Math.PI/4;
+ }
+ rod(wood,[.55,4.16,.55],[.49,3.75,.225],.027);
  // Rolling ladder and brass gallery track.
  rod(brass,[-3,5.34,.95],[3,5.34,.95],.042);
  for(const x of [-2.88,-2.13]){
@@ -186,7 +202,7 @@ export function createLibrary(m,studyLight,repaint){
   }
  });
  const lace=new T.MeshBasicMaterial({map:webs,transparent:true,depthWrite:false,side:T.DoubleSide});owned.push(lace);
- for(const [x,y,z,size] of [[-2.15,5.12,1.07,1.75],[.66,4.09,.92,1.24],[-.74,2.64,2.25,.76],[-.98,1.5,3.04,1.19]])add(plane,lace,x,y,z,size,size,1,worn);
+ for(const [x,y,z,size] of [[-2.15,5.12,1.07,1.75],[.375,4.375,.92,.67],[-.74,2.64,2.25,.76],[-.98,1.5,3.04,1.19]])add(plane,lace,x,y,z,size,size,1,worn);
  for(let i=0;i<5;i++){
   const x=-.64+random()*.32,y=2.55+random()*.22;
   rod(ink,[-.58,2.28,2.55],[x,y,2.55],.009,fresh);
@@ -243,6 +259,7 @@ export function createLibrary(m,studyLight,repaint){
  }
  const tones=[wood,polish,brass,relief,plum,teal,paper,gold,parchment,velvet,...covers].map(mat=>[mat,mat.color.clone()]);
  function set(t){
+  print.emissiveIntensity=.035+.09*t;
   age.value=t;glass.color.setScalar(.065+.32*t);glass.roughness=.84-.6*t;
   for(const [mat,color] of tones)mat.color.copy(color).lerp(new T.Color('#574f55'),(1-t)*.48).multiplyScalar(.58+.42*t);
   polish.roughness=.92-.65*t;
