@@ -1,10 +1,11 @@
+import {firstMemorySeed} from './hall-mosaic.mjs';
 import {proclamation} from './hall-proclamation.mjs';
 import {columnBees} from './hall-bees.mjs';
 import * as T from 'three';
 import {galleries} from './grand-galleries.mjs';
 import {createBay,instanceBays} from './hall-bay-geometry.mjs';
 // A 28 × 48 metre shell. No gameplay state or competition machinery lives here.
-export function createHall(m){
+export function createHall(m,repaint){
  const root=new T.Group(),box=new T.BoxGeometry(1,1,1),hex=new T.CylinderGeometry(.71,.71,.05,6);
  hex.rotateY(Math.PI/6);
  const p=hex.attributes.position,n=hex.attributes.normal,u=hex.attributes.uv;
@@ -48,6 +49,6 @@ export function createHall(m){
  const patch=add(plane,lightMat,0,.045,-16,8,8,1);patch.rotation.x=-Math.PI/2;
  galleries(root,m,add,block);
  const mesh=instanceBays(root,1),bees=columnBees();
- const banner=proclamation();mesh.add(bees.root,banner.root);
- return {source:root,mesh,bees,banner,dispose(){bees.dispose();banner.dispose()}};
+ const banner=proclamation();const mosaic=firstMemorySeed(m.stone,repaint);mesh.add(bees.root,banner.root,mosaic.root);
+ return {source:root,mesh,bees,banner,mosaic,dispose(){mosaic.dispose();bees.dispose();banner.dispose()}};
 }
