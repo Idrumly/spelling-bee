@@ -92,7 +92,7 @@ export function secretWall({scene,materials,m,stage,wake,grit}){
   },
   dispose(){
    for(const o of [fault,backing]){o.geometry.dispose();o.material.dispose()}
-   library?.dispose();box.dispose();stone.dispose();dustGeo.dispose();particles.dispose();leak.geometry.dispose();gleam.dispose();
+   grand?.dispose();library?.dispose();box.dispose();stone.dispose();dustGeo.dispose();particles.dispose();leak.geometry.dispose();gleam.dispose();
    const geometries=new Set();
    grand?.mesh.traverse(o=>{if(o.isInstancedMesh){o.dispose();geometries.add(o.geometry)}});
    geometries.forEach(g=>g.dispose());group.removeFromParent();

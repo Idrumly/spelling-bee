@@ -1,3 +1,4 @@
+import {columnBees} from './hall-bees.mjs';
 import * as T from 'three';
 import {galleries} from './grand-galleries.mjs';
 import {createBay,instanceBays} from './hall-bay-geometry.mjs';
@@ -45,5 +46,7 @@ export function createHall(m){
  // A roof light marks the future dais; the wax walls cast no window patterns.
  const patch=add(plane,lightMat,0,.045,-16,8,8,1);patch.rotation.x=-Math.PI/2;
  galleries(root,m,add,block);
- return {source:root,mesh:instanceBays(root,1)};
+ const mesh=instanceBays(root,1),bees=columnBees();
+ mesh.add(bees.root);
+ return {source:root,mesh,bees,dispose:bees.dispose};
 }
