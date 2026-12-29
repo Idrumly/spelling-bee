@@ -159,7 +159,7 @@ export function revealHall(scene,materials,wall,grit,dais,reduced){
   document.body.dataset.reveal=String(Math.floor(seconds));
  }
  return {
-  frame,get scene(){return cut?next:scene},
+  frame,library,get scene(){return cut?next:scene},
   async end(){
    cloud.remove();
    try{await voice.play()}finally{

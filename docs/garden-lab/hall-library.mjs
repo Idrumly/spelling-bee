@@ -153,9 +153,17 @@ export function createLibrary(m,studyLight,repaint){
  }
  add(sphere,brass,-1.13,3.402,2.18,.075,.055,.075);
  rod(brass,[-.81,3.04,2.18],[-.81,2.71,2.18],.009);add(sphere,brass,-.81,2.7,2.18,.03,.04,.03);
- const letter=texture(256,320,(c,w,h)=>{
-  c.fillStyle='#e2c89b';c.fillRect(0,0,w,h);c.strokeStyle='#39211a';c.lineWidth=4;
-  for(let j=0;j<9;j++){c.beginPath();c.moveTo(28,46+j*24);for(let i=28;i<(j===8?98:216);i+=3)c.lineTo(i,46+j*24-random()*9);c.stroke()}
+ const letter=texture(768,960,(c,w,h)=>{
+  const paper=c.createLinearGradient(0,0,w,h);
+  paper.addColorStop(0,'#bc935c');paper.addColorStop(.32,'#f4deb4');paper.addColorStop(.8,'#e7ca94');paper.addColorStop(1,'#ac804f');
+  c.fillStyle=paper;c.fillRect(0,0,w,h);
+  c.strokeStyle='#89603785';c.lineWidth=3;
+  for(const inset of [28,38])c.strokeRect(inset,inset,w-2*inset,h-2*inset);
+  c.fillStyle='#4c2c21';c.font='italic 54px Georgia, serif';
+  c.rotate(-.018);
+  ['Dear Tansy,','I have finally found','a word that will','stump you.','It is…'].forEach((line,i)=>c.fillText(line,76,181+i*103+(i?52:0)));
+  c.fillStyle='#402821d0';
+  for(const [x,y,r] of [[232,658,9],[251,681,4],[262,670,2],[186,741,2]]){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
  });
  const note=add(plane,material({map:letter}),.08,2.255,2.36,.59,.72,1);
  note.rotation.order='YXZ';note.rotation.x=-Math.PI/2;note.rotation.y=.19;

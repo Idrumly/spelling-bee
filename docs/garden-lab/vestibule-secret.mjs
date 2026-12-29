@@ -60,6 +60,7 @@ export function secretWall({scene,materials,m,stage,wake,grit,dais:platform}){
  }
  layout(4);
  return {
+  get library(){return film?.library},
   get inHall(){return !!film&&film.scene!==scene},
   get scene(){return film?.scene||scene},
   get active(){return speaking||!!resolve},
