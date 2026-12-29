@@ -1,3 +1,4 @@
+import {finish,breach} from './sacrifice-timing.mjs';
 import {revealHall} from './grand-reveal.mjs';
 import * as T from 'three';
 
@@ -78,9 +79,9 @@ export function secretWall({scene,materials,m,stage,wake,grit,dais:platform}){
    projection.intensity=dais.projecting?2.6+.45*Math.sin(age*13)-1.3*Math.max(0,Math.cos(age*4))**24:0;
    if(!resolve)return;
    elapsed+=dt;
-   const final=stage===3,run=reduced?1.65:final?42:2.8;
-   layout(reduced?5:final?(elapsed-20)*.79:elapsed);
-   if(final)film.frame(reduced?42:elapsed,camera);
+   const final=stage===3,run=reduced?1.65:final?finish:2.8;
+   layout(reduced?5:final?(elapsed-breach)*.79:elapsed);
+   if(final)film.frame(reduced?finish:elapsed,camera);
    else{camera.position.set(0,4.55,-9);camera.rotation.set(.005,0,0,'YXZ')}
    if(elapsed>=run){const done=resolve;resolve=null;dust.visible=false;
     if(!film){done();return}

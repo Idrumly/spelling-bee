@@ -1,3 +1,4 @@
+import {snap,fracture,firstLight,breach,drive} from './sacrifice-timing.mjs';
 import {lastTurn} from './last-turn.mjs';
 import {createDais} from './hall-dais.mjs';
 import * as T from 'three';
@@ -109,9 +110,10 @@ export function revealHall(scene,materials,wall,grit,dais,reduced){
  let cut=false,cue=0;
  function frame(seconds,camera){
   // Preserve the previous Hall camera path after the wall opens.
-  const t=seconds-8;
-  failure?.frame(seconds);
-  if(!reduced)grit.sacrifice(seconds);
+  const t=seconds-breach+12;
+  const motion=drive(seconds);
+  failure?.frame(seconds,motion);
+  if(!reduced)grit.sacrifice(seconds,motion);
   if(!cut&&t>=16.5){
    cut=true;next.add(hall.mesh,station.root,library.root);scene.remove(beyond);
   }
@@ -136,12 +138,14 @@ export function revealHall(scene,materials,wall,grit,dais,reduced){
    }
   }
   cloud.style.opacity=String(ease(t,13.1,16.15)*(1-ease(t,17,21.7)));
-  const push=ease(seconds,13.6,19.98),approach=ease(t,12,15.5),shake=.045*ease(t,12,12.12)*(1-ease(t,12.12,13.7));
+  const push=ease(seconds,firstLight+3,breach-.02),approach=ease(t,12,15.5),shake=.045*ease(t,12,12.12)*(1-ease(t,12.12,13.7));
   cloud.style.background=t<12.5?'radial-gradient(ellipse,#fffef2,#ffe1a0)':'';
   if(t<12.5)cloud.style.opacity=String(.74*ease(t,11.8,12.08)*(1-ease(t,12.08,12.5)));
   if(!cut){
-   const look=ease(seconds,.1,6)*(1-push),kick=.047*ease(seconds,6.8,6.93)*(1-ease(seconds,6.93,7.45));
-   const high=ease(seconds,7.2,9.1)*(1-push);
+   const look=ease(seconds,.1,fracture)*(1-push);
+   const kick=.047*ease(seconds,fracture,fracture+.13)*(1-ease(seconds,fracture+.13,fracture+.65))
+    +.022*ease(seconds,snap,snap+.065)*(1-ease(seconds,snap+.065,snap+.38));
+   const high=ease(seconds,fracture+.4,firstLight-2)*(1-push);
    camera.position.set(3.26*(1-push)-2.45*high+shake*Math.sin(42*t),3.25+1.35*push+2.05*look+.72*high,-8.45-1.9*push-2.1*approach+.55*look-.85*high);
    camera.rotation.set(-.235+.17*push-.22*look-.21*high+(shake+kick)*Math.cos(36*t),.49*(1-push)-.1*look-.28*high,0,'YXZ');
   }else{

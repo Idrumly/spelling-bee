@@ -1,3 +1,4 @@
+import {firstLight,doorLight,tendril,flood,breach,pulses} from './sacrifice-timing.mjs';
 import * as T from 'three';
 
 // Draw one colony. Its reflection on the wall follows the same growing tips.
@@ -15,18 +16,18 @@ export function colony(root,wall,rand){
  bed.rotation.x=-Math.PI/2;echo.scale.x=-1;
  const glow=new T.PointLight(0xffca67,0,7);glow.position.y=2.45;root.add(glow);
  const strokes=[];
- function thread(x,y,a,count,width,start){
+ function thread(x,y,a,count,width,start,leader=false){
   const direction=a;
   for(let i=0;i<count;i++){
    a+=(rand()-.5)*.64+(direction-a)*.13;
    const nx=x+Math.cos(a)*7,ny=y+Math.sin(a)*7;
    if(Math.hypot(nx-384,ny-384)>369)break;
-   strokes.push({x,y,nx,ny,w:width*(1-.62*i/count),at:start+i,node:rand()<.055});
+   strokes.push({x,y,nx,ny,w:width*(1-.62*i/count),at:leader&&i<26?(i/25-1)*tendril:start+i,node:rand()<.055});
    x=nx;y=ny;
    if(width>1.55&&i%6===3)thread(x,y,a+(rand()<.5?-1:1)*(.52+rand()*.95),Math.floor(count*.48),width*.52,start+i+1);
   }
  }
- for(let i=0;i<12;i++)thread(384,384,i*Math.PI/6+rand()*.19,65,4.2,i*1.4);
+ for(let i=0;i<12;i++)thread(384,384,i*Math.PI/6+rand()*.19,65,4.2,i*1.4,i===0);
  strokes.sort((a,b)=>a.at-b.at);
  // Each surface accumulates the same strokes on its own clock.
  const last=strokes.at(-1).at;
@@ -38,8 +39,9 @@ export function colony(root,wall,rand){
   let index=0;
   return t=>{
    if(t<start||index===strokes.length)return;
-   const u=Math.min(1,(t-start)/4.45);
-   const progress=last*(Math.expm1(2.1*u)/Math.expm1(2.1));
+   const elapsed=t-start-tendril;
+   const u=Math.min(1,elapsed/flood);
+   const progress=elapsed<0?elapsed:last*(Math.expm1(2.1*u)/Math.expm1(2.1));
    const before=index;
    while(index<strokes.length&&strokes[index].at<=progress){
     const {x,y,nx,ny,w,node}=strokes[index++];
@@ -55,19 +57,19 @@ export function colony(root,wall,rand){
    }
   };
  }
- const growBed=growth(bed,11),growDoor=growth(echo,12.5);
+ const growBed=growth(bed,firstLight),growDoor=growth(echo,doorLight);
  function frame(t){
-  bed.visible=t>=11&&t<24.5;echo.visible=t>=12.5&&t<20.23;
+  bed.visible=t>=firstLight&&t<breach+4.5;echo.visible=t>=doorLight&&t<breach+.23;
   glow.intensity=0;
   if(!bed.visible)return;
   growBed(t);
   if(echo.visible)growDoor(t);
   const smooth=T.MathUtils.smoothstep;
   const beat=at=>smooth(t,at-.39,at)*(1-smooth(t,at,at+.58));
-  const pulse=.44*beat(17.38)+.72*beat(18.65)+beat(19.97);
-  bed.material.opacity=(.66+pulse)*smooth(t,11,11.65);
-  echo.material.opacity=(.57+pulse)*smooth(t,12.5,13.15)*(1-smooth(t,20,20.23));
-  glow.intensity=(5+32*pulse)*smooth(t,11,15);
+  const pulse=.44*beat(pulses[0])+.72*beat(pulses[1])+beat(pulses[2]);
+  bed.material.opacity=(.66+pulse)*smooth(t,firstLight,firstLight+.38);
+  echo.material.opacity=(.57+pulse)*smooth(t,doorLight,doorLight+.38)*(1-smooth(t,breach,breach+.23));
+  glow.intensity=(5+32*pulse)*smooth(t,firstLight,firstLight+tendril+flood);
   return pulse;
  }
  return {frame,dispose(){

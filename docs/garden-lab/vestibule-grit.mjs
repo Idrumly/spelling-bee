@@ -1,3 +1,4 @@
+import {snap,fracture,firstLight,breach,pulses} from './sacrifice-timing.mjs';
 import * as T from 'three';
 
 function noise(seed){
@@ -90,7 +91,7 @@ export function stoneMotion(root){
  }
  let turning=false,muted=false,ctx,source,level,volume=.48;
  const sounds={};
- let rasp,hum;
+ let rasp,hum,motor,snapped=false;
  function effect(type){
   const node=ctx.createOscillator(),gain=ctx.createGain();
   node.type=type;gain.gain.value=0;node.connect(gain).connect(level);node.start();
@@ -139,19 +140,41 @@ export function stoneMotion(root){
     source.gain.gain.value=stage===3?.92:.42;
    }
   },
-  sacrifice(t){
+  sacrifice(t,{speed,load,strain}){
    if(!ctx||ctx.state!=='running'||document.hidden)return;
-   if(t<6.8){
+   if(t>=snap&&!snapped){
+    snapped=true;
+    // The pawl shears with a sharp clack and a short metallic ring.
+    if(sounds.lock){
+     const click=ctx.createBufferSource();click.buffer=sounds.lock;
+     click.playbackRate.value=1.54;click.connect(level);click.start();
+     click.onended=()=>click.disconnect();
+    }
+    for(const hz of [684,1128,1754]){
+     const ping=effect('sine'),now=ctx.currentTime;
+     ping.node.frequency.value=hz;
+     ping.gain.gain.setValueAtTime(.11,now);
+     ping.gain.gain.exponentialRampToValueAtTime(.0001,now+.48);
+     ping.node.stop(now+.5);
+     ping.node.onended=()=>{ping.node.disconnect();ping.gain.disconnect()};
+    }
+   }
+   if(t<fracture){
     if(!source&&sounds.granite)play('granite');
-    const speed=t/6.8,drag=.5+.5*Math.sin(t*5+t*t);
-    if(source)source.player.playbackRate.setTargetAtTime(.52+1.72*speed**2+.1*drag,ctx.currentTime,.05);
+    const drag=.5+.5*Math.sin(t*7+speed*speed*32),run=t>=snap;
+    if(source){
+     source.player.playbackRate.setTargetAtTime(run?.65+1.7*speed**2:.37+.55*load+.13*strain*drag,ctx.currentTime,.046);
+     source.gain.gain.setTargetAtTime(run?.55+.35*speed:.07+.83*load+.7*strain,ctx.currentTime,.04);
+    }
     rasp??=effect('sawtooth');
-    tune(rasp,118+165*speed+35*drag+8*Math.sin(83*t),(.018+.058*speed)*drag**3);
-   }else if(rasp){stopEffect(rasp);rasp=null}
-   if(t>=9&&t<11&&source)quiet();
-   if(t>=11&&t<20){
+    motor??=effect('sine');
+    tune(motor,78+23*strain+119*speed**2,.035+.07*load+.1*strain+.14*speed);
+    tune(rasp,104+209*speed+44*drag+15*Math.sin(83*t),(.055*load+.088*strain+.078*speed)*(.21+.79*drag**3));
+   }else if(rasp){stopEffect(rasp);rasp=null;stopEffect(motor);motor=null}
+   if(t>=firstLight-2&&t<firstLight&&source)quiet();
+   if(t>=firstLight&&t<breach){
     hum??=[effect('sine'),effect('sine'),effect('sine')];
-    const rise=T.MathUtils.smoothstep(t,11,18),beat=[17.38,18.65,19.97].reduce((v,b)=>v+Math.exp(-(((t-b)*5)**2)),0);
+    const rise=T.MathUtils.smoothstep(t,firstLight,breach-2),beat=pulses.reduce((v,b)=>v+Math.exp(-(((t-b)*5)**2)),0);
     hum.forEach((sound,i)=>tune(sound,[110,165,221][i]+rise*1.8,(rise*.13+beat*.12)/(1+i)));
    }else if(hum){hum.forEach(stopEffect);hum=null}
   },
@@ -173,6 +196,7 @@ export function stoneMotion(root){
   get audioContext(){return ctx},
   unlock,quiet(){
    muted=true;quiet();
+   stopEffect(motor);motor=null;
    stopEffect(rasp);rasp=null;
    hum?.forEach(stopEffect);hum=null;
   },setVolume(v){volume=v;if(level)level.gain.setTargetAtTime(v,ctx.currentTime,.025)},

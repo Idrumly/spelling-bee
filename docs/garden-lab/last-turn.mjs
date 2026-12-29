@@ -1,3 +1,4 @@
+import {snap,fracture,breach,drive} from './sacrifice-timing.mjs';
 import * as T from 'three';
 
 import {colony} from "./mycelium.mjs";
@@ -69,33 +70,34 @@ export function lastTurn(dais,grit,wall){
   ctx.fillStyle=grad;ctx.fillRect(0,0,128,128);
  }
  const map=new T.CanvasTexture(canvas);
- const smoke=Array.from({length:30},(_,i)=>{
+ const smoke=Array.from({length:46},(_,i)=>{
   const puff=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthWrite:false,rotation:rand()*6,color:i%3?0x756974:0xb9aa9d}));
   rig.add(puff);
-  return {puff,delay:i<16?2.3+i*.27:6.8+rand()*.55,x:rand()*2-1,z:rand()*3-.5};
+  return {puff,delay:i<32?4.4+10.3*Math.sqrt(i/32):fracture+rand()*.55,x:rand()*2-1,z:rand()*3-.5};
  });
  const flying=Array.from({length:92},(_,i)=>{
   const piece=new T.Mesh(shard,i%2?seam:rock);rig.add(piece);
   return {piece,dx:rand()*7-3,dz:rand()*6-3,dy:rand()*4+1,r:i%2?.022:.065+rand()*.205};
  });
  let broken=false,landed=false;
- function frame(t){
-  rig.visible=t<24.5;
+ const endAngle=angle0-drive(fracture).angle;
+ function frame(t,{angle,shudder,speed}){
+  rig.visible=t<breach+4.5;
   threads.frame(t);
   if(!rig.visible)return;
-  const heat=smooth(t,.55,6.8),slide=smooth(t,4.15,6.8),u=Math.max(0,t-6.8);
+  const heat=smooth(t,1.3,fracture),slide=smooth(t,snap+.4,fracture),u=Math.max(0,t-fracture);
   const xOffset=1.08*slide;
   hot.position.x=xOffset;
-  hot.intensity=heat*(12+4*Math.sin(t*15))*(1-smooth(t,6.8,8))+(u>0?150*Math.exp(-u*6):0);
-  vent.visible=t>.55&&!u;
+  hot.intensity=heat*(12+4*Math.sin(t*15))*(1-smooth(t,fracture,fracture+1.2))+(u>0?150*Math.exp(-u*6):0);
+  vent.visible=t>1.3&&!u;
   seam.color.setRGB(heat*2,heat**3*.66,.026*heat);
-  cracks.forEach((crack,i)=>crack.geometry.setDrawRange(0,30*Math.floor(48*smooth(t,1.7+i*.52,4.5+i*.49))));
+  cracks.forEach((crack,i)=>crack.geometry.setDrawRange(0,30*Math.floor(48*smooth(t,4.3+i*1.54,9.1+i*1.36))));
   if(!broken){
-   const spin=Math.min(t,6.8);
-   rotor.rotation.y=angle0-.17*spin-.047*spin**3+.05*Math.sin(spin*11);
-   rotor.position.x=xOffset+.037*heat*Math.sin(t*54);
-   vent.position.x=rotor.position.x;
-   vent.rotation.y=rotor.rotation.y-(angle0-.17*6.8-.047*6.8**3+.05*Math.sin(6.8*11));
+   rotor.rotation.y=angle0-angle;
+   rotor.position.x=xOffset+shudder*.76+.048*speed*Math.sin(t*54);
+   rotor.position.z=.052*speed*Math.cos(angle);
+   vent.position.copy(rotor.position);
+   vent.rotation.y=rotor.rotation.y-endAngle;
    if(u){
     broken=true;rotor.visible=false;grit.burst();
     for(const part of split)part.half.rotation.y=rotor.rotation.y;
@@ -118,8 +120,8 @@ export function lastTurn(dais,grit,wall){
    puff.visible=a>0&&a<3.35;
    if(!puff.visible)continue;
    puff.position.set(x*(.95+a*.55)+a*.32+xOffset,2.26+a*(.84+x*.19),z+.23*a);
-   puff.scale.setScalar((delay<6.8?.38:1.08)+a*.8);
-   puff.material.opacity=(delay<6.8?.38:.67)*smooth(a,0,.23)*(1-smooth(a,.5,3.35));
+   puff.scale.setScalar((delay<fracture?.38:1.08)+a*.8);
+   puff.material.opacity=(delay<fracture?.38+.27*speed:.67)*smooth(a,0,.23)*(1-smooth(a,.5,3.35));
   }
   for(const {piece,dx,dy,dz,r} of flying){
    const y=2.38+dy*u-6*u*u;
