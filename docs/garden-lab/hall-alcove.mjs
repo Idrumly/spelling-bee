@@ -65,7 +65,7 @@ export function createAlcove(m){
  const skyCanvas=document.createElement('canvas');skyCanvas.width=skyCanvas.height=256;const skyCtx=skyCanvas.getContext('2d'),skyGradient=skyCtx.createLinearGradient(0,0,256,256);
  skyGradient.addColorStop(0,'#59647e');skyGradient.addColorStop(1,'#b5b0bc');skyCtx.fillStyle=skyGradient;skyCtx.fillRect(0,0,256,256);skyCtx.fillStyle='#e2d8d1';skyCtx.beginPath();skyCtx.arc(150,120,34,0,Math.PI*2);skyCtx.fill();
  const skyTexture=new T.CanvasTexture(skyCanvas);skyTexture.colorSpace=T.SRGBColorSpace;
- const skyMat=new T.MeshBasicMaterial({map:skyTexture,side:T.DoubleSide});const sky=add(new T.PlaneGeometry(40,60),skyMat,3,11,-18);sky.rotation.x=Math.PI/2;
+ const skyMat=new T.MeshBasicMaterial({map:skyTexture,side:T.DoubleSide});const sky=add(new T.PlaneGeometry(40,16),skyMat,3,11,-11);sky.rotation.x=Math.PI/2;
  const lightMat=new T.MeshBasicMaterial({map:m.sunlight,color:'#cad8ef',transparent:true,opacity:.5,depthWrite:false,blending:T.AdditiveBlending});const pool=add(new T.PlaneGeometry(4,6),lightMat,3,.012,-10.5);pool.rotation.x=-Math.PI/2;
  function timber(a,b,width=.24){const start=new T.Vector3(...a),end=new T.Vector3(...b),o=add(box,wood,...start.clone().add(end).multiplyScalar(.5).toArray(),width,start.distanceTo(end),width);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),end.sub(start).normalize());return o;}
  block(wood,6.02,5.35,-10.5,.35,.35,7.3);

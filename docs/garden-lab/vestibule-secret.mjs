@@ -1,3 +1,4 @@
+import {createLibrary} from './hall-library.mjs';
 import * as T from 'three';
 import {createHall} from './hall-shell-geometry.mjs';
 
@@ -28,6 +29,7 @@ export function secretWall({scene,materials,m,stage,wake,grit}){
  for(let i=0;i<340;i++)points.push(rand()*6-3,rand(),rand()*2);
  dustGeo.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(points),3));
  const dust=new T.Points(dustGeo,particles);dust.frustumCulled=false;group.add(dust);
+ let library;
  let elapsed=0,resolve,grand,age=0,reduced=false,clunk=false;
  function layout(t){
   const final=stage===3,crack=stage===2?T.MathUtils.smoothstep(t,.25,1):final?1:0;
@@ -64,6 +66,10 @@ export function secretWall({scene,materials,m,stage,wake,grit}){
    if(resolve||next<=stage||next>3)return;
    if(next===3){
     grand=createHall(materials);grand.mesh.position.z=-44.54;group.add(grand.mesh);
+    library=createLibrary(materials);
+    library.root.position.z+=grand.mesh.position.z;
+    group.add(library.root);
+    const light=new T.PointLight('#ffbb55',35,9);light.position.set(-9.6,12.3,library.root.position.z);group.add(light);
    }
    stage=next;elapsed=0;clunk=false;reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
    if(!reduced)grit.rumble(stage);
@@ -79,13 +85,13 @@ export function secretWall({scene,materials,m,stage,wake,grit}){
    layout(reduced?5:elapsed);
    if(final&&elapsed>1.64&&!clunk&&!reduced){grit.impact();clunk=true}
    const pan=final?(reduced?1:T.MathUtils.smoothstep(elapsed,1.6,5.5)):0;
-   camera.position.set(0,4.55-.74*pan,-9-13.5*pan);
-   camera.rotation.set(.005+.154*pan,0,0,'YXZ');
+   camera.position.set(0,4.55-.42*pan,-9-14.5*pan);
+   camera.rotation.set(.005+.31*pan,0,0,'YXZ');
    if(elapsed>=run){const done=resolve;resolve=null;dust.visible=false;done()}
   },
   dispose(){
    for(const o of [fault,backing]){o.geometry.dispose();o.material.dispose()}
-   box.dispose();stone.dispose();dustGeo.dispose();particles.dispose();leak.geometry.dispose();gleam.dispose();
+   library?.dispose();box.dispose();stone.dispose();dustGeo.dispose();particles.dispose();leak.geometry.dispose();gleam.dispose();
    const geometries=new Set();
    grand?.mesh.traverse(o=>{if(o.isInstancedMesh){o.dispose();geometries.add(o.geometry)}});
    geometries.forEach(g=>g.dispose());group.removeFromParent();

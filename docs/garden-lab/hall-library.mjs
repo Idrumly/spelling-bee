@@ -1,3 +1,4 @@
+import {landing} from './grand-galleries.mjs';
 import * as T from 'three';
 import {instanceBays} from './hall-bay-geometry.mjs';
 
@@ -51,6 +52,6 @@ export function createLibrary(m){
  for(const x of [-2.8,2.8]){block(wood,x,3.75,1.12,.48,.12,.8);add(cylinder,m.gold,x,3.91,1.35,.24,.13,.24);add(sphere,light,x,4.22,1.35,.22,.32,.22);add(cylinder,m.gold,x,4.55,1.35,.24,.1,.24);for(let i=0;i<6;i++){const a=i*Math.PI/3;block(m.gold,x+Math.cos(a)*.2,4.23,1.35+Math.sin(a)*.2,.025,.64,.025);}}
  const shadowMat=new T.MeshBasicMaterial({map:m.shadow,transparent:true,depthWrite:false});owned.push(shadowMat);
  const shadow=add(plane,shadowMat,0,.045,2.2,5,4,1);shadow.rotation.x=-Math.PI/2;
- const root=instanceBays(source,1);root.position.set(-10.1,0,4);root.rotation.y=Math.PI/2;root.name='Clover research library';
- return {root,bookCount,constrain(position){if(position.x < -6.1 && position.z>1.8 && position.z<6.2)position.x=-6.1;},dispose(){root.traverse(o=>o.isInstancedMesh&&o.dispose());geometries.forEach(g=>g.dispose());owned.forEach(v=>v.dispose());textures.forEach(t=>t.dispose());}};
+ const root=instanceBays(source,1);root.position.set(-12.65,landing,4);root.rotation.y=Math.PI/2;root.name='Clover research library';
+ return {root,bookCount,constrain(position){if(position.y>landing && position.x < -8.65 && position.z>1.8 && position.z<6.2)position.x=-8.65;},dispose(){root.traverse(o=>o.isInstancedMesh&&o.dispose());geometries.forEach(g=>g.dispose());owned.forEach(v=>v.dispose());textures.forEach(t=>t.dispose());}};
 }

@@ -1,3 +1,4 @@
+import {landing,flightHeight} from './grand-galleries.mjs';
 import {secretWall} from './vestibule-secret.mjs';
 let secret;
 import {stoneMotion} from './vestibule-grit.mjs';
@@ -63,6 +64,10 @@ function tick(now){frame=0;const dt=Math.min(.05,last?(now-last)/1000:0);last=no
  const dx=camera.position.x,dz=camera.position.z-daisZ,distance=Math.hypot(dx,dz);
  if(distance<daisRadius){camera.position.x=distance?dx/distance*daisRadius:0;camera.position.z=daisZ+(distance?dz/distance*daisRadius:daisRadius);}
  hall?.constrain?.(camera.position);
+ if(!alcove&&(f||s)&&!pan&&!question?.active){
+  const target=HOVER_HEIGHT+flightHeight(camera.position.x,camera.position.z);
+  camera.position.y=T.MathUtils.damp(camera.position.y,target,12,dt);
+ }
  library?.constrain(camera.position);entryStand?.constrain(camera.position);if(question?.typing&&camera.position.distanceTo(entryStand.root.position)>9)question.blur();
  if(keys.has('arrowleft'))yaw+=dt;if(keys.has('arrowright'))yaw-=dt;
  if(keys.has('arrowup'))pitch=Math.min(1.15,pitch+dt*.7);if(keys.has('arrowdown'))pitch=Math.max(-.7,pitch-dt*.7);
@@ -73,7 +78,7 @@ function tick(now){frame=0;const dt=Math.min(.05,last?(now-last)/1000:0);last=no
  }
  paint(true);if(pan||secret?.active||keys.size||test||grit?.active||dais?.busy||scanner?.busy||celebration?.active)wake();else{last=0;window.beeMetrics?.idle?.();}
 }
-function view(name){watchingDais=false;pan=null;keys.clear();stopTest('View changed.');camera.position.set(name==='end'?6.2:0,HOVER_HEIGHT,name==='entrance'?21.5:name==='middle'?0:-20);yaw=name==='end'?Math.PI:0;pitch=-.07;if(alcove&&name==='entrance')camera.position.set(0,HOVER_HEIGHT,2.8);if(name==='question'){camera.position.set(0,innerWidth<700?4.8:4.1,innerWidth<700?-.2:-3);yaw=0;pitch=innerWidth<700?-.08:-.14;}if(name==='library'){camera.position.set(-1.9,3.2,6.8);yaw=1.24;pitch=.06;}if(name==='dome'){camera.position.set(0,HOVER_HEIGHT,-9.7);pitch=1.08;}if(name==='scanner'){camera.position.set(innerWidth<700?-.5:0,innerWidth<700?4.1:3.5,innerWidth<700?.9:-2.5);yaw=0;pitch=innerWidth<700?-.16:-.08;}if(name==='dais'){camera.position.set(0,5.1,innerWidth<700?-3:-6.7);pitch=-.32;}memory?.inspect(camera);paint();}
+function view(name){watchingDais=false;pan=null;keys.clear();stopTest('View changed.');camera.position.set(name==='end'?6.2:0,HOVER_HEIGHT,name==='entrance'?21.5:name==='middle'?0:-20);yaw=name==='end'?Math.PI:0;pitch=-.07;if(!alcove&&name==='entrance')pitch=.305;if(alcove&&name==='entrance')camera.position.set(0,HOVER_HEIGHT,2.8);if(name==='question'){camera.position.set(0,innerWidth<700?4.8:4.1,innerWidth<700?-.2:-3);yaw=0;pitch=innerWidth<700?-.08:-.14;}if(name==='library'){camera.position.set(-5.4,landing+4.25,5.8);yaw=1.26;pitch=-.28;}if(name==='dome'){camera.position.set(0,HOVER_HEIGHT,3.5);pitch=1.08;}if(name==='scanner'){camera.position.set(innerWidth<700?-.5:0,innerWidth<700?4.1:3.5,innerWidth<700?.9:-2.5);yaw=0;pitch=innerWidth<700?-.16:-.08;}if(name==='dais'){camera.position.set(0,5.1,innerWidth<700?-3:-6.7);pitch=-.32;}memory?.inspect(camera);paint();}
 function resize(){if(!renderer)return;renderer.setPixelRatio(Math.min(devicePixelRatio,Number($('quality').value)));renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();paint();}
 try{
  if(!liveScan){document.title='Grand Hall architectural study · Planet Ten';document.querySelector('header h1').textContent='The grand Hall.';document.querySelector('header small').textContent='PLANET TEN · ARCHITECTURAL STUDY';}
@@ -81,7 +86,9 @@ try{
  renderer=new T.WebGLRenderer({canvas:$('scene'),antialias:true,powerPreference:'low-power'});renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
  scene=new T.Scene();scene.background=new T.Color('#84748d');camera=new T.PerspectiveCamera(62,1,.1,110);materials=await bayMaterials(renderer);scene.environment=materials.environment.texture;scene.environmentIntensity=.7;
  scene.add(new T.HemisphereLight('#f2e6ff','#6e5460',1.6));const sun=new T.DirectionalLight('#ffe3b0',2.8);sun.position.set(0,14,-18);scene.add(sun);const fill=new T.DirectionalLight('#bdc9ff',.8);fill.position.set(9,6,-8);scene.add(fill);
- if(!alcove){library=createLibrary(materials);scene.add(library.root);document.body.dataset.libraryBooks=library.bookCount;}roomMaterials=alcove?hutchMaterials(materials):materials;hall=alcove?createAlcove(roomMaterials):createHall(materials);scene.add(hall.mesh);daylight=hallDaylight(scene,hall,alcove);dais=createDais(roomMaterials,{platformScale:alcove?.62:1,platformHeight:alcove?1.6:1,positionZ:daisZ});scene.add(dais.root);
+ if(!alcove){
+ const studyLight=new T.PointLight('#ffc05e',30,8);studyLight.position.set(-9.6,landing+4,4);scene.add(studyLight);
+ library=createLibrary(materials);scene.add(library.root);document.body.dataset.libraryBooks=library.bookCount;}roomMaterials=alcove?hutchMaterials(materials):materials;hall=alcove?createAlcove(roomMaterials):createHall(materials);scene.add(hall.mesh);daylight=hallDaylight(scene,hall,alcove);dais=createDais(roomMaterials,{platformScale:alcove?.62:1,platformHeight:alcove?1.6:1,positionZ:daisZ});scene.add(dais.root);
  if(alcove){
   grit=stoneMotion(dais.root);
   const demoWall=new URLSearchParams(location.search).get('room')==='vestibule';
@@ -111,6 +118,7 @@ try{
  $('begin-question').onclick=()=>{if(memory?.locked){view('library');return;}if(admission?.attemptId&&!scanner.busy&&!dais.busy)question.open(admission.attemptId);};
  for(const name of ['entrance','middle','end','dome','dais','scanner','library'])$(name).onclick=()=>view(name);
  function animateScan(){pendingQuestion=true;scanner.start(matchMedia('(prefers-reduced-motion: reduce)').matches);paint();wake();}
+ if(liveScan&&!alcove)$('library').style.display='inline-block';
  if(liveScan){document.title=alcove?'The old vestibule · Planet Ten':'Hall of Champions · Planet Ten';document.body.dataset.room=alcove?'alcove':'grand-hall';document.querySelector('header small').textContent='PLANET TEN · THE OLD SPELLING HALL';document.querySelector('header h1').textContent=alcove?'The old vestibule.':'The Hall of Champions.';$('scene').setAttribute('aria-label','Walkable old vestibule. WASD to fly, drag to look. Approach the stone to spell.');dais.setProjectionVisible(false);admission=connectAdmission({animate:animateScan,onChange:()=>{if(!dead)paint();}});document.body.classList.add('world-testing');$('scanner').textContent='Testing station';$('scan').textContent='Use testing station';$('turn').hidden=true;$('sockets').closest('label').hidden=true;document.querySelector('header p').textContent='A quiet place to remember the flowers’ wisdom.';document.querySelector('#diagnostics p:last-of-type').textContent='Use the stone to scan your seeds, spell, and practise. Escape returns from typing to movement.';const back=document.createElement('a');back.textContent='Garden';back.href='/spelling-bee/garden-lab/flower-garden.html?source=teacher&bee='+encodeURIComponent(new URLSearchParams(location.search).get('bee')||'preview');document.querySelector('nav').append(back);void admission.restore();}
  async function scan(){if(memory?.locked){view('library');return;}if(memory?.active)return;if(dais.busy||question?.busy)return;if(liveScan){if(question?.complete)await admission.restore();if(admission.prepared){question.open(admission.attemptId);return;}if(admission.required){question.beginRitual(admission.lastResultId);return;}void admission.scan();return;}if(scanner.start(matchMedia('(prefers-reduced-motion: reduce)').matches)){paint();wake();}}
  $('scan').onclick=scan;
