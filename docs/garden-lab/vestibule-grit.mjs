@@ -90,6 +90,22 @@ export function stoneMotion(root){
  }
  let turning=false,muted=false,ctx,source,level,volume=.48;
  const sounds={};
+ let rasp,hum;
+ function effect(type){
+  const node=ctx.createOscillator(),gain=ctx.createGain();
+  node.type=type;gain.gain.value=0;node.connect(gain).connect(level);node.start();
+  return {node,gain};
+ }
+ function tune(sound,hz,volume){
+  sound.node.frequency.setTargetAtTime(hz,ctx.currentTime,.035);
+  sound.gain.gain.setTargetAtTime(volume,ctx.currentTime,.035);
+ }
+ function stopEffect(sound){
+  if(!sound)return;
+  sound.gain.gain.setTargetAtTime(0,ctx.currentTime,.012);
+  sound.node.stop(ctx.currentTime+.07);
+  sound.node.onended=()=>{sound.node.disconnect();sound.gain.disconnect()};
+ }
  const files=['granite','lock'].map(name=>[name,fetch(new URL('./assets/garden/sounds/'+name+'.mp3',import.meta.url)).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)]);
  function unlock(){
   if(!ctx&&window.AudioContext){
@@ -123,6 +139,22 @@ export function stoneMotion(root){
     source.gain.gain.value=stage===3?.92:.42;
    }
   },
+  sacrifice(t){
+   if(!ctx||ctx.state!=='running'||document.hidden)return;
+   if(t<6.8){
+    if(!source&&sounds.granite)play('granite');
+    const speed=t/6.8,drag=.5+.5*Math.sin(t*5+t*t);
+    if(source)source.player.playbackRate.setTargetAtTime(.52+1.72*speed**2+.1*drag,ctx.currentTime,.05);
+    rasp??=effect('sawtooth');
+    tune(rasp,118+165*speed+35*drag+8*Math.sin(83*t),(.018+.058*speed)*drag**3);
+   }else if(rasp){stopEffect(rasp);rasp=null}
+   if(t>=9&&t<11&&source)quiet();
+   if(t>=11&&t<20){
+    hum??=[effect('sine'),effect('sine'),effect('sine')];
+    const rise=T.MathUtils.smoothstep(t,11,18),beat=[17.38,18.65,19.97].reduce((v,b)=>v+Math.exp(-(((t-b)*5)**2)),0);
+    hum.forEach((sound,i)=>tune(sound,[110,165,221][i]+rise*1.8,(rise*.13+beat*.12)/(1+i)));
+   }else if(hum){hum.forEach(stopEffect);hum=null}
+  },
   burst(){
    quiet();
    if(ctx?.state!=='running'||document.hidden)return;
@@ -139,7 +171,11 @@ export function stoneMotion(root){
   },
   impact(){play('lock');if(source)source.player.playbackRate.value=.58},
   get audioContext(){return ctx},
-  unlock,quiet(){muted=true;quiet()},setVolume(v){volume=v;if(level)level.gain.setTargetAtTime(v,ctx.currentTime,.025)},
+  unlock,quiet(){
+   muted=true;quiet();
+   stopEffect(rasp);rasp=null;
+   hum?.forEach(stopEffect);hum=null;
+  },setVolume(v){volume=v;if(level)level.gain.setTargetAtTime(v,ctx.currentTime,.025)},
   get active(){return dust.visible},
   update(dt,state,pixels){
    const moving=state.phase==='turning';

@@ -93,64 +93,57 @@ export function revealHall(scene,materials,wall,grit,dais,reduced){
  cloud.className='reveal-layer collapse-dust';notice.className='reveal-layer reveal-words';
  notice.hidden=true;notice.setAttribute('role','status');
  document.head.append(style);document.body.append(cloud,notice);document.body.classList.add('revealing');
- // Split the mortar with progressively longer forks of icy light.
- const cracks=new T.Group();wall.add(cracks);
- const blue=new T.MeshBasicMaterial({color:0xb8edff,toneMapped:false});
- let seed=803;
- const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
- for(const [x,y,dx,dy] of [[.67,6.74,-1.6,-6.55],[.27,5.3,2.7,-2.33],[-.24,3.54,-2.74,-1.3],[-.52,2.23,2.8,-2.2],[.35,5.7,-3.24,-1.25]]){
-  const path=[];
-  for(let i=0;i<=23;i++)path.push(new T.Vector3(x+dx*i/23+(i?rand()-.5:0)*.29,y+dy*i/23,-19.38));
-  const g=new T.TubeGeometry(new T.CatmullRomCurve3(path),46,.018,4);
-  cracks.add(new T.Mesh(g,blue));
- }
  const chipGeo=new T.DodecahedronGeometry(1),chipMat=new T.MeshStandardMaterial({color:0x766555});
  const chips=new T.InstancedMesh(chipGeo,chipMat,36),pose=new T.Object3D();
  chips.frustumCulled=false;wall.add(chips);
+ let seed=803;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  const debris=Array.from({length:36},()=>[rand()*5-2.5,rand()*2+.2,rand()*.083+.024]);
  const music=gain=>window.dispatchEvent(new CustomEvent('hall-score',{detail:gain}));
- const failure=reduced?null:lastTurn(dais,grit);
+ const failure=reduced?null:lastTurn(dais,grit,wall);
  const voice=cloverVoice(grit.audioContext,notice,music);
  music(0);
- if(!reduced)dais.turnTo((dais.state.index+3)%dais.state.count,false,false,3.85);
+ dais.setProjectionVisible(false);
  // Line the far entrance up with the opening while the blocks come down.
  const beyond=new T.Group();beyond.position.z=-44.54;scene.add(beyond);
  beyond.add(hall.mesh,station.root,library.root);beyond.visible=false;
  let cut=false,cue=0;
- function frame(t,camera){
-  failure?.frame(t);
+ function frame(seconds,camera){
+  // Preserve the previous Hall camera path after the wall opens.
+  const t=seconds-8;
+  failure?.frame(seconds);
+  if(!reduced)grit.sacrifice(seconds);
   if(!cut&&t>=16.5){
    cut=true;next.add(hall.mesh,station.root,library.root);scene.remove(beyond);
   }
   beyond.visible=t>=11.9&&!cut;
   const rise=ease(t,17,23),tilt=ease(t,22,28),study=ease(t,28,34);
-  const breach=ease(t,7,12);
-  cracks.visible=t>=7&&t<12.05;
-  cracks.children.forEach(({geometry:g},i)=>g.setDrawRange(0,24*Math.floor(46*ease(t,7+i*.64,11.98))));
-  chips.visible=t>=4&&t<8;
+
+  chips.visible=t>=12&&t<16;
   if(chips.visible){
    debris.forEach(([x,delay,r],i)=>{
-    const u=Math.max(0,t-4-delay);
-    pose.position.set(x,Math.max(r,6.57-5*u*u)+.16*Math.abs(Math.sin(u*9))*ease(u,1.15,1.3)*(1-ease(u,1.3,1.86)),-19.4+u*.42);
+    const u=Math.max(0,t-12-delay*.22);
+    pose.position.set(x,Math.max(r,6.57-5*u*u)+.16*Math.abs(Math.sin(u*9))*ease(u,1.15,1.3)*(1-ease(u,1.3,1.86)),-19.4+u*2.4);
     pose.rotation.set(i,u*3,i+u);pose.scale.setScalar(r);pose.updateMatrix();chips.setMatrixAt(i,pose.matrix);
    });chips.instanceMatrix.needsUpdate=true;
   }
   if(!reduced){
-   const times=[4,5.25,7.6,12,13.6,15.2];
+   const times=[12,12.34,13.32,14.3];
    if(cue<times.length&&t>=times[cue]){
-    if(cue===0)grit.quiet();
-    else if(cue===3)grit.rumble(3);
-    else if(cue>=4)grit.impact();
-    else grit.rumble(1);
+    if(cue===0)grit.burst();
+    else if(cue===1)grit.rumble(3);
+    else grit.impact();
     cue++;
    }
   }
   cloud.style.opacity=String(ease(t,13.1,16.15)*(1-ease(t,17,21.7)));
-  const push=ease(t,5,8.1),approach=ease(t,7,13),shake=.027*breach*(1-ease(t,13,15));
+  const push=ease(seconds,13.6,19.98),approach=ease(t,12,15.5),shake=.045*ease(t,12,12.12)*(1-ease(t,12.12,13.7));
+  cloud.style.background=t<12.5?'radial-gradient(ellipse,#fffef2,#ffe1a0)':'';
+  if(t<12.5)cloud.style.opacity=String(.74*ease(t,11.8,12.08)*(1-ease(t,12.08,12.5)));
   if(!cut){
-   const look=ease(t,.1,2.7)*(1-push),kick=.055*ease(t,2.65,2.74)*(1-ease(t,2.74,3.18));
-   camera.position.set(3.26*(1-push)+shake*Math.sin(42*t),3.25+1.35*push+.05*breach+1.68*look,-8.45-1.9*push-2.1*approach);
-   camera.rotation.set(-.235+.23*push-.22*look+(shake+kick)*Math.cos(36*t),.49*(1-push)-.09*look,0,'YXZ');
+   const look=ease(seconds,.1,6)*(1-push),kick=.047*ease(seconds,6.8,6.93)*(1-ease(seconds,6.93,7.45));
+   const high=ease(seconds,7.2,9.1)*(1-push);
+   camera.position.set(3.26*(1-push)-2.45*high+shake*Math.sin(42*t),3.25+1.35*push+2.05*look+.72*high,-8.45-1.9*push-2.1*approach+.55*look-.85*high);
+   camera.rotation.set(-.235+.17*push-.22*look-.21*high+(shake+kick)*Math.cos(36*t),.49*(1-push)-.1*look-.28*high,0,'YXZ');
   }else{
    camera.position.set(-5.27*study,3.8+1.6*rise+7.12*study,22.7-7*rise-4.3*tilt-5.18*study);
    camera.rotation.set(-.15+.32*rise+.65*tilt-1.03*study,1.21*study,0,'YXZ');
@@ -159,7 +152,7 @@ export function revealHall(scene,materials,wall,grit,dais,reduced){
   camera.fov=Math.min(115,Math.max(62+16*rise-22*study,2*Math.atan((.5+.21*rise-.13*study)/camera.aspect)*180/Math.PI));
   camera.updateProjectionMatrix();
   if(!reduced)music((.12+1.48*ease(t,20,28))*(1-.925*ease(t,28,34))*ease(t,17,20));
-  document.body.dataset.reveal=String(Math.floor(t));
+  document.body.dataset.reveal=String(Math.floor(seconds));
  }
  return {
   frame,get scene(){return cut?next:scene},
@@ -171,7 +164,7 @@ export function revealHall(scene,materials,wall,grit,dais,reduced){
   },
   dispose(){
    failure?.dispose();voice.stop();style.remove();cloud.remove();notice.remove();document.body.classList.remove('revealing');
-   cracks.children.forEach(o=>o.geometry.dispose());blue.dispose();chipMat.dispose();chipGeo.dispose();chips.dispose();
+   chipMat.dispose();chipGeo.dispose();chips.dispose();
    station.dispose();desks.dispose();light.dispose();finish.dispose();library.dispose();hall.dispose();
    hall.mesh.traverse(o=>{if(o.isInstancedMesh)o.dispose();o.geometry?.dispose()});
   }

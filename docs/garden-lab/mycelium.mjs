@@ -1,0 +1,65 @@
+import * as T from 'three';
+
+// Draw one colony. Its reflection on the wall follows the same growing tips.
+export function colony(root,wall,rand){
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=768;
+ const c=canvas.getContext('2d'),map=new T.CanvasTexture(canvas);
+ map.generateMipmaps=false;map.minFilter=T.LinearFilter;
+ const plane=new T.PlaneGeometry(5.98,5.98);
+ function layer(parent,x,y,z){
+  const mat=new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false});
+  const mesh=new T.Mesh(plane,mat);parent.add(mesh);mesh.position.set(x,y,z);
+  return mesh;
+ }
+ const bed=layer(root,0,1.29,0),echo=layer(wall,0,3.28,-19.39);
+ bed.rotation.x=-Math.PI/2;echo.scale.x=-1;
+ const glow=new T.PointLight(0xffca67,0,7);glow.position.y=2.45;root.add(glow);
+ const strokes=[];
+ function thread(x,y,a,count,width,start){
+  const direction=a;
+  for(let i=0;i<count;i++){
+   a+=(rand()-.5)*.64+(direction-a)*.13;
+   const nx=x+Math.cos(a)*7,ny=y+Math.sin(a)*7;
+   if(Math.hypot(nx-384,ny-384)>369)break;
+   strokes.push({x,y,nx,ny,w:width*(1-.62*i/count),at:start+i,node:rand()<.055});
+   x=nx;y=ny;
+   if(width>1.55&&i%6===3)thread(x,y,a+(rand()<.5?-1:1)*(.52+rand()*.95),Math.floor(count*.48),width*.52,start+i+1);
+  }
+ }
+ for(let i=0;i<12;i++)thread(384,384,i*Math.PI/6+rand()*.19,65,4.2,i*1.4);
+ strokes.sort((a,b)=>a.at-b.at);
+ c.lineCap='round';
+ const halo=c.createRadialGradient(384,384,0,384,384,350);
+ halo.addColorStop(0,'#ffbc4499');halo.addColorStop(1,'#ef8a1000');
+ let index=0;
+ function frame(t){
+  bed.visible=t>=11&&t<24.5;echo.visible=t>=15&&t<20.23;
+  glow.intensity=0;
+  if(!bed.visible)return;
+  const progress=(t-11)*17;
+  const before=index;
+  while(index<strokes.length&&strokes[index].at<=progress){
+   const {x,y,nx,ny,w,node}=strokes[index++];
+   c.beginPath();c.moveTo(x,y);c.lineTo(nx,ny);
+   for(const [scale,color] of [[8,'#ffa02012'],[3,'#ffbd4159'],[1,'#fff9de']]){
+    c.lineWidth=w*scale;c.strokeStyle=color;c.stroke();
+   }
+   if(node){c.fillStyle='#fff6c6';c.beginPath();c.arc(nx,ny,w*1.45,0,Math.PI*2);c.fill()}
+  }
+  if(index!==before){
+   if(index===strokes.length){c.fillStyle=halo;c.fillRect(0,0,768,768)}
+   map.needsUpdate=true;
+  }
+  const smooth=T.MathUtils.smoothstep;
+  const beat=at=>smooth(t,at-.39,at)*(1-smooth(t,at,at+.58));
+  const pulse=.44*beat(17.38)+.72*beat(18.65)+beat(19.97);
+  bed.material.opacity=(.66+pulse)*smooth(t,11,11.65);
+  echo.material.opacity=(.57+pulse)*smooth(t,15,17)*(1-smooth(t,20,20.23));
+  glow.intensity=(5+32*pulse)*smooth(t,11,15);
+  return pulse;
+ }
+ return {frame,dispose(){
+  for(const mesh of [bed,echo,glow])mesh.removeFromParent();
+  glow.dispose();plane.dispose();map.dispose();bed.material.dispose();echo.material.dispose();
+ }};
+}

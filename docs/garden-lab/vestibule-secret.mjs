@@ -37,11 +37,11 @@ export function secretWall({scene,materials,m,stage,wake,grit,dais:platform}){
   backing.visible=!final||t<0;
   leak.visible=stage===2&&crack>0;glow.intensity=final?2+37*T.MathUtils.smoothstep(t,-5,.7):crack*5;
   tiles.forEach(({x,y,z,delay,dx,dz,roll},i)=>{
-   const drop=final?Math.max(0,t-delay):0;
+   const drop=final?Math.max(0,t-delay*.29):0;
    const f=Math.min(1,drop*drop*6/y);
-   const shake=final&&!reduced&&t<delay?.026*Math.sin(t*49+i):0;
+   const shake=final&&!reduced&&t>-.3&&t<delay*.29?.026*Math.sin(t*49+i):0;
    const loose=i===52?crack:0;
-   pose.position.set(x+dx*f+shake+.105*loose,y*(1-f)+(.18+Math.abs(dx)*.22)*f,z+.18*loose-dz*f);
+   pose.position.set(x+dx*f*1.48+shake+.105*loose,y*(1-f)+(.18+Math.abs(dx)*.22)*f,z+.18*loose+(2.3+dz)*Math.sin(f*Math.PI*.68));
    pose.rotation.set(roll*f+.13*loose,roll*f*.6,.14*loose+f*roll);
    pose.scale.set(.738,.738,.46);pose.updateMatrix();stone.setMatrixAt(i,pose.matrix);
   });
@@ -67,7 +67,7 @@ export function secretWall({scene,materials,m,stage,wake,grit,dais:platform}){
    if(resolve||next<=stage||next>3)return;
    stage=next;elapsed=0;reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
    if(stage===3){
-    glow.color.set(0x9fd5ff);backing.material.color.set(0xadc8ea);
+    glow.color.set(0xffe4a2);backing.material.color.set(0xffe4a2);
     film=revealHall(scene,materials,group,grit,platform,reduced);
    }else if(!reduced)grit.rumble(stage);
    return new Promise(done=>{resolve=done;layout(reduced?5:stage===3?-12:0);wake()});
@@ -78,9 +78,9 @@ export function secretWall({scene,materials,m,stage,wake,grit,dais:platform}){
    projection.intensity=dais.projecting?2.6+.45*Math.sin(age*13)-1.3*Math.max(0,Math.cos(age*4))**24:0;
    if(!resolve)return;
    elapsed+=dt;
-   const final=stage===3,run=reduced?1.65:final?34:2.8;
-   layout(reduced?5:final?(elapsed-12)*.79:elapsed);
-   if(final)film.frame(reduced?34:elapsed,camera);
+   const final=stage===3,run=reduced?1.65:final?42:2.8;
+   layout(reduced?5:final?(elapsed-20)*.79:elapsed);
+   if(final)film.frame(reduced?42:elapsed,camera);
    else{camera.position.set(0,4.55,-9);camera.rotation.set(.005,0,0,'YXZ')}
    if(elapsed>=run){const done=resolve;resolve=null;dust.visible=false;
     if(!film){done();return}
