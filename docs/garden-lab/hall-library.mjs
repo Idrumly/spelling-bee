@@ -1,3 +1,4 @@
+import {studyDetails} from './study-details.mjs';
 import {studySurfaces,studyLighting} from './study-surfaces.mjs';
 import {landing} from './grand-galleries.mjs';
 import * as T from 'three';
@@ -66,20 +67,7 @@ export function createLibrary(m,studyLight,repaint){
   const o=add(cylinder,mat,...start.lerp(end,.5).toArray(),r,v.length(),r,parent);
   o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());return o;
  }
- // A scroll the player can reach from the aisle. Keep the map itself out of view.
- rod(paper,[.64,2.76,.57],[2.64,2.76,.57],.164);
- for(const x of [.63,2.65])rod(dark,[x-.01,2.76,.57],[x+.01,2.76,.57],.119);
- rod(teal,[1.51,2.76,.57],[1.76,2.76,.57],.18);
- for(const s of [-1,1])block(teal,1.64+s*.085,2.54,.855,.125,.42,.035).rotation.z=s*.32;
- add(cylinder,brass,1.64,2.71,.841,.123,.067,.123).rotation.x=Math.PI/2;
- add(sphere,teal,1.64,2.71,.88,.054,.054,.021);
- // Old prize cup and rosette.
- const cup=new T.LatheGeometry([[0,0],[.28,0],[.24,.06],[.06,.11],[.05,.22],[.21,.31],[.3,.61],[.32,.7],[.265,.7],[.18,.38],[0,.3]].map(p=>new T.Vector2(...p)),24);
- geometries.push(cup);add(cup,brass,1.58,3.75,.5);
- for(const s of [-1,1])add(hoop,brass,1.58+s*.31,4.23,.5,.145,.172,.16);
- for(const s of [-1,1])block(plum,2.34+s*.09,3.63,.91,.125,.59,.03).rotation.z=s*.25;
- for(let i=0;i<12;i++)add(sphere,plum,2.34+.139*Math.sin(i*.524),3.94+.139*Math.cos(i*.524),.9,.081,.081,.04);
- add(sphere,brass,2.34,3.94,.94,.12,.12,.04);
+ const {gold,parchment,velvet}=studyDetails({add,material,texture,geometries,silk,wood,brass,plum,teal,dark,rod,block});
  // Rolling ladder and brass gallery track.
  rod(brass,[-3,5.34,.95],[3,5.34,.95],.042);
  for(const x of [-2.88,-2.13]){
@@ -92,19 +80,6 @@ export function createLibrary(m,studyLight,repaint){
   add(arch,wood,x,4.78,.825,1.47,.95,1);
   add(arch,brass,x,4.78,.902,1.39,.89,.34);
  }
- // Upholstered chair with fluted back, tucked behind the desk.
- for(const x of [-.34,.44])for(const z of [1.01,1.54])rod(wood,[x,0,z],[x,1.49,z],.063);
- add(sphere,plum,.05,1.51,1.32,.65,.18,.48);
- add(sphere,wood,.05,2.38,.98,.71,1.12,.14);
- add(sphere,brass,.05,2.38,1.035,.675,1.076,.13);
- add(sphere,plum,.05,2.38,1.08,.643,1.032,.144);
- for(let i=0;i<=28;i++){
-  const a=i*Math.PI/28;
-  add(sphere,brass,.05+.607*Math.cos(a),2.38+.996*Math.sin(a),1.135,.019,.019,.021);
- }
- for(let i=-2;i<=2;i++)add(sphere,plum,.05+i*.231,2.42,1.158,.164,.938-.067*i*i,.13);
- add(torus,brass,.05,3.46,1.15,.15,.15,.18);
- for(const x of [-.52,.62])block(wood,x,1.89,1.35,.104,.11,.72);
  // Carved apron with a winged bee and a geometric inlay.
  block(wood,0,1.16,2.16,3.3,1.88,1.3);
  block(dark,0,1.19,2.825,2.72,1.47,.06);
@@ -222,7 +197,7 @@ export function createLibrary(m,studyLight,repaint){
  const contact=texture(128,128,c=>{const g=c.createRadialGradient(64,64,10,64,64,64);g.addColorStop(0,"#100407");g.addColorStop(.56,"#120409a0");g.addColorStop(1,"#10040700");c.fillStyle=g;c.fillRect(0,0,128,128)});
  const shadow=new T.MeshBasicMaterial({map:contact,transparent:true,depthWrite:false,opacity:.78});owned.push(shadow);
  add(plane,shadow,-.58,2.264,2.55,.45,.42,1,fresh).rotation.x=-Math.PI/2;
- for(const [x,y,z,w,h] of [[1.58,3.743,.5,1,.63],[0,.031,2.18,5.1,3.64],[-1.13,2.263,2.18,1.05,.88],[1.05,2.263,2.55,1.16,.9],[-.44,2.263,2.04,.62,.52],[1.65,2.596,.56,2.6,.55]]){
+ for(const [x,y,z,w,h] of [[1.58,3.743,.5,1,.63],[0,.031,2.18,5.1,3.64],[-1.13,2.263,2.18,1.05,.88],[1.05,2.263,2.55,1.16,.9],[-.44,2.263,2.04,.62,.52],[1.77,2.596,.56,2.6,.55]]){
   add(plane,shadow,x,y,z,w,h,1).rotation.x=-Math.PI/2;
  }
  // Raised hexagonal switch insignia follows the existing memory button.
@@ -266,13 +241,14 @@ export function createLibrary(m,studyLight,repaint){
    `);
   };
  }
- const tones=[wood,polish,brass,relief,plum,teal,paper,...covers].map(mat=>[mat,mat.color.clone()]);
+ const tones=[wood,polish,brass,relief,plum,teal,paper,gold,parchment,velvet,...covers].map(mat=>[mat,mat.color.clone()]);
  function set(t){
   age.value=t;glass.color.setScalar(.065+.32*t);glass.roughness=.84-.6*t;
   for(const [mat,color] of tones)mat.color.copy(color).lerp(new T.Color('#574f55'),(1-t)*.48).multiplyScalar(.58+.42*t);
   polish.roughness=.92-.65*t;
   relief.roughness=.91-.48*t;relief.color.multiplyScalar(1.43);
   poolMat.opacity=.48*t*t;glass.emissiveIntensity=.25*t*t;light.emissiveIntensity=3*t*t;
+  gold.roughness=.78-.53*t;
   brass.roughness=.85-.45*t;lace.opacity=.57*(1-t);
   ruin.visible=t<.75;bloom.visible=t>=.75;
   if(studyLight){

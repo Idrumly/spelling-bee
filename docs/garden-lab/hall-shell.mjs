@@ -83,7 +83,11 @@ function tick(now){frame=0;const dt=Math.min(.05,last?(now-last)/1000:0);last=no
 }
 function view(name){watchingDais=false;pan=null;keys.clear();stopTest('View changed.');camera.position.set(name==='end'?6.2:0,HOVER_HEIGHT,name==='entrance'?21.5:name==='middle'?0:-20);yaw=name==='end'?Math.PI:0;pitch=-.07;if(!alcove){
   camera.fov=name==='entrance'?76:62;camera.updateProjectionMatrix();
-  if(!liveScan)document.body.classList.toggle('reading-study',name==='library');
+  if(!liveScan)document.body.classList.toggle('reading-study',name==='library'||name==='keepsakes');
+  if(name==='keepsakes'){
+   camera.position.set(-8.25,landing+3.7,.45);yaw=2.04;pitch=-.056;
+   camera.fov=Math.max(38,2*Math.atan(.36/camera.aspect)*180/Math.PI);camera.updateProjectionMatrix();
+  }
   if(!liveScan)document.body.classList.toggle('reading-mosaic',name==='mosaic');
   if(name==='mosaic'){camera.position.set(0,11.8,6);yaw=0;pitch=-1.36;camera.fov=2*Math.atan(Math.max(.665,.6/camera.aspect))*180/Math.PI;camera.updateProjectionMatrix()}
   if(!liveScan)document.body.classList.toggle('reading-decree',name==='decree');
@@ -117,6 +121,7 @@ try{
   volume.oninput=()=>grit.setVolume(Number(volume.value)/100);effects.append(volume);
   $('diagnostics').querySelector('label').after(effects);
  }entryStand=createEntryStand(roomMaterials);scene.add(entryStand.root);scanner=entryStand;dais.load.then(()=>{if(!dead)paint();});if(!alcove){finish=createHallFinish(materials,hall.source);scene.add(finish.root);scholars=scholarsLight(scene,{repaint:paint});const applyFinish=value=>{finish.set(value);library.set(value);hall.source.userData.restoreGlass(value);hall.bees.set(value);hall.banner.set(value);hall.mosaic.set(value);daylight.set(value);void scholars.set(Math.round(value*100));sun.intensity=1.7+value*1.1;scene.environmentIntensity=.48+value*.22;document.body.dataset.restoration=String(Math.round(value*100));paint();};applyFinish(liveScan?hallRestoration(entryState?.restorationWins||0).restored:([0,.25,.5,.75,1].find(t=>String(t)===new URLSearchParams(location.search).get('restoration'))??1));if(!liveScan){const label=document.createElement('label');label.className='hall-finish-choice';label.textContent='Hall appearance ';const select=document.createElement('select');select.setAttribute('aria-label','Hall appearance');select.innerHTML='<option value="0">Forgotten</option><option value="0.25">First repairs</option><option value="0.5">Half restored</option><option value="0.75">Nearly restored</option><option value="1">Glorious</option>';select.value=String(Number(document.body.dataset.restoration)/100);select.onchange=()=>applyFinish(Number(select.value));label.append(select);document.querySelector('header').append(label);
+ const shelf=document.createElement('button');shelf.textContent='Keepsakes';shelf.id='keepsakes';shelf.onclick=()=>view('keepsakes');$('library').after(shelf);
  const mosaic=document.createElement('button');mosaic.textContent='Mosaic';mosaic.id='mosaic';mosaic.onclick=()=>view('mosaic');$('dome').after(mosaic);
  const decree=document.createElement('button');decree.textContent='Royal decree';decree.id='decree';decree.onclick=()=>view('decree');$('dome').after(decree);
  const capital=document.createElement('button');capital.textContent='Column bee';capital.id='capital';
@@ -132,7 +137,7 @@ try{
    if((pulse||billow)&&!frame)paint();
   },50);
   window.addEventListener('pagehide',()=>clearInterval(breeze),{once:true});
- }resize();view(!liveScan&&!alcove&&new URLSearchParams(location.search).get('view')==='study'?'library':!liveScan&&!alcove&&new URLSearchParams(location.search).get('view')==='mosaic'?'mosaic':!liveScan&&!alcove&&new URLSearchParams(location.search).get('view')==='decree'?'decree':!liveScan&&new URLSearchParams(location.search).get('view')==='bee'?'capital':'entrance');await renderer.compileAsync(scene,camera);paint();$('loading').hidden=true;document.body.dataset.ready='true';
+ }resize();view(!liveScan&&!alcove&&new URLSearchParams(location.search).get('view')==='keepsakes'?'keepsakes':!liveScan&&!alcove&&new URLSearchParams(location.search).get('view')==='study'?'library':!liveScan&&!alcove&&new URLSearchParams(location.search).get('view')==='mosaic'?'mosaic':!liveScan&&!alcove&&new URLSearchParams(location.search).get('view')==='decree'?'decree':!liveScan&&new URLSearchParams(location.search).get('view')==='bee'?'capital':'entrance');await renderer.compileAsync(scene,camera);paint();$('loading').hidden=true;document.body.dataset.ready='true';
  question=createHallQuestion({dais,shot,focus(){stopTest('Testing at the stone.');paint();},wake,paint,onComplete(){void admission?.restore();},async onCelebrate(result,options){if(options.fresh)view('scanner');await celebration.play(result,options);
  if(secret&&options.fresh&&result.status==='perfect'){
   const latest=await hallJourney(new URLSearchParams(location.search).get('bee')||'preview','status').catch(()=>null);
