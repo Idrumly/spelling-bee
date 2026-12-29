@@ -102,8 +102,74 @@ function design(c){
   const n=.89+.21*seed/4294967296;
   for(let ch=0;ch<3;ch++)data[i+ch]*=n;
  }
+ // Emboss the raised lead strips once at full resolution. Use a
+ // read-only luminance mask so highlights never smear into the next pixel.
+ const leadMask=new Uint8Array(data.length/4);
+ for(let i=0;i<leadMask.length;i++){
+  const k=i*4;leadMask[i]=data[k]+data[k+1]+data[k+2]<205?1:0;
+ }
+ for(let i=4098;i<leadMask.length-4098;i++){
+  const edge=leadMask[i+4098]-leadMask[i-4098];
+  if(!edge)continue;
+  const shift=edge*(leadMask[i]?52:28);
+  for(let k=0;k<3;k++)data[i*4+k]+=shift;
+ }
  g.putImageData(pixels,0,0);
 }
+// A small repeating field of swirls supplies both thickness and the
+// perturbed surface of hand-rolled glass. No reflection render target.
+function glaze(map,m){
+ const size=128,field=new Uint8Array(size*size*4);
+ for(let i=0;i<size*size;i++){
+  const x=(i%size)*tau/size,y=Math.floor(i/size)*tau/size;
+  const a=3*x+y+1.4*Math.sin(2*y+x),b=4*y-x+Math.sin(3*x);
+  const grain=Math.sin(16*y+3*Math.cos(7*x))+Math.sin(27*x+4*y);
+  field[i*4]=128+69*Math.cos(a)+28*Math.cos(7*x+2*y)+12*grain;
+  field[i*4+1]=128+68*Math.cos(b)+31*Math.sin(x+9*y)+12*grain;
+  field[i*4+2]=128+46*Math.sin(a)+39*Math.sin(b)+17*grain;
+  field[i*4+3]=255;
+ }
+ const waves=new T.DataTexture(field,size,size);
+ waves.wrapS=waves.wrapT=T.RepeatWrapping;
+ waves.magFilter=T.LinearFilter;waves.minFilter=T.LinearMipmapLinearFilter;
+ waves.generateMipmaps=true;waves.needsUpdate=true;m.textures.push(waves);
+ // The existing sky hemisphere draws first. The pane has only one
+ // visible surface, even though the shell has double-sided geometry.
+ const mat=new T.MeshBasicMaterial({map,side:T.DoubleSide,transparent:true,
+  forceSinglePass:true,depthWrite:false,toneMapped:false,alphaTest:.36});
+ mat.onBeforeCompile=shader=>{
+  shader.uniforms.glassWaves={value:waves};
+  const vars='varying vec3 paneRay, paneNormal;\n';
+  shader.vertexShader=vars+shader.vertexShader.replace('#include <project_vertex>',`
+   #include <project_vertex>
+   vec4 panePosition=vec4(transformed,1.);
+   #ifdef USE_INSTANCING
+    panePosition=instanceMatrix*panePosition;
+   #endif
+   paneRay=(modelMatrix*panePosition).xyz-cameraPosition;
+   // Axisymmetric ellipsoid. Derive normals from the vault's own
+   // position so the crown stays smooth where the UV rings converge.
+   paneNormal=vec3(position.x,(position.y-8.4)*2.10,position.z);
+  `);
+  shader.fragmentShader=vars+'uniform sampler2D glassWaves;\n'+shader.fragmentShader.replace('#include <alphatest_fragment>',`
+   #include <alphatest_fragment>
+   vec3 pattern=texture2D(glassWaves,vMapUv*5.6).rgb-.5;
+   vec3 glass=diffuseColor.rgb;
+   float clearPane=smoothstep(.06,.38,max(glass.r,max(glass.g,glass.b)));
+   float thickness=clamp(.5+pattern.b*1.4,0.,1.);
+   diffuseColor.a*=1.-clearPane*mix(.25,.15,thickness);
+   vec3 n=normalize(normalize(paneNormal)+.17*pattern.xzy);
+   vec3 ray=reflect(normalize(paneRay),n);
+   float streak=dot(ray,normalize(vec3(.42,-.88,.21)));
+   float sheen=pow(max(streak,0.),35.)+.22*pow(max(-ray.y,0.),9.);
+   float glint=pow(max(streak,0.),180.);
+   vec3 glimmer=vec3(.70,.86,1.)*sheen*.46+vec3(1.,.94,.68)*glint*.84;
+   diffuseColor.rgb=pow(glass,vec3(1.17))*mix(.73,1.10,1.-thickness)+glimmer*clearPane;
+  `);
+ };
+ return mat;
+}
+
 export function stainedGlass(m){
  const original=canvas(2048),glass=canvas(2048),pool=canvas(512);
  design(original);
@@ -111,7 +177,7 @@ export function stainedGlass(m){
   const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;m.textures.push(map);return map;
  }
  const map=texture(glass),light=texture(pool);
- const surface=new T.MeshBasicMaterial({map,side:T.DoubleSide,toneMapped:false,alphaTest:.36});
+ const surface=glaze(map,m);
  const spill=new T.MeshBasicMaterial({map:light,transparent:true,depthWrite:false,toneMapped:false});
  let last=-1;
  function set(value){
