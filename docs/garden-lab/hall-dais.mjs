@@ -1,3 +1,4 @@
+import {alphabetClock} from './alphabet-clock.mjs';
 import {patina,chippedDrum,obstruction,travel} from './worn-rotor.mjs';
 import {flowerColour} from './flower-colours.mjs';
 import {speciesSlugs} from './plant-catalog.mjs';
@@ -86,6 +87,7 @@ export function createDais(m,{platformScale=1,platformHeight=1,positionZ=-16}={}
   }
  }
  const rotor=instanceBays(rotorSource,1),foundation=instanceBays(fixed,1);foundation.scale.set(platformScale,platformHeight,platformScale);rotor.scale.set(platformScale,platformHeight,platformScale);root.add(foundation,rotor);
+ const clock=old?null:alphabetClock(root,rotor,gold);
  const caps=new T.InstancedMesh(new T.CylinderGeometry(.295,.295,.015,24),dormant,20);ownGeometries.add(caps.geometry);rotor.add(caps);const matrix=new T.Matrix4();
  // Fixed front index never turns with the rotating table.
  const index=mesh(root,new T.ConeGeometry(.13,.3,3),gold,0,.82,4.98);index.rotation.x=Math.PI;index.position.multiply(new T.Vector3(platformScale,platformHeight,platformScale));index.scale.setScalar(platformScale);
@@ -97,6 +99,16 @@ export function createDais(m,{platformScale=1,platformHeight=1,positionZ=-16}={}
  const beam=mesh(root,new T.CylinderGeometry(.48,.13*platformScale,3.25-beamStart,24,1,true),beamMat,0,(3.25+beamStart)/2,4.1*platformScale);
  const holo=new T.Group();holo.position.set(0,3.25,4.1*platformScale);root.add(holo);
  const holoMat=new T.MeshStandardMaterial({color:'#49beb8',emissive:'#68f5e2',emissiveIntensity:.35,roughness:.4,metalness:.1,transparent:true,opacity:.72,depthWrite:true,side:T.FrontSide});ownMaterials.push(holoMat);
+ if(!old){
+  // A luminous rim separates overlapping petals from the dark dial.
+  holoMat.onBeforeCompile=shader=>{
+   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+    float petalEdge=pow(1.0-clamp(dot(normal,normalize(vViewPosition)),0.0,1.0),2.0);
+    outgoingLight+=vec3(.48,.85,.80)*petalEdge;
+    #include <opaque_fragment>
+   `);
+  };
+ }
  // Small botanical stand-in remains available if the existing flower asset cannot load.
  const stem=mesh(holo,new T.CylinderGeometry(.025,.04,1.4,8),holoMat,0,.7);const petal=new T.SphereGeometry(1,12,8);
  for(let i=0;i<5;i++){const a=i*Math.PI*2/5,o=mesh(holo,petal,holoMat,Math.sin(a)*.38,1.5+Math.cos(a)*.38,0);o.scale.set(.2,.48,.06);o.rotation.z=-a;}
@@ -127,13 +139,15 @@ export function createDais(m,{platformScale=1,platformHeight=1,positionZ=-16}={}
   sockets=Array.from({length:20},(_,i)=>i).filter(i=>!blocked.includes(i)).slice(0,count);
   for(let i=0;i<20;i++){const a=i*Math.PI*2/20,cap=sockets.includes(i)||blocked.includes(i)?0:1;matrix.makeScale(cap,1,cap);matrix.setPosition(Math.sin(a)*4.1,1.53,Math.cos(a)*4.1);caps.setMatrixAt(i,matrix);}caps.instanceMatrix.needsUpdate=true;caps.computeBoundingSphere();}
  function next(reduced=false){if(phase!=='idle')return false;turnOnly=false;dismiss=false;nextIndex=(indexValue+1)%count;plan();
-  if(reduced){instant=true;turns++;rotor.rotation.y=endAngle;indexValue=nextIndex;return true;}phase='lowering';return true;}
- function update(dt){beam.visible=holo.visible;beamMat.opacity=.13*holo.scale.x;if(phase==='idle')return;elapsed+=dt;const duration=phase==='turning'?turnDuration:.65,t=Math.min(1,elapsed/duration),ease=t*t*(3-2*t);
+  if(reduced){instant=true;turns++;rotor.rotation.y=endAngle;indexValue=nextIndex;syncClock();return true;}phase='lowering';return true;}
+ function syncClock(){clock?.sync(rotor.rotation.y,holo.visible?holo.scale.x:0)}
+ function update(dt){beam.visible=holo.visible;beamMat.opacity=(old?.13:.055)*holo.scale.x;if(phase==='idle'){syncClock();return;}elapsed+=dt;const duration=phase==='turning'?turnDuration:.65,t=Math.min(1,elapsed/duration),ease=t*t*(3-2*t);
   if(phase==='lowering')holo.scale.setScalar(Math.max(.001,1-ease));
   if(phase==='turning')rotor.rotation.y=T.MathUtils.lerp(startAngle,endAngle,old?travel(t,stop):ease);
   if(phase==='rising')holo.scale.setScalar(Math.max(.001,ease));
   if(t===1){elapsed=0;if(phase==='lowering'){phase=dismiss?'idle':'turning';holo.visible=false;ring.visible=false;beam.visible=false;}else if(phase==='turning'){turns++;phase=turnOnly?'idle':'rising';indexValue=nextIndex;holo.visible=!turnOnly;ring.visible=!turnOnly;}else phase='idle';}
+  syncClock();
  }
- setCount(10);
- return {root,rotor,load,next,update,setCount,celebrationPose(bow,visible){holo.visible=visible;ring.visible=visible;beam.visible=visible;holo.scale.setScalar(1);holo.rotation.x=bow;holoMat.emissiveIntensity=visible?.65:.35;},turnTo(position,reduced=false,align=false,duration=0){if(phase!=='idle'||!Number.isSafeInteger(position)||position<0||position>=count)return false;holo.visible=false;ring.visible=false;turnOnly=true;nextIndex=position;const steps=plan();if(duration>0)turnDuration=duration;if(reduced||!steps){if(steps&&!align){instant=true;turns++;}rotor.rotation.y=endAngle;indexValue=position;return true;}phase='turning';return true;},async setFlower(species,colour='original'){await load;holo.visible=false;ring.visible=false;return loadFlower(species,colour);},rise(reduced=false){elapsed=0;holo.visible=true;ring.visible=true;holo.scale.setScalar(reduced?1:.001);phase=reduced?'idle':'rising';},lower(reduced=false){dismiss=true;elapsed=0;if(reduced){holo.visible=false;ring.visible=false;phase='idle';}else phase='lowering';},setProjectionVisible(value){holo.visible=value;ring.visible=value;beam.visible=value;},get busy(){return phase!=='idle';},get state(){return {phase,projecting:beam.visible,turnSeconds:phase==='turning'?elapsed*1.4/turnDuration:elapsed,turns,instant,socket:sockets[indexValue],blocked,strain:phase==='turning'&&stop&&elapsed/turnDuration>.31&&elapsed/turnDuration<.59?1:0,index:indexValue,count,angle:rotor.rotation.y,sockets:20,loadedFlower:ready};},dispose(){disposed=true;ownGeometries.forEach(g=>g.dispose());ownTextures.forEach(t=>t.dispose());ownMaterials.forEach(m=>m.dispose());root.traverse(o=>{if(o.isInstancedMesh)o.dispose();});}};
+ setCount(10);syncClock();
+ return {root,rotor,load,next,update,setCount,celebrationPose(bow,visible){holo.visible=visible;ring.visible=visible;beam.visible=visible;holo.scale.setScalar(1);holo.rotation.x=bow;holoMat.emissiveIntensity=visible?.65:.35;syncClock();},turnTo(position,reduced=false,align=false,duration=0){if(phase!=='idle'||!Number.isSafeInteger(position)||position<0||position>=count)return false;holo.visible=false;ring.visible=false;turnOnly=true;nextIndex=position;const steps=plan();if(duration>0)turnDuration=duration;if(reduced||!steps){if(steps&&!align){instant=true;turns++;}rotor.rotation.y=endAngle;indexValue=position;return true;}phase='turning';return true;},async setFlower(species,colour='original'){await load;holo.visible=false;ring.visible=false;return loadFlower(species,colour);},rise(reduced=false){elapsed=0;holo.visible=true;ring.visible=true;holo.scale.setScalar(reduced?1:.001);phase=reduced?'idle':'rising';syncClock();},lower(reduced=false){dismiss=true;elapsed=0;if(reduced){holo.visible=false;ring.visible=false;syncClock();phase='idle';}else phase='lowering';},setProjectionVisible(value){holo.visible=value;ring.visible=value;beam.visible=value;syncClock();},get busy(){return phase!=='idle';},get state(){return {phase,projecting:beam.visible,turnSeconds:phase==='turning'?elapsed*1.4/turnDuration:elapsed,turns,instant,socket:sockets[indexValue],blocked,strain:phase==='turning'&&stop&&elapsed/turnDuration>.31&&elapsed/turnDuration<.59?1:0,index:indexValue,count,angle:rotor.rotation.y,sockets:20,loadedFlower:ready};},dispose(){clock?.dispose();disposed=true;ownGeometries.forEach(g=>g.dispose());ownTextures.forEach(t=>t.dispose());ownMaterials.forEach(m=>m.dispose());root.traverse(o=>{if(o.isInstancedMesh)o.dispose();});}};
 }

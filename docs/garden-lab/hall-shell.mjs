@@ -1,6 +1,7 @@
 import {forgottenScholars} from './gallery-copybook.mjs';
 import {landing,flightHeight} from './grand-galleries.mjs';
 import {secretWall} from './vestibule-secret.mjs';
+import {machineLab} from './machine-lab.mjs';
 import {exploreStudy} from './study-flight.mjs';
 let secret,flight;
 const directFlight=new URLSearchParams(location.search).get('view')==='explore';
@@ -134,7 +135,20 @@ function view(name){watchingDais=false;pan=null;keys.clear();stopTest('View chan
   if(name==='capital'){camera.position.set(-4.98,6.18,2.04);yaw=1.14;pitch=.15;camera.fov=Math.max(43,2*Math.atan(.49/camera.aspect)*180/Math.PI);camera.updateProjectionMatrix()}
   if(name==='entrance'){camera.position.z=17;pitch=.405}
   if(name==='middle'){camera.position.set(0,7,15);pitch=-.76}
- }if(alcove&&name==='entrance')camera.position.set(0,HOVER_HEIGHT,2.8);if(name==='question'){camera.position.set(0,innerWidth<700?4.8:4.1,innerWidth<700?-.2:-3);yaw=0;pitch=innerWidth<700?-.08:-.14;}if(name==='library'){camera.position.set(-5.27,landing+4.12,6.22);yaw=1.21;pitch=-.21;camera.fov=Math.max(55,2*Math.atan(.56/camera.aspect)*180/Math.PI);camera.updateProjectionMatrix();}if(name==='dome'){camera.position.set(0,HOVER_HEIGHT,1.2);pitch=1.34;}if(name==='scanner'){camera.position.set(innerWidth<700?-.5:0,innerWidth<700?4.1:3.5,innerWidth<700?.9:-2.5);yaw=0;pitch=innerWidth<700?-.16:-.08;}if(name==='dais'){camera.position.set(0,5.1,innerWidth<700?-3:-6.7);pitch=-.32;}memory?.inspect(camera);paint();}
+ }if(alcove&&name==='entrance')camera.position.set(0,HOVER_HEIGHT,2.8);if(name==='question'){camera.position.set(0,innerWidth<700?4.8:4.1,innerWidth<700?-.2:-3);yaw=0;pitch=innerWidth<700?-.08:-.14;}if(name==='library'){camera.position.set(-5.27,landing+4.12,6.22);yaw=1.21;pitch=-.21;camera.fov=Math.max(55,2*Math.atan(.56/camera.aspect)*180/Math.PI);camera.updateProjectionMatrix();}if(name==='dome'){camera.position.set(0,HOVER_HEIGHT,1.2);pitch=1.34;}if(name==='scanner'){camera.position.set(innerWidth<700?-.5:0,innerWidth<700?4.1:3.5,innerWidth<700?.9:-2.5);yaw=0;pitch=innerWidth<700?-.16:-.08;}if(name==='dais'){camera.position.set(0,5.1,innerWidth<700?-3:-6.7);pitch=-.32;}if(name==='machine-flower'||name==='machine-keys'){
+  const flower=name==='machine-flower';
+  camera.position.set(0,flower?4.66:5.38,flower?-5.9:-4.2);
+  yaw=0;pitch=flower?-.046:-.735;
+  camera.fov=Math.min(110,Math.max(flower?39:50,2*Math.atan((flower?.36:.64)/camera.aspect)*180/Math.PI));
+  camera.updateProjectionMatrix();
+ }
+ if(name==='machine'){
+  camera.position.set(0,4.75,-2.9);
+  yaw=0;pitch=-.062;
+  camera.fov=Math.min(112,Math.max(49,2*Math.atan(.49/camera.aspect)*180/Math.PI));
+  camera.updateProjectionMatrix();
+ }
+ memory?.inspect(camera);paint();}
 function resize(){if(!renderer)return;renderer.setPixelRatio(Math.min(devicePixelRatio,Number($('quality').value)));renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();paint();}
 try{
  if(!liveScan){document.title='Grand Hall architectural study · Planet Ten';document.querySelector('header h1').textContent='The grand Hall.';document.querySelector('header small').textContent='PLANET TEN · ARCHITECTURAL STUDY';}
@@ -159,7 +173,7 @@ try{
   const volume=document.createElement('input');volume.type='range';volume.min=0;volume.max=100;volume.value=48;
   volume.oninput=()=>grit.setVolume(Number(volume.value)/100);effects.append(volume);
   $('diagnostics').querySelector('label').after(effects);
- }entryStand=createEntryStand(roomMaterials);scene.add(entryStand.root);scanner=entryStand;dais.load.then(()=>{if(!dead)paint();});if(!alcove){finish=createHallFinish(materials,hall.source);scene.add(finish.root);scholars=scholarsLight(scene,{repaint:paint});const applyFinish=value=>{finish.set(value);library.set(value);hall.source.userData.restoreGlass(value);hall.bees.set(value);hall.banner.set(value);hall.mosaic.set(value);hall.gallery.set(value);desks.set(value);daylight.set(value);void scholars.set(Math.round(value*100));sun.intensity=1.7+value*1.1;scene.environmentIntensity=.48+value*.22;document.body.dataset.restoration=String(Math.round(value*100));paint();};applyFinish(liveScan?hallRestoration(entryState?.restorationWins||0).restored:([0,.25,.5,.75,1].find(t=>String(t)===new URLSearchParams(location.search).get('restoration'))??1));if(!liveScan){const label=document.createElement('label');label.className='hall-finish-choice';label.textContent='Hall appearance ';const select=document.createElement('select');select.setAttribute('aria-label','Hall appearance');select.innerHTML='<option value="0">Forgotten</option><option value="0.25">First repairs</option><option value="0.5">Half restored</option><option value="0.75">Nearly restored</option><option value="1">Glorious</option>';select.value=String(Number(document.body.dataset.restoration)/100);select.onchange=()=>applyFinish(Number(select.value));label.append(select);document.querySelector('header').append(label);
+ }entryStand=createEntryStand(roomMaterials,!alcove);scene.add(entryStand.root);scanner=entryStand;dais.load.then(()=>{if(!dead)paint();});if(!alcove){finish=createHallFinish(materials,hall.source);scene.add(finish.root);scholars=scholarsLight(scene,{repaint:paint});const applyFinish=value=>{finish.set(value);library.set(value);hall.source.userData.restoreGlass(value);hall.bees.set(value);hall.banner.set(value);hall.mosaic.set(value);hall.gallery.set(value);desks.set(value);daylight.set(value);void scholars.set(Math.round(value*100));sun.intensity=1.7+value*1.1;scene.environmentIntensity=.48+value*.22;document.body.dataset.restoration=String(Math.round(value*100));paint();};applyFinish(liveScan?hallRestoration(entryState?.restorationWins||0).restored:([0,.25,.5,.75,1].find(t=>String(t)===new URLSearchParams(location.search).get('restoration'))??1));if(!liveScan){const label=document.createElement('label');label.className='hall-finish-choice';label.textContent='Hall appearance ';const select=document.createElement('select');select.setAttribute('aria-label','Hall appearance');select.innerHTML='<option value="0">Forgotten</option><option value="0.25">First repairs</option><option value="0.5">Half restored</option><option value="0.75">Nearly restored</option><option value="1">Glorious</option>';select.value=String(Number(document.body.dataset.restoration)/100);select.onchange=()=>applyFinish(Number(select.value));label.append(select);document.querySelector('header').append(label);
  const movie=document.createElement('button');movie.textContent='Grand reveal';movie.onclick=()=>location.assign('?view=reveal');$('entrance').after(movie);
  const shelf=document.createElement('button');shelf.textContent='Keepsakes';shelf.id='keepsakes';shelf.onclick=()=>view('keepsakes');$('library').after(shelf);
  const gallery=document.createElement('button');gallery.textContent='Gallery';gallery.id='gallery';gallery.onclick=()=>view('gallery');shelf.after(gallery);
@@ -300,6 +314,7 @@ try{
    view('library');void enterFlight(library,false,true);
   };
  }
+ if(!liveScan&&!alcove&&requestedView==='machine')machineLab({dais,view,wake,paint});
  if(!liveScan&&directFlight&&library){view('library');dais.setProjectionVisible(false);void enterFlight(library,true)}
  const valid=new Set(['w','a','s','d','arrowleft','arrowright','arrowup','arrowdown']);window.addEventListener('keydown',e=>{if(flight?.focused||memory?.active||question?.typing||question?.practicing||celebration?.active||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||(!valid.has(e.key.toLowerCase())&&!(flight&&['r','f'].includes(e.key.toLowerCase()))))return;e.preventDefault();stopTest('Check stopped for walking.');keys.add(e.key.toLowerCase());wake();});window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
  for(const b of document.querySelectorAll('[data-move]')){b.onpointerdown=e=>{if(memory?.active)return;stopTest('Check stopped for walking.');b.setPointerCapture(e.pointerId);keys.add(b.dataset.move);wake();};for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,()=>keys.delete(b.dataset.move));}

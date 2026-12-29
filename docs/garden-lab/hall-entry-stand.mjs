@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {glyphs} from './flower-art.mjs';
-export function createEntryStand(m){
+export function createEntryStand(m,grand=false){
  const root=new T.Group();root.name='testing-station';root.position.set(0,0,-7.7);
  const geometries=[],owned=[],textures=[],targets=[];
  const stone=m.stone.clone();stone.color.set('#d4c9df');stone.roughness=.72;owned.push(stone);
@@ -10,7 +10,10 @@ export function createEntryStand(m){
  // Keep the support below the low edge of the tilted tabletop; otherwise it cuts through R/S and their hit targets.
  add(new T.CylinderGeometry(.62,.84,1.4,6),stone,0,.915,0);
  const top=new T.Group();top.position.y=2.05;top.rotation.x=.42;root.add(top);
- add(new T.BoxGeometry(3.7,.23,2.85),stone,0,0,0,top);
+ let rims;
+ const lacquer=grand?new T.MeshStandardMaterial({color:'#10354a',metalness:.39,roughness:.32}):stone;
+ if(grand)owned.push(lacquer);
+ add(new T.BoxGeometry(3.7,.23,2.85),lacquer,0,0,0,top);
  // The display and labels are actual mesh textures, never a DOM panel.
  function textureCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;textures.push(texture);return {canvas:c,ctx:c.getContext('2d'),texture};}
  const display=textureCanvas(1024,256),screenMat=new T.MeshBasicMaterial({map:display.texture});owned.push(screenMat);
@@ -20,6 +23,16 @@ export function createEntryStand(m){
  owned.push(bronze,ivory);
  add(new T.CylinderGeometry(1.07,1.09,.065,6),bronze,0,.196,0);
  add(new T.CylinderGeometry(.72,.76,.095,6),bronze,0,1.38,0);
+ if(grand){
+  for(const side of [-1,1]){
+   add(new T.BoxGeometry(.032,.023,2.82),bronze,side*1.81,.12,0,top);
+   add(new T.BoxGeometry(3.62,.023,.032),bronze,0,.12,side*1.39,top);
+  }
+  add(new T.BoxGeometry(.028,.017,2.67),bronze,1.15,.12,0,top);
+  rims=new T.InstancedMesh(new T.CylinderGeometry(.258,.26,.015,6),bronze,5);
+  geometries.push(rims.geometry);top.add(rims);
+  for(let i=0;i<5;i++)rims.setMatrixAt(i,new T.Matrix4().makeTranslation(1.48,.126,-1.03+i*.46));
+ }
  add(new T.BoxGeometry(3.75,.061,2.9),bronze,0,.035,0,top);
  add(new T.BoxGeometry(2.83,.028,.76),bronze,-.25,.105,-.94,top);
  const screen=add(new T.PlaneGeometry(2.75,.68),screenMat,-.25,.122,-.94,top,'type');screen.rotation.x=-Math.PI/2;
@@ -79,10 +92,10 @@ export function createEntryStand(m){
    }
    display.texture.needsUpdate=true;
    plaque.ctx.fillStyle='#302d38';plaque.ctx.fillRect(0,0,512,128);plaque.ctx.fillStyle='#ffe5a0';plaque.ctx.font='32px Georgia';plaque.ctx.textAlign='center';plaque.ctx.fillText(state.fee||'5 HoneyHexes',256,53,480);plaque.ctx.font='25px system-ui';plaque.ctx.fillText(state.prepared?'Seeds remembered':'Seed scanner · coin slot',256,99,480);plaque.texture.needsUpdate=true;
-   buttons.forEach((b,i)=>{const enabled=state.enabled?.includes(b.action),lit=state.lit===b.action;keys.setColorAt(i,new T.Color(showSubmit&&b.action==='submit'?'#ffcd50':lit?'#487d5a':b.glyph?(enabled?'#474052':'#302b39'):(enabled?'#ffffff':'#aca3ad')));});keys.instanceColor.needsUpdate=true;
+   buttons.forEach((b,i)=>{const enabled=state.enabled?.includes(b.action),lit=state.lit===b.action;keys.setColorAt(i,new T.Color(showSubmit&&b.action==='submit'?'#ffcd50':lit?'#487d5a':b.glyph?(enabled?'#474052':'#302b39'):(enabled?'#ffffff':grand?'#dbcead':'#aca3ad')));});keys.instanceColor.needsUpdate=true;
   },
   hit(ray){const h=ray.intersectObject(root,true)[0];if(!h)return null;const action=h.object===screen&&showSubmit&&h.uv.x>=650/1024&&h.uv.y<=.5?'submit':h.object===keys?buttons[h.instanceId]?.action:h.object.userData.action;return {action,distance:h.distance};},
   constrain(position){const dx=position.x-root.position.x,dz=position.z-root.position.z;if(Math.abs(dx)<1.9&&Math.abs(dz)<1.35){if(Math.abs(dx)/1.9>Math.abs(dz)/1.35)position.x=root.position.x+Math.sign(dx||1)*1.9;else position.z=root.position.z+Math.sign(dz||1)*1.35;}},
-  dispose(){keys.dispose();geometries.forEach(g=>g.dispose());owned.forEach(mat=>mat.dispose());textures.forEach(t=>t.dispose());}
+  dispose(){rims?.dispose();keys.dispose();geometries.forEach(g=>g.dispose());owned.forEach(mat=>mat.dispose());textures.forEach(t=>t.dispose());}
  };
 }
