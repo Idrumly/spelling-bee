@@ -200,14 +200,16 @@ export function alphabetClock(root,rotor,gold){
   const o=mesh(rays,ray,i%3?crystal:lit,.31*Math.sin(a),.8,.31*Math.cos(a));o.rotation.order='YXZ';o.rotation.y=a;o.rotation.x=.16;
  }
  batch(lightwell,rays);
+ let awakened=0;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  return {
+  awaken(t){awakened=t},
   sync(angle,amount){
    const power=reduced?Number(amount>0):amount;
    dial.rotation.z=-angle;
    sky.rotation.z=angle*.5;
-   dial.material.color.setScalar(.32+.68*power);
-   sky.material.color.setScalar(.46+.54*power);
+   dial.material.color.setScalar(Math.max(.32+.68*power,awakened*1.65));
+   sky.material.color.setScalar(Math.max(.46+.54*power,awakened));
    crystal.emissiveIntensity=.08+.72*power;
    lightwell.visible=power>0;lightwell.scale.y=Math.max(.001,power);
    wings.forEach((wing,i)=>wing.rotation.z=(i?1:-1)*(.53*(1-power)));

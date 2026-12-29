@@ -154,7 +154,7 @@ export function columnBees(){
   batch.setMatrixAt(batch.count,matrix);
   batch.setColorAt(batch.count++,tone.setScalar(strength));
  }
- function set(progress){
+ function set(progress,lift=0){
   for(const mesh of batches)mesh.count=0;
   let i=0;
   for(const z of [0,-8,16,-16])for(const side of [-1,1]){
@@ -174,6 +174,12 @@ export function columnBees(){
      // A detached wing lies alongside its own pedestal, clear of the aisle.
      const fallen=new T.Matrix4().makeRotationFromEuler(new T.Euler(-Math.PI/2,0,-side*hand*.51));
      fallen.setPosition(side*8.29,.122,z+hand*1.83);
+     if(lift>0&&progress<order/8&&progress>=order/8-.01){
+      const start=new T.Vector3(),end=new T.Vector3(),a=new T.Quaternion(),b=new T.Quaternion(),scale=new T.Vector3();
+      fallen.decompose(start,a,scale);wing.decompose(end,b,scale);
+      start.lerp(end,lift);start.x-=side*Math.sin(Math.PI*lift)*.85;
+      fallen.compose(start,a.slerp(b,lift),scale);
+     }
      put(veins,fallen,polish);put(panes,fallen,polish);
     }else{
      put(veins,wing,polish);put(panes,wing,polish);

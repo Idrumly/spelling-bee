@@ -86,5 +86,10 @@ export function proclamation(){
   map.needsUpdate=true;
  }
  set(0);
- return {root,set,flutter,dispose(){for(const item of [map,geo,mat,cord,twine])item.dispose()}};
+ return {root,set,flutter,fall(t){
+  root.position.set(1.4*t*t,7.42-9*t*t,-22.64+1.3*t);
+  root.rotation.z=-.5*Math.sin(t*3.8);
+  root.rotation.x=-.9*t*t;
+  root.children[1].visible=t===0;
+ },dispose(){for(const item of [map,geo,mat,cord,twine])item.dispose()}};
 }
