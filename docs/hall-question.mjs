@@ -92,7 +92,7 @@ export function createHallQuestion({dais,focus,wake,paint,shot=()=>{},onComplete
    if(q.required?.length)result.missed=[...q.required];
    if(q.status==='needs-practice'&&q.number)coach.show(q);mode='result';dais.setProjectionVisible(false);$('question-title').textContent=q.status==='perfect'?'Spelling Bee Champion':'A little more practice';status.textContent=resultMessage();void onComplete(q);if(q.status==='perfect'){await onCelebrate(q,{fresh:turn});status.textContent=resultMessage();if(turn){try{await onReturn(q);}catch(e){status.textContent=e.message+' Touch ✓ to retry returning to the garden.';}}}return;}
   $('question-title').textContent=`${plants[q.species]?.[0]||'Flower'} · Word ${q.position+1} / ${q.wordCount}`;
-  if(!aligned){dais.setCount(q.wordCount);dais.setProjectionVisible(false);dais.turnTo(q.position,true);aligned=true;}
+  if(!aligned){dais.setCount(q.wordCount);dais.setProjectionVisible(false);dais.turnTo(q.position,true,true);aligned=true;}
   else if(turn||dais.state.index!==q.position){dais.turnTo(q.position,reduced());await motion();}
   const modelReady=globalThis.beeMetrics?.timer?.('flower',q.species);
   if(!await dais.setFlower(q.species,q.colour))throw Error('The flower could not load. Touch the display to try again.');
