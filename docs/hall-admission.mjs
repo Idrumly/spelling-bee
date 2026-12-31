@@ -9,7 +9,7 @@ export function connectAdmission({animate,onChange=()=>{}}){
   catch(e){error=e.name==='TimeoutError'?'Could not confirm the scan. Touch the slot to check again.':e.message;return false;}
   finally{busy=false;onChange();}
  }
- return {get restorationWins(){return state?.restorationWins},get busy(){return busy;},get prepared(){return !!state?.attempt;},get attemptId(){return state?.attempt?.id||null;},get lastResultId(){return state?.lastResult?.id||null;},
+ return {get lore(){return state?.lore},get restorationWins(){return state?.restorationWins},get busy(){return busy;},get prepared(){return !!state?.attempt;},get attemptId(){return state?.attempt?.id||null;},get lastResultId(){return state?.lastResult?.id||null;},
   get required(){return state?.lastResult?.required||0;},
   get canPay(){return !busy&&!!state?.canTravel&&!!state?.canAfford&&!state?.complete&&!state?.attempt;},
   get summary(){return busy?'Checking your seeds…':error||(!state?'Touch the slot to check your seeds.':state.attempt?'Test prepared. Touch the spelling stone to begin.':state.complete?'Spelling Bee complete. Touch the stone to see your prize.':!state.canTravel?`${state.collected} / ${state.required} seeds. Clover can help you find the others.`:!state.canAfford?'More HoneyHexes are needed. Return to a garden.':state.cloverCovers?'Clover: “Oh, I have some spare hexes.” Touch the slot to scan.':state.lastResult?.required?'Finish the Ritual of Three. Touch the stone to practise missed words.':state.lastResult?'Touch the stone to take out your seed collector for practice, or use the coin slot for another test.':'Touch the coin slot to pay and scan your seed pouch.');},

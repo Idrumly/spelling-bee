@@ -1,3 +1,6 @@
+import {flip} from './journal-turn.mjs';
+import {bindBook} from './lore-book.mjs?v=quill5';
+import {apprenticeFinds} from './lore-catalog.mjs';
 import {installGraphicsDownload} from './garden-download.mjs';
 import {spelling,correctSpelling,caseOnly} from './spelling-case.mjs';
 import {colourForWord,colouredName} from './flower-colours.mjs';
@@ -38,10 +41,24 @@ let central=null;let world=null,worldLoading=false;
 let journalEntries=[],journalRequest=0,page=0,firstGift=false;
 const narrowBook=matchMedia('(max-width:760px)');
 const book=$('flower-log'),grid=$('flower-log-grid');
+let journalLore;
+function recallSeed(w){
+ if(!words.some(entry=>entry.word===w)){
+  let note=book.querySelector('.seed-unavailable');
+  if(!note){note=document.createElement('p');note.className='seed-unavailable';note.setAttribute('role','status');book.querySelector('.lore-tabs').after(note)}
+  note.textContent='That recording is unavailable. Your seed is safe.';return;
+ }
+ book.close();openFlower(w,true);
+}
+const illuminations=bindBook(book,()=>{
+ if(!profile)return {hallOpen:false};
+ const {round,collection}=profile;
+ const {hallOpen=false,librarySeen=false,mastered=[]}=journalLore??central?.initial?.lore??{};
+ return {round,collection,hallOpen,librarySeen,mastered,found:apprenticeFinds(collection,{hallOpen,librarySeen,mastered})};
+},recallSeed);
 function turn(delta){
  book.classList.remove('first-gift');page+=delta;paintFlowerLog();book.scrollTop=0;
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
-  grid.animate([{transform:'perspective(1100px) rotateY('+(-delta*16)+'deg)',opacity:.35},{transform:'none',opacity:1}],{duration:330,easing:'ease-out'});
+ flip(book,delta);
 }
 $('next-page').onclick=()=>turn(1);
 $('prev-page').onclick=()=>turn(-1);
@@ -49,7 +66,7 @@ narrowBook.addEventListener('change',()=>{if(book.open){page=0;paintFlowerLog()}
 function closeBook(e){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  e.preventDefault();if(book.classList.contains('closing'))return;
- const target=$('flower-log-open').getBoundingClientRect(),rect=book.getBoundingClientRect();
+ const target=$(document.body.classList.contains('studying')?'seed-pouch':'flower-log-open').getBoundingClientRect(),rect=book.getBoundingClientRect();
  book.style.setProperty('--dock-x',target.left+target.width/2-rect.left-rect.width/2+'px');
  book.style.setProperty('--dock-y',target.top+target.height/2-rect.top-rect.height/2+'px');
  book.classList.add('closing');
@@ -75,8 +92,9 @@ function paintFlowerLog(){
  $('journal-totals').hidden=!loaded;
  if(!loaded)grid.replaceChildren();
 }
-async function openFlowerLog(){
- page=0;book.scrollTop=0;if(!book.open)openDialog('flower-log');const ticket=++journalRequest;
+async function openFlowerLog(showSeeds=false){
+ book.querySelector('.seed-unavailable')?.remove();
+ illuminations.reset(showSeeds);page=0;book.scrollTop=0;if(!book.open)openDialog('flower-log');const ticket=++journalRequest;
  $('flower-log-status').textContent='Opening your saved journal…';$('flower-log-retry').hidden=true;
  journalEntries=profile.roundNumber===1?flowerCollection([profile.round],Object.keys(profile.collection),[catalogSize]):[];paintFlowerLog();
  if(profile.roundNumber===1){
@@ -88,7 +106,7 @@ async function openFlowerLog(){
    await central.whenSaved();
    const response=await fetch('/api/player-progress',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'flower-journal',bee:beeId}),signal:AbortSignal.timeout(90000),cache:'no-store'});
    const data=await response.json();if(!response.ok)throw Error(data.error||'Could not open your journal.');
-   if(ticket!==journalRequest)return;journalEntries=flowerCollection().map(e=>data.entries.find(saved=>saved.slug===e.slug)??e);
+   if(ticket!==journalRequest)return;journalLore=data.lore;illuminations.refresh();journalEntries=flowerCollection().map(e=>data.entries.find(saved=>saved.slug===e.slug)??e);
   }else journalEntries=flowerCollection([profile.round],Object.keys(profile.collection),[catalogSize]);
   paintFlowerLog();$('flower-log-status').textContent=central?'Each new flower colour counts once, including the original.':'Sample garden: this page shows flowers from the current round.';
  }catch(error){if(ticket!==journalRequest)return;$('flower-log-status').textContent=error.message;$('flower-log-retry').hidden=false;}
@@ -98,7 +116,7 @@ $('flower-log-retry').onclick=()=>void openFlowerLog();
 $('flower-log-filter').onchange=()=>{book.classList.remove('first-gift');page=0;paintFlowerLog()};
 book.addEventListener('close',()=>{
  journalRequest++;book.classList.remove('first-gift');
- const dock=$('flower-log-open');dock.focus({preventScroll:true});
+ const dock=document.body.classList.contains('studying')?$('seed-pouch'):$('flower-log-open');dock.focus({preventScroll:true});
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
   dock.animate([{boxShadow:'0 0 0 0 #ffdd80'},{boxShadow:'0 0 28px 8px #ffcf68',transform:'scale(1.1)'},{boxShadow:'0 0 0 0 transparent'}],{duration:1100});
 });
@@ -335,7 +353,7 @@ document.addEventListener('keydown',e=>{
 $('symbol-guide').innerHTML=Object.entries({...labels,hear:'Hear the word',test:'Practice word'}).map(([kind,label])=>'<div>'+icon(kind)+'<span>'+label+'</span></div>').join('');
 $('hero').innerHTML=beeAvatar(defaultLook,'garden-hero');$('walking-bee').innerHTML=beeAvatar(defaultLook,'garden-walk');$('hear').innerHTML=icon('hear');$('test-petal').innerHTML=icon('test');$('hear').onclick=()=>speak('hear');$('collect-seed').onclick=collectSeed;$('seed-touch').onclick=collectSeed;$('review-word').onclick=reviewWord;$('test-petal').onclick=beginTest;$('hide-word').onclick=hideWord;$('submit-answer').onclick=submit;$('delete-letter').onclick=()=>{answer=answer.slice(0,-1);updateAnswer();};$('clear-answer').onclick=()=>{answer='';updateAnswer();};$('deck-close').onclick=()=>{stop();deck(false);mode='study';showCaption('');tell('BuzzDeck folded. Use the eye or Practice word petal when you’re ready.');updatePetals();};$('garden-back').onclick=leaveGarden;$('continue-garden').onclick=leaveGarden;$('stop-audio').onclick=()=>{stop();tell('Stopped. Listen to a whole clue to earn its half-Hex.');updatePetals();};
 function openDialog(id){if(document.pointerLockElement)document.exitPointerLock();soundscape.setPaused(true);world?.setPaused(true);stop();if(current){if(mode!=='collecting')mode=memory?'memory':'study';deck(false);showCaption('');updatePetals();}$(id).showModal();}
-$('menu-open').onclick=()=>openDialog('menu');$('bank-open').onclick=()=>{$('bank-total').textContent=hex(profile.balance)+' HoneyHexes';openDialog('bank');};$('journal-open').onclick=()=>{$('journal-words').replaceChildren();for(const w of Object.keys(profile.collection)){const b=document.createElement('button');b.textContent=spelling(w);b.onclick=()=>{$('journal').close();openFlower(w,true);};$('journal-words').append(b);}if(!Object.keys(profile.collection).length)$('journal-words').textContent='Your first memory seed is waiting in the garden.';openDialog('journal');};$('petal-labels').onchange=()=>{document.body.classList.toggle('labels',$('petal-labels').checked);document.body.classList.toggle('petal-labels',$('petal-labels').checked);};$('captions').onchange=()=>{if(!$('captions').checked&&mode!=='peek')showCaption('');};$('round-next').onclick=()=>{if(!profile.round.every(w=>profile.collection[w]))return;profile=nextGarden(profile,words.map(w=>w.word),Number($('garden-size').value));profile.exploration=restoreExploration({});world?.dispose();world=null;save();renderGarden();void startWorld();};
+$('menu-open').onclick=()=>openDialog('menu');$('bank-open').onclick=()=>{$('bank-total').textContent=hex(profile.balance)+' HoneyHexes';openDialog('bank');};$('journal-open').onclick=()=>void openFlowerLog(true);$('petal-labels').onchange=()=>{document.body.classList.toggle('labels',$('petal-labels').checked);document.body.classList.toggle('petal-labels',$('petal-labels').checked);};$('captions').onchange=()=>{if(!$('captions').checked&&mode!=='peek')showCaption('');};$('round-next').onclick=()=>{if(!profile.round.every(w=>profile.collection[w]))return;profile=nextGarden(profile,words.map(w=>w.word),Number($('garden-size').value));profile.exploration=restoreExploration({});world?.dispose();world=null;save();renderGarden();void startWorld();};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();if(current){if(mode!=='collecting')mode=memory?'memory':'study';deck(false);showCaption('');tell('Welcome back. Your prize is safe. Tap a petal to continue.');updatePetals();}}});window.addEventListener('pagehide',()=>stop());
 async function boot(){try{if(teacher){const r=await fetch('/api/garden?bee='+encodeURIComponent(beeId),{cache:'no-store'});if(!r.ok)throw Error(r.status===401?'Sign in to your teacher workspace, then reopen this garden.':'Your word bank could not load. Reload to try again.');const data=await r.json();words=data.words;scope=data.scope;wordSources=data.sources||{};$('source-note').textContent='Private teacher preview · '+words.length+' approved recorded words from your bank. No audio is generated here.';}else{words=recordedQuestions;$('source-note').textContent='Public sample garden · '+words.length+' recorded words. Your private teacher bank is not published here.';}
  if(!words.length)throw Error('No approved recorded words yet. Approve words in the teacher workspace, then reload.');
@@ -433,7 +451,7 @@ $('clover-travel').onclick=async()=>{
 $('clover-journey').addEventListener('cancel',event=>{if(travellingWithClover)event.preventDefault();});
 
 void boot();
-void import('/spelling-bee/herald-display.mjs').then(({installHerald})=>installHerald({
+void import('/spelling-bee/herald-display.mjs?v=alias-1').then(({installHerald})=>installHerald({
  sound:soundscape,available:()=>!!profile&&!current&&!active&&!worldLoading&&!world?.arriving&&!travellingWithClover&&$('loading')?.hidden!==false
 })).catch(()=>{});
 installGraphicsDownload(()=>profile?speciesForRound(profile.round,catalogSize):[]);

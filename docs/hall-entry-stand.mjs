@@ -92,7 +92,7 @@ export function createEntryStand(m,grand=false){
    }
    display.texture.needsUpdate=true;
    plaque.ctx.fillStyle='#302d38';plaque.ctx.fillRect(0,0,512,128);plaque.ctx.fillStyle='#ffe5a0';plaque.ctx.font='32px Georgia';plaque.ctx.textAlign='center';plaque.ctx.fillText(state.fee||'5 HoneyHexes',256,53,480);plaque.ctx.font='25px system-ui';plaque.ctx.fillText(state.prepared?'Seeds remembered':'Seed scanner · coin slot',256,99,480);plaque.texture.needsUpdate=true;
-   buttons.forEach((b,i)=>{const enabled=state.enabled?.includes(b.action),lit=state.lit===b.action;keys.setColorAt(i,new T.Color(showSubmit&&b.action==='submit'?'#ffcd50':lit?'#487d5a':b.glyph?(enabled?'#474052':'#302b39'):(enabled?'#ffffff':grand?'#dbcead':'#aca3ad')));});keys.instanceColor.needsUpdate=true;
+   buttons.forEach((b,i)=>{const enabled=state.enabled?.includes(b.action),lit=state.lit===b.action;keys.setColorAt(i,new T.Color(showSubmit&&b.action==='submit'?'#ffcd50':state.guide&&['sentence','definition'].includes(b.glyph)?'#149871':lit?'#487d5a':b.glyph?(enabled?'#474052':'#302b39'):(enabled?'#ffffff':grand?'#dbcead':'#aca3ad')));});keys.instanceColor.needsUpdate=true;
   },
   hit(ray){const h=ray.intersectObject(root,true)[0];if(!h)return null;const action=h.object===screen&&showSubmit&&h.uv.x>=650/1024&&h.uv.y<=.5?'submit':h.object===keys?buttons[h.instanceId]?.action:h.object.userData.action;return {action,distance:h.distance};},
   constrain(position){const dx=position.x-root.position.x,dz=position.z-root.position.z;if(Math.abs(dx)<1.9&&Math.abs(dz)<1.35){if(Math.abs(dx)/1.9>Math.abs(dz)/1.35)position.x=root.position.x+Math.sign(dx||1)*1.9;else position.z=root.position.z+Math.sign(dz||1)*1.35;}},

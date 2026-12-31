@@ -58,7 +58,7 @@ test('teacher view shows fresh samples only and export excludes class labels and
 });
 test('Pages ships the recorder and counts real render calls',()=>{
  assert.equal(fs.readFileSync('docs/recorder.mjs','utf8'),fs.readFileSync('release/recorder.mjs','utf8'));
- for(const f of ['exploration-world','hall-shell','hall-entrance-world'])assert.match(fs.readFileSync('docs/'+f+'.mjs','utf8'),/renderer\.render\(scene,camera\);[^\n]*beeMetrics\?\.frame/);
+ for(const f of ['exploration-world','hall-shell','hall-entrance-world'])assert.match(fs.readFileSync('docs/'+f+'.mjs','utf8'),/renderer\.render\((?:secret\?\.scene\|\|)?scene,camera\);[^\n]*beeMetrics\?\.frame/);
 });
 
 test('typing and idle time are not animation, but a visible 1.2 second freeze is',t=>{

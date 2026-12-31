@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs>
+ <linearGradient id="gold" x2=".3" y2="1" spreadMethod="reflect">
+  <stop stop-color="#9d4f12"/><stop offset=".18" stop-color="#ffe89a"/><stop offset=".32" stop-color="#bd7b1a"/><stop offset=".57" stop-color="#fff4a9"/><stop offset=".78" stop-color="#e5a73e"/><stop offset="1" stop-color="#804011"/>
+ </linearGradient>
+ <radialGradient id="lapis"><stop stop-color="#103468"/><stop offset="1" stop-color="#071933"/></radialGradient>
+ <g id="vine" stroke-linejoin="round">
+ <path d="M12 51C-2 42 20 35 10 25S9 4 24 10Q32 14 34 6M17 15Q9 16 10 23M13 35Q20 31 17 26" stroke="#6c2d10" stroke-width="3" fill="none"/>
+ <path d="M12 51C-2 42 20 35 10 25S9 4 24 10Q32 14 34 6M17 15Q9 16 10 23M13 35Q20 31 17 26" stroke="#ffe283" stroke-width="1.5" fill="none"/>
+ <path d="M10 26Q-1 23 3 13Q3 20 10 19ZM11 39Q17 29 19 38Q16 36 11 45ZM10 48Q1 47 3 36Q9 39 10 48ZM17 10Q19 1 31 3Q24 6 25 10ZM15 16Q12 10 22 12L26 17Q21 14 15 16Z" stroke="#754013" fill="url(#gold)" stroke-width=".8"/>
+ <path d="M12 5L18 11 12 17 6 11Z" fill="#ac2730" stroke="#ffdb69"/><circle cx="11" cy="10" r="1.6" fill="#ffcc91"/>
+ <path d="M6 28L9 32 6 36 3 32Z" fill="#54b49a" stroke="#ffda72"/>
+ </g>
+</defs>
+<rect x="6" y="6" width="52" height="52" fill="#792630" stroke="#6d3711" stroke-width="2"/>
+<rect x="7" y="7" width="50" height="50" fill="url(#lapis)" stroke="url(#gold)" stroke-width="3"/>
+<rect x="14" y="13" width="36" height="38" rx="10" stroke="#dea958" fill="none"/>
+<use href="#vine"/><use href="#vine" transform="rotate(180 32 32)"/>
+<use href="#vine" transform="translate(64 0) scale(-1 1)"/><use href="#vine" transform="translate(0 64) scale(1 -1)"/>
+</svg>

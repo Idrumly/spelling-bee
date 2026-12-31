@@ -1,3 +1,4 @@
+import {showMemoryLesson} from './memory-lesson.mjs';
 import {createCoach,cloverLines} from './ritual.mjs';
 import {setClueSpeed} from './flower-audio.mjs';
 import {spelling,correctSpelling,caseOnly} from './spelling-case.mjs';
@@ -19,6 +20,19 @@ export function createHallQuestion({dais,focus,wake,paint,shot=()=>{},onComplete
  const bee=new URLSearchParams(location.search).get('bee')||'preview',letters=createHeroAlphabet(),memory=createMemoryAudio();
  let active=false,busy=false,question=null,attemptId=null,epoch=0,player=null,heard=false,audioTicket=0,loadingTimer=null,mode='test',result=null,practiceIndex=0,practiceStreak=0,aligned=false,seedView=null;
  const collector=document.createElement('aside');collector.id='hall-seedkeeper';collector.hidden=true;collector.setAttribute('aria-label','Portable seed collector practice');collector.innerHTML='<div class=keeper-heading><div>SEEDKEEPER <span>Practice · Esc to leave</span></div></div><div id=practice-seed></div><div id=practice-card></div>';document.body.append(collector);
+ let dismissLesson=null;
+ const guide=()=>mode==='test'&&question?.memoryLesson&&!heardClues.size&&heard&&!player&&!input.value;
+ function offerMemory(){
+  const key='memory-lesson:'+attemptId;
+  try{if(sessionStorage.getItem(key))return;}catch{}
+  dismissLesson=showMemoryLesson(kind=>{
+   dismissLesson=null;
+   try{sessionStorage.setItem(key,'seen');}catch{}
+   input.focus({preventScroll:true});
+   if(kind)void play(kind);
+   paint();
+  });
+ }
  const heardClues=new Set();
  const coach=createCoach(()=>{if(!busy&&mode==='result')submit.click();});
  const mandatory=()=>!!result?.required?.length;
@@ -50,7 +64,7 @@ export function createHallQuestion({dais,focus,wake,paint,shot=()=>{},onComplete
  }
  function stopAudio(){audioTicket++;clearTimeout(loadingTimer);player?.pause();memory.stop();if(player){player.onended=null;player.onerror=null;player.ondurationchange=null;player.onplaying=null;}player=null;letters.stop();$('question-stop').hidden=true;for(const b of Object.values(clueButtons))b.classList.remove('listening');}
  async function play(kind){
-  const src=question?.audio?.[kind];if(!active||busy||mode==='result'||question?.saved||!src)return;
+  const src=(kind==='flowerPrompt'&&heard&&question?.audio?.human)||question?.audio?.[kind];if(!active||busy||mode==='result'||question?.saved||!src)return;
   stopAudio();const ticket=audioTicket;player=new Audio(src);player.preload='none';setClueSpeed(player,kind,1.15);
   const current=player;status.textContent=kind==='flowerPrompt'?'The flower speaks…':'A memory echoes…';clueButtons[kind].classList.add('listening');$('question-stop').hidden=false;
   const fail=()=>{if(ticket!==audioTicket)return;stopAudio();
@@ -64,7 +78,7 @@ export function createHallQuestion({dais,focus,wake,paint,shot=()=>{},onComplete
   if(mode==='test'&&kind!=='flowerPrompt')heardClues.add(kind);
   if(mode==='practice-show'&&kind==='sentence')question.studiedSentence=true;
   if(kind==='flowerPrompt')heard=true;stopAudio();status.textContent=mode.startsWith('practice')?practiceMessage():heard?testPrompt(kind):'Listen to the flower before spelling.';controls();
-  if(firstPrompt){shot('stone');input.focus({preventScroll:true});}paint();};
+  if(firstPrompt){shot('stone');input.focus({preventScroll:true});if(question.memoryLesson)offerMemory();}paint();};
   try{await memory.connect(current,kind!=='flowerPrompt');if(ticket!==audioTicket)return;await current.play();}catch{fail();}
  }
  async function request(action,extra={}){const r=await fetch('/api/hall-question',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({bee,attemptId,action,...extra}),cache:'no-store',signal:AbortSignal.timeout(90000)});const d=await r.json();if(!r.ok)throw Error(d.error||'The Hall could not complete that request.');return d;}
@@ -74,6 +88,7 @@ export function createHallQuestion({dais,focus,wake,paint,shot=()=>{},onComplete
  const capitalHint='You got all the letters right! Use Shift for the first letter. Keep the rest lowercase.';
  const reminder='You’ve missed this word a few times. Use your memory seed. Tap the Sentence rune before spelling.';
  function testPrompt(kind){
+  if(guide())return 'Try Sentence or Meaning on the right. Which word fits?';
   if(kind==='flowerPrompt'&&question?.suggestClue&&question.audio?.sentence)
    return reminder;
   return 'Take your time. The runes can help you remember.';
@@ -149,7 +164,7 @@ export function createHallQuestion({dais,focus,wake,paint,shot=()=>{},onComplete
  $('question-clear').onclick=()=>{input.value='';setShift(false);input.focus({preventScroll:true});};
  $('question-stop').onclick=()=>{stopAudio();if(mode==='test'&&!heard)shot('stone');status.textContent='Audio stopped. Press a rune to listen again.';};
  $('question-retry').onclick=()=>void load();
- function close(){if(busy)return;coach.close();epoch++;active=false;stopAudio();hideCollector();host.hidden=true;document.body.classList.remove('answering');dais.setProjectionVisible(false);paint();document.getElementById('scene').focus({preventScroll:true});}
+ function close(){if(busy)return;dismissLesson?.();dismissLesson=null;coach.close();epoch++;active=false;stopAudio();hideCollector();host.hidden=true;document.body.classList.remove('answering');dais.setProjectionVisible(false);paint();document.getElementById('scene').focus({preventScroll:true});}
  $('question-close').onclick=close;
  collector.addEventListener('keydown',e=>{
   if(e.key!=='Escape'||e.isComposing)return;
@@ -167,9 +182,9 @@ export function createHallQuestion({dais,focus,wake,paint,shot=()=>{},onComplete
    if(active&&id===attemptId&&mode==='result'){if(mandatory())submit.click();else void onComplete(result);return;}
    this.open(id);
   },get required(){return active&&mandatory();},announce(message){status.textContent=message;paint();},get active(){return active;},close,get working(){return busy;},get practicing(){return !collector.hidden;},get busy(){return busy||!collector.hidden;},get complete(){return !!result;},get typing(){return document.activeElement===input;},blur(){input.blur();},
- snapshot(){if(!collector.hidden)return {title:'Seed collector practice',status:'Practise with your memory seed. Put the collector away to return to the test stone.',answer:'',enabled:[]};const enabled=[];if(canType())enabled.push(...[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ',' ',"'"].map(k=>'key:'+k),'shift','delete','clear','submit','type');if(canAdvance())enabled.push('submit','type');for(const [r,k] of Object.entries(runeKinds))if(!clueButtons[k].disabled)enabled.push('rune:'+r);if(!busy)enabled.push('leave');if(player)enabled.push('stop');return {canSubmit:mode==='test'&&canType()&&!!input.value.trim(),inTest:mode==='test',readyForAnswer:mode==='test'&&canType(),title:$('question-title').textContent,status:status.textContent,answer:mode==='practice-show'?spelling(question?.word||''):input.value,typing:document.activeElement===input,enabled,lit:shifted?'shift':!input.value&&status.textContent===reminder?'rune:sentence':focusedAction()||Object.entries(runeKinds).find(([r,k])=>clueButtons[k].classList.contains('listening'))?.map((x,i)=>i===0?'rune:'+x:x)[0]};},
+ snapshot(){if(!collector.hidden)return {title:'Seed collector practice',status:'Practise with your memory seed. Put the collector away to return to the test stone.',answer:'',enabled:[]};const enabled=[];if(canType())enabled.push(...[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ',' ',"'"].map(k=>'key:'+k),'shift','delete','clear','submit','type');if(canAdvance())enabled.push('submit','type');for(const [r,k] of Object.entries(runeKinds))if(!clueButtons[k].disabled)enabled.push('rune:'+r);if(!busy)enabled.push('leave');if(player)enabled.push('stop');return {canSubmit:mode==='test'&&canType()&&!!input.value.trim(),inTest:mode==='test',readyForAnswer:mode==='test'&&canType(),title:$('question-title').textContent,status:status.textContent,answer:mode==='practice-show'?spelling(question?.word||''):input.value,typing:document.activeElement===input,enabled,guide:!!guide(),lit:shifted?'shift':!input.value&&status.textContent===reminder?'rune:sentence':focusedAction()||Object.entries(runeKinds).find(([r,k])=>clueButtons[k].classList.contains('listening'))?.map((x,i)=>i===0?'rune:'+x:x)[0]};},
  activate(action){if(!active||!collector.hidden)return;if(action==='type'){if(canAdvance()){submit.click();return;}if(canType())input.focus({preventScroll:true});else if(!$('question-retry').hidden)$('question-retry').click();return;}if(action.startsWith('rune:')){clueButtons[runeKinds[action.slice(5)]]?.click();return;}if(action.startsWith('key:')){const index=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ',' ',"'"].indexOf(action.slice(4));$('question-keys').children[index]?.click();return;}const button=$(controlsByAction[action]);if(button&&!button.hidden)button.click();},
- open(id){if(active&&id===attemptId)return;hideCollector();epoch++;stopAudio();mode='test';result=null;aligned=false;attemptId=id;active=true;host.hidden=false;document.body.classList.add('answering');focus();$('question-title').focus();void load();},dispose(){coach.dispose();observer.disconnect();epoch++;active=false;stopAudio();memory.dispose();document.removeEventListener('visibilitychange',hidden);hideCollector();collector.remove();host.remove();}};
+ open(id){if(active&&id===attemptId)return;hideCollector();epoch++;stopAudio();mode='test';result=null;aligned=false;attemptId=id;active=true;host.hidden=false;document.body.classList.add('answering');focus();$('question-title').focus();void load();},dispose(){dismissLesson?.();coach.dispose();observer.disconnect();epoch++;active=false;stopAudio();memory.dispose();document.removeEventListener('visibilitychange',hidden);hideCollector();collector.remove();host.remove();}};
 }
 
 // Share the station's normal admission checks. Closing practice never spends hexes.

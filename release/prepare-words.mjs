@@ -27,13 +27,20 @@ export function backendWords(words,levels,incoming){
  for(const w of incoming)if(w.profile)profiles.set(key(w.word),{profile:w.profile,levelApproved:w.levelApproved});
  return words.map(w=>({...w,...profiles.get(key(w.word))}));
 }
-export async function prepareWords({packet,existing,download,encode=encodeWord}){
+export async function prepareWords({packet,existing,download,encode=encodeWord,replaceWords=[]}){
  if(packet.format!=='planet-ten-word-publication'||packet.version!==1||!Array.isArray(packet.words))throw Error('Unsupported publishing package.');
  const words=structuredClone(existing.words),known=new Map(words.map(w=>[w.word.toLowerCase(),w])),media=new Map(),urls=new Map(),added=[],retained=[],repaired=[];
+ const replace=new Set(replaceWords.map(key)),replaced=[];
+ for(const id of replace){
+  const matches=packet.words.filter(w=>key(w.word)===id);
+  if(matches.length!==1||!known.has(id.slice(4))||fields.some(k=>!matches[0][k]?.trim()))
+   throw Error('Expected one complete replacement for '+id);
+ }
  for(const w of packet.words){
   const prior=known.get(w.word.toLowerCase());
-  const needed=fields.filter(k=>!prior?.audio?.[k]?.url);
-  if(prior){
+  const replacing=replace.has(key(w.word));
+  const needed=replacing?fields:fields.filter(k=>!prior?.audio?.[k]?.url);
+  if(prior&&!replacing){
    if(!needed.length||!w.audio){retained.push(w.word);continue;}
    const voices=new Set(fields.map(k=>prior.audio?.[k]?.voice).filter(Boolean));
    if(needed.some(k=>!prior[k]||prior[k]!==w[k]||(voices.size&&!voices.has(w.audio[k]?.voice))))throw Error('Review changed text or voice before repairing '+w.word);
@@ -48,19 +55,28 @@ export async function prepareWords({packet,existing,download,encode=encodeWord})
     urls.set(clip.url,local);}
    audio[kind]={url:base+local,voice:clip.voice};
   }
+  if(replacing){
+   for(const field of fields)prior[field]=w[field];
+   prior.audio=audio;
+   if(w.needsFreeContext!=null)prior.needsFreeContext=!!w.needsFreeContext;
+   replaced.push(prior.word);
+   continue;
+  }
   if(prior){prior.audio={...prior.audio,...audio};repaired.push({word:w.word,fields:needed});continue;}
   words.push({word:w.word.toLowerCase(),displayWord:spelling(w.word),...Object.fromEntries(fields.map(k=>[k,w[k]])),needsFreeContext:!!w.needsFreeContext,profile:w.profile,levelApproved:!!w.levelApproved,audio});known.set(w.word.toLowerCase(),words.at(-1));added.push(w.word);
  }
- return {content:{...existing,words},media,report:{added,retained,repaired,mediaFiles:media.size,note:'Existing text and recordings retained. Only missing audio slots are filled.'}};
+ return {content:{...existing,words},media,report:{added,retained,repaired,replaced,mediaFiles:media.size,note:replaced.length?'Only explicitly selected entries replaced.':'Existing text and recordings retained. Only missing audio slots are filled.'}};
 }
 async function main(){
- const [packageFile,existingFile,output,privateInputs]=process.argv.slice(2);if(!output)throw Error('Usage: node release/prepare-words.mjs package.json docs/student-content.json PRIVATE_OUTPUT [live-inputs.json]');
+ const args=process.argv.slice(2);
+ const replaceWords=args.filter(x=>x.startsWith('--replace=')).map(x=>x.slice(10));
+ const [packageFile,existingFile,output,privateInputs]=args.filter(x=>!x.startsWith('--replace='));if(!output)throw Error('Usage: node release/prepare-words.mjs package.json docs/student-content.json PRIVATE_OUTPUT [live-inputs.json]');
  const out=path.resolve(output),root=path.resolve('.');if(out===root||out.startsWith(root+path.sep))throw Error('Choose a private output directory outside this repository.');
  const packet=JSON.parse(await fs.readFile(packageFile,'utf8')),existing=JSON.parse(await fs.readFile(existingFile,'utf8'));
  if(packet.recordings&&privateInputs)throw Error("Audio-only bundles do not contain assignments.");
  // Read an optional Sites bypass token from stdin, never arguments or a file.
  let token='';if(!packet.recordings)for await(const c of process.stdin)token+=c;token=token.trim();
- const result=await prepareWords({packet,existing,download:async url=>{
+ const result=await prepareWords({packet,existing,replaceWords,download:async url=>{
   if(packet.recordings){
    if(typeof packet.recordings[url]!=='string')throw Error('Missing audio in the download. Export the batch again.');
    return {bytes:Buffer.from(packet.recordings[url],'base64'),type:'audio/mpeg'};

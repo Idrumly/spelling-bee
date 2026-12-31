@@ -20,3 +20,20 @@ test('repair adds only missing audio and rejects mismatched text or voice',async
  await assert.rejects(run('verb'),/Review changed/);
  await assert.rejects(run('noun','other'),/Review changed/);
 });
+test('perseverance changes only with an explicit full lore replacement',async()=>{
+ const word='perseverance';
+ const original={word,sentence:'Flying',profile:{maxGrade:6},audio};
+ const lore={word,...Object.fromEntries(Object.keys(audio).map(k=>[k,'Lore '+k])),audio};
+ const run=(words,replaceWords)=>prepareWords({packet:{...packet,words},existing:{words:[original]},replaceWords,download:async()=>({bytes:Buffer.from('abc'),type:'audio/mpeg'}),encode:x=>x});
+ assert.deepEqual((await run([lore])).content.words,[original]);
+ const r=await run([lore],[word]);
+ assert.deepEqual(r.report.replaced,[word]);
+ assert.equal(r.content.words.length,1);
+ const [updated]=r.content.words;
+ assert.equal(updated.word,word);
+ assert.deepEqual(updated.profile,original.profile);
+ for(const k of Object.keys(audio)){assert.equal(updated[k],lore[k]);assert.match(updated.audio[k].url,/\.mp3$/)}
+ await assert.rejects(run([lore,lore],[word]),/complete replacement/);
+ await assert.rejects(run([{...lore,audio:{...audio,sentence:null}}],[word]),/Missing sentence/);
+ assert.equal(original.sentence,'Flying');
+});
