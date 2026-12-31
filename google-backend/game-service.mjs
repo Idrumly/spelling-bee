@@ -1,4 +1,4 @@
-import {availableAfterMemory,loreProgress,chapters,hallThreshold,passedWordCount,isApprentice,finalSealReady} from '../docs/lore-catalog.mjs';
+import {chapterOneGate,availableAfterMemory,loreProgress,chapters,hallThreshold,passedWordCount,isApprentice,finalSealReady} from '../docs/lore-catalog.mjs';
 import {caseOnly,correctSpelling,spelling} from '../release/spelling-case.mjs';
 import {restoreGarden,prize,ready,studied,requiredClues} from './domain/flower-study.mjs';
 import {restoreTutorial,clueKeys} from './domain/seed-tutorial-state.mjs';
@@ -15,10 +15,13 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 const key=w=>'sd2:'+w.toLowerCase();
 export function createGameService({words,now=Date.now,uuid,random=Math.random,latestSettings}){
  const bank=new Map(words.map(w=>[w.word,w])),keys=words.map(w=>key(w.word));
- function milestones(s){const n=passedWordCount(s);return {completedWords:n,hallUnlocked:n>=hallThreshold,storeUnlocked:n>=50,challengeUnlocked:n>=80};}
+ function milestones(s,lore=loreProgress(s)){
+  const n=passedWordCount(s),gate=chapterOneGate(n,lore.mastered);
+  return {completedWords:n,hallUnlocked:n>=hallThreshold,storeUnlocked:n>=50,challengeUnlocked:gate.finaleUnlocked,...gate};
+ }
  function colours(s){return coloursForGardens(s.gardens.map(g=>g.words.map(key)),s.gardens.map(g=>g.catalogSize??30));}
  const restorationWins=s=>s.attempts.filter(a=>a.status==='perfect').length;
- function read(s){return {lore:loreProgress(s),restorationWins:restorationWins(s),bee:s.beeId,garden:s.garden,tutorial:s.tutorial,revision:s.revision,writeId:s.writeId,flowerCatalogSize:s.gardens.at(-1)?.catalogSize??30,flowerColours:colours(s).at(-1)||[],milestones:milestones(s)};}
+ function read(s){const lore=loreProgress(s);return {lore,restorationWins:restorationWins(s),bee:s.beeId,garden:s.garden,tutorial:s.tutorial,revision:s.revision,writeId:s.writeId,flowerCatalogSize:s.gardens.at(-1)?.catalogSize??30,flowerColours:colours(s).at(-1)||[],milestones:milestones(s,lore)};}
  const twins=['vile','vial'];
  const isPair=list=>twins.every(name=>list.includes(name));
  function lessonDone(s){

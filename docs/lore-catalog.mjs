@@ -152,3 +152,10 @@ export function seals(index, progress) {
  return chapters[index].pairs.map(pair => pair.filter(word => progress.found.includes(word))
   .map(word => ({word, gold:progress.mastered.includes(word)})));
 }
+
+export const chapterOneTarget=100;
+export function chapterOneGate(completedWords,mastered=[]){
+ const earned=new Set(mastered.map(normalize));
+ const count=apprentice.filter(pair=>pair.some(w=>earned.has(w))).length;
+ return {apprenticeSeals:count,finaleUnlocked:completedWords>=chapterOneTarget&&count===apprentice.length};
+}

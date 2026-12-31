@@ -1,6 +1,7 @@
 import {flip} from './journal-turn.mjs';
 import {bindBook} from './lore-book.mjs?v=quill5';
-import {apprenticeFinds} from './lore-catalog.mjs';
+import {readStory,saveStory} from './story-progress.mjs';
+import {chapterOneGate,chapterOneTarget,chapters,apprenticeFinds} from './lore-catalog.mjs';
 import {installGraphicsDownload} from './garden-download.mjs';
 import {spelling,correctSpelling,caseOnly} from './spelling-case.mjs';
 import {colourForWord,colouredName} from './flower-colours.mjs';
@@ -352,6 +353,34 @@ document.addEventListener('keydown',e=>{
 },true);
 $('symbol-guide').innerHTML=Object.entries({...labels,hear:'Hear the word',test:'Practice word'}).map(([kind,label])=>'<div>'+icon(kind)+'<span>'+label+'</span></div>').join('');
 $('hero').innerHTML=beeAvatar(defaultLook,'garden-hero');$('walking-bee').innerHTML=beeAvatar(defaultLook,'garden-walk');$('hear').innerHTML=icon('hear');$('test-petal').innerHTML=icon('test');$('hear').onclick=()=>speak('hear');$('collect-seed').onclick=collectSeed;$('seed-touch').onclick=collectSeed;$('review-word').onclick=reviewWord;$('test-petal').onclick=beginTest;$('hide-word').onclick=hideWord;$('submit-answer').onclick=submit;$('delete-letter').onclick=()=>{answer=answer.slice(0,-1);updateAnswer();};$('clear-answer').onclick=()=>{answer='';updateAnswer();};$('deck-close').onclick=()=>{stop();deck(false);mode='study';showCaption('');tell('BuzzDeck folded. Use the eye or Practice word petal when you’re ready.');updatePetals();};$('garden-back').onclick=leaveGarden;$('continue-garden').onclick=leaveGarden;$('stop-audio').onclick=()=>{stop();tell('Stopped. Listen to a whole clue to earn its half-Hex.');updatePetals();};
+function setupChapterFilm({milestones,lore}){
+ const n=milestones?.completedWords||0;
+ const gate=chapterOneGate(n,lore?.mastered);
+ const progress=document.createElement('p');
+ progress.textContent='Chapter I · '+Math.min(n,chapterOneTarget)+' / '+chapterOneTarget+' words · '+gate.apprenticeSeals+' / '+chapters[0].pairs.length+' Apprentice seals';
+ $('save-panel').append(progress);
+ if(!gate.finaleUnlocked||milestones.finaleUnlocked===false)return;
+ const film=$('chapter-video'),button=$('chapter-replay'),note=$('chapter-note');
+ const watched=readStory(beeId).chapterOneFinaleSeen;
+ function show(){
+  openDialog('chapter-film');
+  note.textContent='Press play to watch the final memory.';
+  film.src='movies/chapter-one-finale.mp4';
+  film.play().catch(()=>{ /* Native controls remain available. */ });
+ }
+ film.onplaying=()=>{note.textContent=''};
+ film.onerror=()=>{note.textContent='The film could not load. Return to the garden and try again from the menu.'};
+ film.onended=()=>{
+  saveStory({chapterOneFinaleSeen:true},beeId);
+  button.textContent='Replay the Spelling Battle';
+  note.textContent='End of Chapter I';
+ };
+ $('chapter-film').addEventListener('close',()=>{film.pause();film.removeAttribute('src');film.load()});
+ button.hidden=false;
+ button.onclick=()=>afterPanel('menu',show);
+ if(watched)button.textContent='Replay the Spelling Battle';
+ else if(!document.querySelector('dialog[open]'))show();
+}
 function openDialog(id){if(document.pointerLockElement)document.exitPointerLock();soundscape.setPaused(true);world?.setPaused(true);stop();if(current){if(mode!=='collecting')mode=memory?'memory':'study';deck(false);showCaption('');updatePetals();}$(id).showModal();}
 $('menu-open').onclick=()=>openDialog('menu');$('bank-open').onclick=()=>{$('bank-total').textContent=hex(profile.balance)+' HoneyHexes';openDialog('bank');};$('journal-open').onclick=()=>void openFlowerLog(true);$('petal-labels').onchange=()=>{document.body.classList.toggle('labels',$('petal-labels').checked);document.body.classList.toggle('petal-labels',$('petal-labels').checked);};$('captions').onchange=()=>{if(!$('captions').checked&&mode!=='peek')showCaption('');};$('round-next').onclick=()=>{if(!profile.round.every(w=>profile.collection[w]))return;profile=nextGarden(profile,words.map(w=>w.word),Number($('garden-size').value));profile.exploration=restoreExploration({});world?.dispose();world=null;save();renderGarden();void startWorld();};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();if(current){if(mode!=='collecting')mode=memory?'memory':'study';deck(false);showCaption('');tell('Welcome back. Your prize is safe. Tap a petal to continue.');updatePetals();}}});window.addEventListener('pagehide',()=>stop());
@@ -377,7 +406,8 @@ async function boot(){try{if(teacher){const r=await fetch('/api/garden?bee='+enc
  const url=new URL(location.href);firstGift=url.searchParams.get('from')==='tutorial'&&profile.roundNumber===1&&!!profile.collection.hive&&Object.keys(profile.collection).length===1;profile=tutorialHandoff(profile,tutorial,url.searchParams.get('from')==='tutorial');url.searchParams.delete('from');history.replaceState(null,'',url);
  $('garden-note').textContent='Explore beyond the standing stones and meet the garden’s living teachers.';
  $('save-note').textContent=teacher?'Progress and HoneyHexes are saved centrally for this bee.':'Sample garden · progress stays on this device.';
- renderGarden();save();void startWorld();
+ renderGarden();save();await startWorld();
+ if(central)setupChapterFilm(central.initial);
  }catch(e){moduleTransition.fail(e.message);$('garden-note').textContent=e.message;$('bank-open').disabled=true;$('journal-open').disabled=true;const b=document.createElement('button');b.textContent='Retry loading';b.onclick=()=>location.reload();$('plant-path').append(b);}}
 function resetWorldButtons(){for(const b of $('plant-path').children)for(const key of ['left','top','width','height','visibility'])b.style.removeProperty(key);}
 function flatView(message){illustratePath();document.body.classList.remove('webgl','world-study');$('grove-world').hidden=true;world?.setEnabled(false);resetWorldButtons();$('world-status').textContent=message;revealFirstGift();}

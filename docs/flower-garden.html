@@ -10,8 +10,14 @@
 <section id="buzzdeck" class="buzzdeck" hidden aria-label="BuzzDeck spelling computer"><div class="deck-top"><span>BUZZDECK <small id="mode-label">PRACTICE</small></span><button id="deck-close" aria-label="Fold BuzzDeck">Fold</button></div><output id="answer" aria-label="Your spelling">Tap the letters</output><div id="keyboard" aria-label="Spelling keyboard"></div><div class="deck-actions"><button id="delete-letter">⌫ Delete</button><button id="clear-answer">Clear</button><button id="submit-answer">Try spelling</button></div></section>
 </section>
 <footer hidden><span id="save-note">Playable preview · progress stays on this device.</span><a href="/">Teacher workspace</a></footer></main>
+<dialog id="chapter-film" aria-labelledby="chapter-heading" style="width:min(94vw,1200px);max-width:96vw;background:#101522;color:#ffdfa0">
+ <div class="pause-head"><h2 id="chapter-heading">The Spelling Battle</h2><form method="dialog"><button>Back to garden</button></form></div>
+ <video id="chapter-video" controls playsinline preload="none" style="display:block;width:100%;max-height:70vh;background:black"></video>
+ <p id="chapter-note" role="status"></p>
+</dialog>
 <dialog id="menu" aria-labelledby="menu-title">
  <div class="pause-head"><div><small>PLANET TEN</small><h2 id="menu-title">Garden menu</h2></div><form method="dialog"><button id="close" type="submit">Resume</button></form></div>
+ <button id="chapter-replay" type="button" hidden>Watch the Spelling Battle</button>
  <section id="save-panel"><h3>Saving</h3><p id="save-info">Changes save automatically. Before leaving, wait for confirmation.</p></section>
  <details><summary>Sound &amp; voices</summary><fieldset><legend>Garden sound</legend><label><input type="checkbox" id="garden-sound" checked> Ambience and gentle effects</label><label for="garden-volume">Garden volume <output id="garden-volume-value">25%</output></label><input id="garden-volume" type="range" min="0" max="100" value="25" step="5"><p id="garden-sound-note" class="small">Optional garden sounds. Spoken clues and keyboard letters keep their own controls. Close this menu to listen.</p></fieldset><label for="speed">Recording speed</label><select id="speed"><option value="1">1×</option><option value="1.1">1.1×</option><option value="1.25" selected>1.25×</option></select><label><input id="captions" type="checkbox" checked> Show study subtitles</label><label><input id="letter-voice" type="checkbox" checked> Speak keyboard letters</label></details>
  <details><summary>Performance</summary><label><input type="checkbox" id="garden-motion" checked> Living garden motion</label><label><input id="world-3d" type="checkbox" checked> Use the 3D grove</label><p id="world-status" class="small">The 3D view falls back to the illustrated garden when unavailable.</p></details>

@@ -156,3 +156,24 @@ for(const easy of [false,true])test('Hall opens before Apprentice seeds and seal
  }
  assert.deepEqual(loreProgress(f.state).mastered,expected);
 });
+
+test('Chapter I needs 100 distinct perfect-test words and all eight Apprentice seals',()=>{
+ const {state,service}=fixture();
+ state.library.completedAt=1;
+ const mixed=chapters[0].pairs.map((p,i)=>p[i%2]);
+ function check(total,lore,expected){
+  const unique=[...lore,...Array.from({length:total-lore.length},(_,i)=>'ordinary'+i)];
+  state.garden.collection=Object.fromEntries(unique.map(w=>[w,{}]));
+  state.attempts=[{status:'perfect',words:[...unique,...unique].map(word=>({word,correct:true}))}];
+  const m=service.milestones(state);
+  assert.equal(m.completedWords,total);
+  assert.equal(m.finaleUnlocked,expected);
+  assert.equal(m.challengeUnlocked,expected);
+ }
+ for(const n of [60,80,99])check(n,mixed,false);
+ check(100,[...mixed.slice(0,7),chapters[0].pairs[0][1]],false);
+ check(110,mixed.slice(0,7),false);
+ check(100,mixed,true);
+ check(120,chapters[0].pairs.map(p=>p[0]),true);
+ check(100,chapters[0].pairs.map(p=>p[1]),true);
+});
