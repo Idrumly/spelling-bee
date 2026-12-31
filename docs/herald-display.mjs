@@ -50,15 +50,45 @@ export function transmission(milestone){
  return byMilestone.get(milestone)??transmissions[0];
 }
 export function announcement(e){
+ const alias=e.alias;
  const species=e.species===0?'Lumen Frond':speciesNames[e.species];
+ if(e.mine&&e.type!=='interception'){
+  const heard=(kind,start,what)=>[kind,start,what,' has been announced across the realm!'];
+  switch(e.type){
+   case 'species':
+   case 'colour':
+   case 'gold':{
+    const colour=e.type==='gold'?'Golden ':e.colour&&e.colour!=='original'?flowerColour(e.colour).name+' ':'';
+    return heard(e.type==='gold'?'bloom':'pollen','Your discovery of ',colour+species);
+   }
+   case 'species-complete':return heard('bloom','Your discovery of ','all 32 flowers');
+   case 'journal-complete':return heard('bloom','Your collection of ','all 160 varieties');
+   case 'title':return heard('royal','Your new title of ','“'+e.title+'”');
+   case 'seeds':return heard('royal','Your hive’s milestone of ',e.total.toLocaleString('en-CA')+' Memory Seeds');
+   case 'lore-found':
+   case 'lore-mastered':{
+    const mastery=e.type==='lore-mastered';
+    const what=e.word?'“'+e.word+'”':'an Apprentice word';
+    return heard(mastery?'royal':'pollen',mastery?'Your mastery of ':'Your discovery of ',what);
+   }
+  }
+ }
  switch(e.type){
-  case 'species':return ['pollen', 'Our hive discovered its first ',species,'!'];
-  case 'colour':return ['pollen','Our hive discovered its first ',flowerColour(e.colour).name+' '+species,'!'];
-  case 'gold':return ['bloom','A ','Golden '+species,' was just discovered!'];
+  case 'species':return ['pollen', alias?alias+' discovered our hive’s first ':'Our hive discovered its first ',species,'!'];
+  case 'colour':return ['pollen',alias?alias+' discovered our hive’s first ':'Our hive discovered its first ',flowerColour(e.colour).name+' '+species,'!'];
+  case 'gold':return alias?['bloom',alias+' has found a ','Golden '+species,'!']:['bloom','A ','Golden '+species,' was just discovered!'];
+  case 'lore-found':
+  case 'lore-mastered':{
+   const rank=['first','second','third','fourth','fifth','sixth','seventh','eighth'][e.ordinal-1];
+   if(!rank)return;
+   const mastered=e.type==='lore-mastered',verb=mastered?'mastered':'discovered';
+   const bee=alias||(/^[1-9][A-Z]$/.test(e.classCode)?'A '+e.classCode+' bee':'A bee');
+   return [mastered?'royal':'pollen',bee+' has '+verb+' their ',rank+' Word of the Apprentice','!'];
+  }
   case 'seeds':return ['royal','Our hive has gathered ',e.total.toLocaleString('en-CA')+' Memory Seeds','!'];
-  case 'species-complete':return ['bloom','One bee has discovered ','all 32 flowers','!'];
-  case 'journal-complete':return ['bloom','A bee has collected ','all 160 varieties','!'];
-  case 'title':return ['royal','A bee has earned the title “',e.title,'”!'];
+  case 'species-complete':return ['bloom',(alias||'One bee')+' has discovered ','all 32 flowers','!'];
+  case 'journal-complete':return ['bloom',(alias||'A bee')+' has collected ','all 160 varieties','!'];
+  case 'title':return ['royal',(alias||'A bee')+' has earned the title “',e.title,'”!'];
   case 'interception':return ['signal',(e.take||transmissions[0]).text,'',''];
  }
 }
@@ -74,7 +104,10 @@ export function banner(event){
  const title=element('div','herald-title',kind==='signal'?'Incoming transmission  ·  '+(event.take?.speaker==='firebee'?'Lord FireBee':'Sizzle-Fizzle'):'Hive Herald');
  const text=element('div','herald-text',start);text.append(element('strong','',emphasis),end);
  const writing=element('div','herald-copy');writing.append(title,text);
- if(event.mine&&kind!=='signal')writing.append(element('div','herald-mine','All of Planet Ten has heard of your achievement!'));
+ if(event.mine&&kind!=='signal'&&event.type.startsWith('lore-')&&event.ordinal){
+  const verb=event.type==='lore-mastered'?'mastered':'discovered';
+  writing.append(element('div','herald-mine','Words of the Apprentice · '+event.ordinal+' of 8 '+verb));
+ }
  if(kind==='pollen'||kind==='signal'){
   const fire=kind==='signal';
   for(let i=0;i<(fire?30:42);i++){

@@ -7,6 +7,7 @@ const node=(tag,text)=>Object.assign(document.createElement(tag),{textContent:te
 const copied=new Set();
 let file,roster,bee,words,dirty=false,labelsChanged=false;
 const record=b=>file.bees.find(r=>r.id===b.id);
+const validLabel=s=>typeof s==='string'&&s.length<=10&&/^\p{L}[\p{L}\p{M} '’-]*$/u.test(s);
 const discard=()=>!dirty||confirm('Discard unpublished spelling changes?');
 async function api(action,data={}){
  const r=await fetch(endpoint,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',
@@ -80,7 +81,7 @@ $('key').onchange=async()=>{
  try{
   const f=JSON.parse(await chosen.text());
   if(f.format!=='planet-ten-teacher-v1'||!/^[a-f0-9]{64}$/.test(f.token)||!f.bees?.length||
-   !f.bees.every(b=>/^[a-z0-9]{8,}$/.test(b.code)&&(!b.label||/^[A-Z]{2}$/.test(b.label))))throw Error();
+   !f.bees.every(b=>/^[a-z0-9]{8,}$/.test(b.code)&&(!b.label||validLabel(b.label))))throw Error();
   file=f;await refresh();
  }catch{report('Choose your private teacher JSON file.')}
 };
@@ -88,8 +89,8 @@ $('close').onclick=()=>location.reload();
 window.addEventListener('beforeunload',e=>{if(dirty||labelsChanged){e.preventDefault();e.returnValue=true}});
 $('refresh').onclick=refresh;$('search').oninput=$('view').onchange=rows;
 $('set').onclick=()=>{
- const label=$('label').value.toUpperCase();
- if(!/^[A-Z]{2}$/.test(label)||file.bees.some(b=>b.id!==bee.id&&b.label===label))return report('Use two letters that are free.');
+ const label=$('label').value.trim().normalize('NFC');
+ if(label&&(!validLabel(label)||file.bees.some(b=>b.id!==bee.id&&b.label?.toLowerCase()===label.toLowerCase())))return report('Choose a unique private label up to 10 characters long.');
  record(bee).label=label;labelsChanged=true;drawPlaytest();
  $('view').value='all';$('search').value='';rows();report('Label updated. Save the private class file and use that copy next time.');
 };

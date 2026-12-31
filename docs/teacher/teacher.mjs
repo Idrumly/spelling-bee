@@ -1,5 +1,5 @@
 import {installDifficulty} from './difficulty.mjs?memory=1';
-import {installStickers} from './stickers.mjs';
+import {installStickers} from './stickers.mjs?alias=1';
 import {spelling} from '../spelling-case.mjs';
 import {installPlaytest} from './playtest.mjs';
 const endpoint='https://planet-ten-pilot-794673031121.northamerica-northeast2.run.app/teacher';
@@ -9,6 +9,8 @@ const node=(tag,text)=>Object.assign(document.createElement(tag),{textContent:te
 const copied=new Set();
 let file,roster,bee,words,dirty=false,labelsChanged=false;
 const record=b=>file.bees.find(r=>r.id===b.id);
+const validLabel=s=>typeof s==='string'&&s.length<=10&&/^\p{L}[\p{L}\p{M} '’-]*$/u.test(s);
+const folded=s=>(s||'').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g,'');
 const discard=()=>!dirty||confirm('Discard unpublished spelling changes?');
 async function api(action,data={}){
  const r=await fetch(endpoint,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',
@@ -25,7 +27,7 @@ function rows(){
   roster.bank.length+' published words'].join('   ·   ');
  const list=$('rows');list.replaceChildren();
  for(const b of [...bees].sort((a,b)=>(label(a)||'ZZZ').localeCompare(label(b)||'ZZZ')||a.name.localeCompare(b.name))){
-  const title=(label(b)?'5F ('+label(b)+') · ':'')+b.name;
+  const title=(label(b)?'5F ('+label(b)+') · ':'')+b.name+(b.alias?' · '+b.alias:'');
   if(!title.toLowerCase().includes(q)||(mode==='assigned'&&!label(b))||(mode==='spare'&&label(b))||(mode==='started'&&b.first))continue;
   const button=node('button',title);
   button.setAttribute('aria-pressed',String(b===bee));
@@ -45,7 +47,7 @@ function chips(){
 function select(b){
  bee=b;dirty=false;words=[...b.words];chips();
  const rec=record(b);
- $('name').textContent=b.name;$('label').value=rec?.label||'';
+ showAlias(b);$('name').textContent=b.name;$('label').value=rec?.label||'';
  $('show').disabled=$('copy').disabled=$('set').disabled=!rec;
  $('show').textContent='Show bee code';$('manual').hidden=$('code').hidden=true;
  $('code').textContent=$('manual').value=$('paste').value=$('word').value=$('warning').textContent='';
@@ -82,7 +84,7 @@ $('key').onchange=async()=>{
  try{
   const f=JSON.parse(await chosen.text());
   if(f.format!=='planet-ten-teacher-v1'||!/^[a-f0-9]{64}$/.test(f.token)||!f.bees?.length||
-   !f.bees.every(b=>/^[a-z0-9]{8,}$/.test(b.code)&&(!b.label||/^[A-Z]{2}$/.test(b.label))))throw Error();
+   !f.bees.every(b=>/^[a-z0-9]{8,}$/.test(b.code)&&(!b.label||validLabel(b.label))))throw Error();
   file=f;await refresh();
  }catch{report('Choose your private teacher JSON file.')}
 };
@@ -90,11 +92,39 @@ $('close').onclick=()=>location.reload();
 window.addEventListener('beforeunload',e=>{if(dirty||labelsChanged){e.preventDefault();e.returnValue=true}});
 $('refresh').onclick=refresh;$('search').oninput=$('view').onchange=rows;
 $('set').onclick=()=>{
- const label=$('label').value.trim().toUpperCase();
- if(!/^[A-Z]{2}$/.test(label)||file.bees.some(b=>b.id!==bee.id&&b.label===label))return report('Use two letters that are free.');
+ const label=$('label').value.trim().normalize('NFC');
+ if(label&&(!validLabel(label)||file.bees.some(b=>b.id!==bee.id&&b.label?.toLowerCase()===label.toLowerCase())))return report('Choose a unique private label up to 10 characters long.');
+ if(label&&roster.bees.some(b=>b.alias&&folded(b.alias)===folded(label)))return report('That matches a public alias. Choose a different private label.');
  $('label').value=label;record(bee).label=label;labelsChanged=true;drawPlaytest();drawStickers();
  $('view').value='all';$('search').value='';rows();$('download').click();
 };
+function showAlias(b){
+ const supported=typeof b.alias==='string';
+ $('alias').value=b.alias||'';
+ $('alias').placeholder=b.defaultName||b.name;
+ $('alias').disabled=$('save-alias').disabled=!supported;
+ $('reset-alias').disabled=!b.alias;
+ $('local').textContent=supported?'Shown in game as '+(b.alias||b.defaultName)+'. Your link and progress stay the same.':'Alias editing requires the updated game server.';
+}
+async function saveAlias(alias){
+ const selected=bee;
+ if(alias){
+  if(!/^[A-Za-z][A-Za-z0-9]{2,19}$/.test(alias))return report('Use 3–20 letters or digits, starting with a letter.');
+  if(file.bees.some(b=>[b.label,b.code].some(v=>folded(v)===folded(alias)))||folded($('label').value)===folded(alias))
+   return report('Choose an alias different from private labels and access codes.');
+  if(roster.bees.some(b=>b.id!==selected.id&&[b.alias,b.defaultName,b.name].some(v=>folded(v)===folded(alias))))return report('That alias is already in use or reserved by a bee.');
+ }
+ if(!confirm('Show “'+(alias||selected.defaultName)+'” to the class in the Hive Herald?'))return;
+ $('desk').inert=true;
+ try{
+  const updated=await api('alias',{id:selected.id,version:selected.version,alias});
+  Object.assign(selected,updated);showAlias(selected);rows();drawStickers();drawPlaytest();
+  report('Public name saved. Future announcements will use '+(updated.alias||updated.defaultName)+'.');
+ }catch(e){report('Alias save unconfirmed. '+e.message)}
+ finally{$('desk').inert=false}
+}
+$('save-alias').onclick=()=>{const value=$('alias').value.trim();if(value)saveAlias(value);else report('Enter an alias or choose Use bee name.')};
+$('reset-alias').onclick=()=>saveAlias('');
 $('download').onclick=()=>{
  const link=document.createElement('a');
  link.href=URL.createObjectURL(new Blob([JSON.stringify(file)],{type:'application/json'}));
@@ -147,7 +177,7 @@ $('plan').onsubmit=async e=>{
 
 const drawPlaytest=installPlaytest({api,label:b=>{
  const initials=record(b)?.label;
- return (initials?'('+initials+') · ':'')+(roster.bees.find(r=>r.id===b.id)?.name||b.id);
+ return (initials?'('+initials+') · ':'')+(roster.bees.find(r=>r.id===b.id)?.alias||roster.bees.find(r=>r.id===b.id)?.name||b.id);
 }});
 
 const drawStickers=installStickers({api,label:id=>record({id})?.label,roster:()=>roster});

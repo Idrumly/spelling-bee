@@ -46,8 +46,8 @@ export function installStickers({api,label,roster}){
    status.textContent=omit&&missing.length?'No pending stickers for labelled bees.':all?'No flowers earned yet.':'All caught up. Refresh after the next discoveries.';
    return;
   }
-  status.textContent=missing.length?missing.length+' earned journals without a two-letter code. Check your latest class file.':'';
-  const name=id=>roster().bees.find(b=>b.id===id)?.name||id;
+  status.textContent=missing.length?missing.length+' earned journals without a private label. Check your latest class file.':'';
+  const name=id=>roster().bees.find(b=>b.id===id)?.alias||roster().bees.find(b=>b.id===id)?.name||id;
   rows.sort((a,b)=>(label(a.id)||'ZZZ').localeCompare(label(b.id)||'ZZZ')||name(a.id).localeCompare(name(b.id)));
   const total=rows.reduce((n,r)=>n+r.stickers.length,0);
   host.append(node('h2',roster().label+' / '+(all?'All earned':'New handouts')),
@@ -57,7 +57,7 @@ export function installStickers({api,label,roster}){
   for(const title of ['Code / Bee','Flower stickers','Colour checkboxes'])head.append(node('th',title));
   for(const r of rows){
    const line=body.insertRow();
-   line.append(node('th','('+(label(r.id)||'No code')+') '+name(r.id)),node('td',r.stickers.join(', ')||'-'),node('td',r.colours.join(', ')||'-'));
+   line.append(node('th','('+(label(r.id)||'No label')+') '+name(r.id)),node('td',r.stickers.join(', ')||'-'),node('td',r.colours.join(', ')||'-'));
   }
   host.append(table);
   el('issue').disabled=all;

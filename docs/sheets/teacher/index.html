@@ -2,7 +2,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
-<title>Planet Ten · Teacher dashboard</title><link rel="stylesheet" href="../../teacher/teacher.css"></head>
+<title>Planet Ten · Teacher dashboard</title><link rel="stylesheet" href="../../teacher/teacher.css?labels=10"></head>
 <body><strong>Sheets backup · separate saves</strong><header><b>⬡ &nbsp; PLANET TEN</b><span>Teacher dashboard</span><button id="close" hidden>Close class</button></header>
 <main>
 <section id="gate"><small>SP’LLING BEE &nbsp; / &nbsp; TEACHER ACCESS</small>
@@ -26,12 +26,12 @@
 <p id="pulse-empty" hidden>No bees in this group.</p></div>
 </details>
 <div class="grid"><aside>
-<input type="search" id="search" placeholder="Search two letters or bee" aria-label="Search class">
+<input type="search" id="search" spellcheck="false" autocomplete="off" autocorrect="off" placeholder="Search label or bee" aria-label="Search class">
 <select id="view" aria-label="Filter roster"><option value="all">All bees</option><option value="assigned">Assigned</option><option value="spare">Unlabelled bees</option><option value="started">Started</option></select>
 <div id="rows"></div></aside>
 <article>
 <div class="bar"><h2 id="name"></h2><button id="copy" class="primary">Copy invitation</button></div>
-<div class="bar"><label>Private label <input id="label" maxlength="2" placeholder="AB" autocomplete="off"></label><button id="set">Set label</button><button id="show">Show bee code</button><code id="code" hidden></code></div>
+<div class="bar"><label>Private label <input id="label" maxlength="10" spellcheck="false" autocorrect="off" placeholder="1–10 characters" autocomplete="off"></label><button id="set">Set label</button><button id="show">Show bee code</button><code id="code" hidden></code></div>
 <p class="note" id="local">Labels stay on your device. Save a new class file after editing them.</p>
 <textarea id="manual" readonly hidden aria-label="Invitation to copy" rows="7"></textarea>
 <nav><button id="editTab" aria-pressed="true">Spelling plan</button><button id="progressTab" aria-pressed="false">Progress</button></nav>
@@ -45,4 +45,4 @@
 <footer><p id="timing"></p><button class="primary" id="publish">Publish changes</button></footer>
 </form><section id="progress" hidden></section>
 </article></div></div></main>
-<script type="module" src="teacher.mjs"></script></body></html>
+<script type="module" src="teacher.mjs?labels=10"></script></body></html>
